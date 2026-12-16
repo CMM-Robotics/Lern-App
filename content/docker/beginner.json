@@ -1,0 +1,58 @@
+{
+  "id": "docker",
+  "level": "beginner",
+  "title": "Docker",
+  "stand": "2026-12-16",
+  "intro": "Docker packt ein Programm **mit allem, was es braucht** (Betriebssystem-Teile, Bibliotheken, Einstellungen) in einen Container. Der läuft überall gleich: auf deinem Windows-PC, auf dem Server, auf dem Raspberry Pi. In der Robotik nutzt man das zum Beispiel, um ROS 2 auf Windows zu betreiben oder um für alle im Team dieselbe Umgebung zu haben.",
+  "guide": [
+    {
+      "title": "Image und Container",
+      "body": "- **Image**: die Vorlage, schreibgeschützt. Wie eine Backform oder eine Klasse im Programmieren.\n- **Container**: ein laufendes (oder gestopptes) Exemplar eines Images. Wie der Kuchen oder ein Objekt.\n\nAus einem Image kannst du beliebig viele Container starten. Was du im Container änderst, ist weg, wenn du ihn löschst, außer du speicherst es in einem Volume."
+    },
+    {
+      "title": "Der erste Container",
+      "body": "```\ndocker run hello-world\ndocker run -it --rm ubuntu:24.04 bash\n```\nDer zweite Befehl lädt ein Ubuntu-Image, startet es und gibt dir eine Shell darin. `-it` macht es interaktiv, `--rm` räumt den Container beim Beenden weg. Verlassen mit `exit`."
+    },
+    {
+      "title": "Ports und Ordner verbinden",
+      "body": "Ein Container ist abgeschottet. Zwei Türen öffnest du oft:\n- **Port**: `-p 8080:80` leitet Port 8080 deines Rechners auf Port 80 im Container.\n- **Volume / Ordner**: `-v ./code:/ws/src` macht deinen Ordner im Container sichtbar.\n\nMerke: links steht immer **dein Rechner (Host)**, rechts der **Container**."
+    },
+    {
+      "title": "Eigene Images mit Dockerfile",
+      "body": "Ein Dockerfile ist das Rezept für ein Image.\n```\nFROM ros:jazzy\nRUN apt-get update && apt-get install -y python3-pip\nWORKDIR /ws\nCOPY . /ws/src\nCMD [\"bash\"]\n```\nGebaut wird es mit `docker build -t mein-robo .` (der Punkt ist der Ordner mit dem Dockerfile)."
+    },
+    {
+      "title": "Docker Compose",
+      "body": "Bei mehreren Containern (zum Beispiel ROS-Knoten, Datenbank, Weboberfläche) beschreibst du alles in einer Datei `compose.yaml` und startest es mit einem Befehl: `docker compose up -d`. Gestoppt wird mit `docker compose down`."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was ist der Unterschied zwischen Image und Container?", "back": "Das **Image** ist die unveränderliche Vorlage, der **Container** ein laufendes Exemplar davon. Ein Image, viele Container möglich.", "mnemonic": "Image = Backform, Container = Kuchen. Oder: Image = Klasse, Container = Objekt." },
+    { "id": "c2", "front": "Was unterscheidet einen Container von einer virtuellen Maschine?", "back": "Ein Container teilt sich den Kernel mit dem Host und startet in Sekunden. Eine VM bringt ein komplettes eigenes Betriebssystem mit und ist deutlich schwerer. Auf Windows nutzt Docker Desktop dafür WSL 2 im Hintergrund.", "mnemonic": "VM = eigenes Haus mit eigenem Fundament. Container = Wohnung im selben Haus." },
+    { "id": "c3", "front": "Was ist ein Dockerfile?", "back": "Eine Textdatei mit Bauanleitung für ein Image: Basis-Image (`FROM`), Befehle (`RUN`), Dateien (`COPY`), Startbefehl (`CMD`)." },
+    { "id": "c4", "front": "Was passiert mit Daten im Container, wenn du ihn löschst?", "back": "Sie sind weg. Dauerhafte Daten gehören in ein **Volume** oder einen eingebundenen Ordner (`-v`)." },
+    { "id": "c5", "front": "Was ist Docker Hub?", "back": "Die öffentliche Sammelstelle für Images. Von dort kommen zum Beispiel `ubuntu`, `python` oder `ros` (offizielle ROS-Images wie `ros:jazzy`)." },
+    { "id": "c6", "front": "Was ist ein Tag wie in `ros:jazzy`?", "back": "Die Version oder Variante eines Images. Ohne Angabe nimmt Docker `latest`, was sich jederzeit ändern kann. Für reproduzierbare Projekte immer einen festen Tag angeben.", "mnemonic": "Tag = Etikett am Glas: Ohne Etikett weißt du nicht, welche Marmelade drin ist." },
+    { "id": "c7", "front": "Woher kommt der Name Docker?", "back": "Docker = Hafenarbeiter. Das Logo ist ein Wal mit Schiffscontainern. Wie Normcontainer den Warentransport vereinheitlicht haben, vereinheitlichen Software-Container die Auslieferung von Programmen." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Was bedeutet `-p 8080:80` bei `docker run`?", "options": ["Port 8080 des Rechners zeigt auf Port 80 im Container", "Port 80 des Rechners zeigt auf Port 8080 im Container", "Der Container bekommt 8080 MB Speicher", "Es werden 80 Prozesse gestartet"], "answer": 0, "explain": "Links Host, rechts Container. Im Browser öffnest du dann `localhost:8080`." },
+    { "id": "q2", "q": "Welcher Befehl zeigt auch gestoppte Container?", "options": ["docker ps -a", "docker ps", "docker images", "docker logs"], "answer": 0, "explain": "`docker ps` zeigt nur laufende, `-a` (all) auch beendete Container." },
+    { "id": "q3", "q": "Wie kommst du in einen bereits laufenden Container hinein?", "options": ["docker exec -it <name> bash", "docker run <name>", "docker start bash", "docker attach -p <name>"], "answer": 0, "explain": "`exec` führt einen zusätzlichen Befehl im laufenden Container aus. `run` würde einen neuen Container starten." },
+    { "id": "q4", "q": "Wofür steht der Punkt in `docker build -t robo .`?", "options": ["Den aktuellen Ordner als Bau-Kontext mit dem Dockerfile", "Die neueste Version", "Alle Images", "Das Ende des Befehls"], "answer": 0, "explain": "Der Punkt ist der Build-Kontext: Docker schaut dort nach dem Dockerfile und nach Dateien für `COPY`." },
+    { "id": "q5", "q": "Was macht `--rm` bei `docker run`?", "options": ["Löscht den Container automatisch, wenn er endet", "Löscht das Image", "Entfernt alle anderen Container", "Startet ohne Netzwerk"], "answer": 0, "explain": "Praktisch für Test-Container, damit sich keine Leichen sammeln." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "docker run -it --rm <image> bash", "what": "Startet einen neuen Container mit Shell und räumt ihn beim Beenden weg.", "name": "-i interactive (Eingabe offen), -t tty (ein Terminal), --rm remove.", "mnemonic": "-it = \"it\": Ich will ES sehen und bedienen.", "example": "docker run -it --rm ros:jazzy bash" },
+    { "id": "h2", "cmd": "docker run -d --name web -p 8080:80 nginx", "what": "Startet einen Container im Hintergrund mit Namen und Port-Weiterleitung.", "name": "-d detached, abgekoppelt vom Terminal.", "mnemonic": "Port-Regel: Host links, Container rechts, wie Haus:Zimmer." },
+    { "id": "h3", "cmd": "docker ps  /  docker ps -a", "what": "Listet laufende Container, mit -a auch gestoppte.", "name": "ps = process status, wie der Linux-Befehl ps." },
+    { "id": "h4", "cmd": "docker images", "what": "Listet alle lokal vorhandenen Images." },
+    { "id": "h5", "cmd": "docker pull <image>:<tag>", "what": "Lädt ein Image herunter, ohne es zu starten.", "name": "pull = ziehen, wie bei Git.", "example": "docker pull ros:jazzy" },
+    { "id": "h6", "cmd": "docker exec -it <name> bash", "what": "Öffnet eine Shell in einem bereits laufenden Container.", "name": "exec = execute, ausführen." },
+    { "id": "h7", "cmd": "docker logs -f <name>", "what": "Zeigt die Ausgaben eines Containers, mit -f laufend weiter.", "name": "-f = follow, folgen, wie tail -f." },
+    { "id": "h8", "cmd": "docker stop <name>  /  docker rm <name>", "what": "Stoppt einen Container, rm löscht ihn danach.", "mnemonic": "rm = Container weg, rmi = Image weg (i wie Image)." },
+    { "id": "h9", "cmd": "docker build -t <name> .", "what": "Baut ein Image aus dem Dockerfile im aktuellen Ordner.", "name": "-t = tag, also Name und optional Version." },
+    { "id": "h10", "cmd": "docker compose up -d  /  down", "what": "Startet alle Dienste aus compose.yaml im Hintergrund, down stoppt und entfernt sie.", "name": "compose = zusammenstellen, komponieren.", "mnemonic": "up = hochfahren, down = runterfahren." },
+    { "id": "h11", "cmd": "docker system prune", "what": "Räumt gestoppte Container, ungenutzte Netzwerke und verwaiste Images auf. Fragt vorher nach.", "name": "prune = zurückschneiden, wie eine Hecke." }
+  ]
+}

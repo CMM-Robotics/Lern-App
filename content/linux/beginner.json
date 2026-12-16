@@ -1,0 +1,37 @@
+{
+  "id": "linux",
+  "level": "beginner",
+  "title": "Linux-Terminal",
+  "stand": "2026-12-16",
+  "intro": "Ohne Terminal keine Robotik: ROS 2, der Raspberry Pi, Docker und Server laufen fast immer unter Linux und werden über Befehle bedient. Hier lernst du die Grundbefehle, am besten im **Terminal-Training** auf der Startseite.",
+  "guide": [
+    { "title": "Der Prompt", "body": "`caio@robopi:~/robo$` bedeutet: Benutzer **caio** auf dem Rechner **robopi**, aktueller Ordner **~/robo**. Das `$` heißt: normaler Benutzer (bei root steht `#`). Dahinter tippst du deinen Befehl." },
+    { "title": "Aufbau eines Befehls", "body": "```\nls -l downloads\n```\n- **Befehl**: was getan wird (`ls`).\n- **Flags** (Optionen): wie es getan wird, mit Bindestrich (`-l`). Kurz mit einem Strich, lang mit zwei (`--all`).\n- **Argumente**: womit es getan wird (`downloads`)." },
+    { "title": "Pfade", "body": "- `/` ist die Wurzel, ganz oben.\n- `~` ist dein Home-Ordner, z. B. `/home/caio`.\n- `.` ist der aktuelle Ordner, `..` der darüber.\n- Absolute Pfade beginnen mit `/`, relative gelten ab dem aktuellen Ordner.\n\nTipp: Die Tab-Taste vervollständigt Namen. Am PC nutzt du sie ständig." }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was bedeuten `.` und `..` in Pfaden?", "back": "`.` ist der aktuelle Ordner, `..` der Ordner eine Ebene darüber.", "mnemonic": "Ein Punkt = hier, zwei Punkte = eins zurück." },
+    { "id": "c2", "front": "Wofür steht `~`?", "back": "Für deinen Home-Ordner, z. B. `/home/caio`. `cd ~` oder nur `cd` bringt dich dorthin.", "mnemonic": "Die Tilde ist das Dach über deinem Zuhause." },
+    { "id": "c3", "front": "Warum gibt es bei `rm` keinen Papierkorb?", "back": "Das Terminal ist für Profis und Skripte gebaut: Es tut genau, was du sagst. Gelöscht heißt weg. Deshalb vorher mit `ls` prüfen." },
+    { "id": "c4", "front": "Was ist der Unterschied zwischen `mv` und `cp`?", "back": "`mv` verschiebt (oder benennt um), das Original ist danach weg. `cp` kopiert, das Original bleibt. Bei Ordnern braucht `cp` die Flag `-r`." },
+    { "id": "c5", "front": "Warum sind Dateien mit Punkt am Anfang unsichtbar?", "back": "Konvention für Konfiguration und Verwaltung, z. B. `.git` oder `.bashrc`. `ls -a` zeigt sie." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Du bist in `~/downloads`. Wohin bringt dich `cd ..`?", "options": ["~", "/", "~/downloads/..", "Nirgendwohin"], "answer": 0, "explain": "`..` ist eine Ebene höher, also dein Home-Ordner." },
+    { "id": "q2", "q": "Welcher Befehl benennt `alt.py` in `neu.py` um?", "options": ["mv alt.py neu.py", "rename alt.py", "cp alt.py neu.py", "cd alt.py neu.py"], "answer": 0, "explain": "Umbenennen ist für Linux ein Verschieben an einen neuen Namen. `cp` würde eine Kopie erzeugen." },
+    { "id": "q3", "q": "Welche Flag legt bei `mkdir` auch fehlende Zwischenordner an?", "options": ["-p", "-r", "-a", "-l"], "answer": 0, "explain": "`-p` steht für parents: `mkdir -p ros2_ws/src`." },
+    { "id": "q4", "q": "Was zeigt `pwd`?", "options": ["Den aktuellen Ordner als vollständigen Pfad", "Das Passwort", "Alle Prozesse", "Die Dateien im Ordner"], "answer": 0, "explain": "print working directory. Das Passwort hat damit nichts zu tun." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "pwd", "what": "Zeigt, in welchem Ordner du stehst.", "name": "print working directory." },
+    { "id": "h2", "cmd": "ls -la", "what": "Listet alles im Ordner, auch Verstecktes, mit Details.", "name": "list, -l long, -a all.", "mnemonic": "la wie Lagebericht: alles, ausführlich." },
+    { "id": "h3", "cmd": "cd <ordner>  /  cd ..  /  cd ~", "what": "Ordner wechseln, eine Ebene hoch, nach Hause.", "name": "change directory." },
+    { "id": "h4", "cmd": "mkdir -p <pfad>", "what": "Ordner anlegen, mit -p auch alle Zwischenordner.", "name": "make directory, -p parents." },
+    { "id": "h5", "cmd": "touch <datei>", "what": "Legt eine leere Datei an (oder aktualisiert den Zeitstempel).", "name": "touch = berühren." },
+    { "id": "h6", "cmd": "cp -r <quelle> <ziel>", "what": "Kopiert, mit -r auch Ordner.", "name": "copy, -r recursive." },
+    { "id": "h7", "cmd": "mv <quelle> <ziel>", "what": "Verschiebt oder benennt um.", "name": "move.", "mnemonic": "Ziel ist ein Ordner: hinein. Sonst: neuer Name." },
+    { "id": "h8", "cmd": "rm -r <pfad>", "what": "Löscht endgültig, mit -r auch Ordner.", "name": "remove, -r recursive.", "mnemonic": "Kein Papierkorb. Erst ls, dann rm." },
+    { "id": "h9", "cmd": "cat <datei>", "what": "Gibt eine Datei aus.", "name": "concatenate, aneinanderhängen." },
+    { "id": "h10", "cmd": "clear  (oder Strg+L)", "what": "Leert die Anzeige.", "name": "clear = leeren." }
+  ]
+}

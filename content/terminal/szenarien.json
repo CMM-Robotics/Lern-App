@@ -1,0 +1,56 @@
+{
+  "hinweis": "Storylines für das Terminal. start.fs: Ordner = Objekt, Datei = Text. ziel prüft den Zustand nach dem Befehl: befehl (Wörter am Anfang), cwd, existiert, fehlt, git_init, staged_min, commits_min, branch, ordner (Ordner existiert). Pfade mit ~ erlaubt.",
+  "szenarien": [
+    {
+      "id": "s1",
+      "titel": "Erste Schritte: Dateien ordnen",
+      "themen": ["linux"],
+      "stufe": "beginner",
+      "intro": "Du hast dir gerade Dateien für dein Roboterprojekt heruntergeladen. Bring Ordnung hinein.",
+      "start": {
+        "cwd": "~",
+        "fs": {
+          "downloads": { "motor.py": "import time\n# Motor ansteuern\nprint(\"Motor läuft\")", "foto.jpg": "(Bilddatei)", "notizen.txt": "Lidar bestellen\nAkku laden" },
+          "dokumente": {}
+        }
+      },
+      "namen": ["robo", "README.md", "scripts"],
+      "texte": ["\"Hallo Robo\""],
+      "schritte": [
+        { "auftrag": "Wo bist du gerade? Lass dir den aktuellen Pfad anzeigen.", "ziel": { "befehl": "pwd" }, "tipp": "pwd" },
+        { "auftrag": "Schau dir an, was in deinem Home-Ordner liegt.", "ziel": { "befehl": "ls" }, "tipp": "ls" },
+        { "auftrag": "Lege einen Ordner robo für dein Roboterprojekt an.", "ziel": { "ordner": "~/robo" }, "tipp": "mkdir robo" },
+        { "auftrag": "Wechsle in den Ordner downloads.", "ziel": { "cwd": "~/downloads" }, "tipp": "cd downloads" },
+        { "auftrag": "Verschiebe motor.py in deinen neuen Ordner robo.", "ziel": { "existiert": "~/robo/motor.py", "fehlt": "~/downloads/motor.py" }, "tipp": "mv motor.py ~/robo" },
+        { "auftrag": "Lies deine Notizen in notizen.txt.", "ziel": { "befehl": "cat notizen.txt" }, "tipp": "cat notizen.txt" },
+        { "auftrag": "Geh in den Ordner robo.", "ziel": { "cwd": "~/robo" }, "tipp": "cd ~/robo" },
+        { "auftrag": "Lege eine leere Datei README.md an.", "ziel": { "existiert": "~/robo/README.md" }, "tipp": "touch README.md" },
+        { "auftrag": "Prüfe mit einer Liste, ob jetzt beide Dateien da sind.", "ziel": { "befehl": "ls" }, "tipp": "ls" }
+      ]
+    },
+    {
+      "id": "s2",
+      "titel": "Dein erstes Git-Repository",
+      "themen": ["linux", "git"],
+      "stufe": "beginner",
+      "intro": "Dein Ordner robo soll ab jetzt versioniert werden, damit du jederzeit zu einem funktionierenden Stand zurückkannst.",
+      "start": {
+        "cwd": "~/robo",
+        "fs": { "robo": { "motor.py": "print(\"Motor läuft\")", "README.md": "# Robo" } }
+      },
+      "namen": ["feature/lidar", "lidar.py"],
+      "texte": ["\"Erster Commit\"", "\"Lidar ergänzt\""],
+      "schritte": [
+        { "auftrag": "Mach den Ordner robo zu einem Git-Repository.", "ziel": { "git_init": "~/robo" }, "tipp": "git init" },
+        { "auftrag": "Frag Git, was es sieht.", "ziel": { "befehl": "git status" }, "tipp": "git status" },
+        { "auftrag": "Merke alle Dateien im Ordner für den ersten Commit vor.", "ziel": { "staged_min": 2 }, "tipp": "git add ." },
+        { "auftrag": "Speichere den Stand mit der Nachricht „Erster Commit“.", "ziel": { "commits_min": 1 }, "tipp": "git commit -m \"Erster Commit\"" },
+        { "auftrag": "Lege den Branch feature/lidar an und wechsle direkt hinein.", "ziel": { "branch": "feature/lidar" }, "tipp": "git switch -c feature/lidar" },
+        { "auftrag": "Lege die Datei lidar.py an.", "ziel": { "existiert": "~/robo/lidar.py" }, "tipp": "touch lidar.py" },
+        { "auftrag": "Merke lidar.py vor.", "ziel": { "staged_min": 1 }, "tipp": "git add lidar.py" },
+        { "auftrag": "Committe mit der Nachricht „Lidar ergänzt“.", "ziel": { "commits_min": 2 }, "tipp": "git commit -m \"Lidar ergänzt\"" },
+        { "auftrag": "Zeig die Geschichte kompakt, eine Zeile pro Commit.", "ziel": { "befehl": "git log --oneline" }, "tipp": "git log --oneline" }
+      ]
+    }
+  ]
+}

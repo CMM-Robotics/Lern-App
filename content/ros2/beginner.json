@@ -1,0 +1,61 @@
+{
+  "id": "ros2",
+  "level": "beginner",
+  "title": "ROS 2",
+  "stand": "2026-12-16",
+  "intro": "ROS 2 (Robot Operating System) ist kein Betriebssystem, sondern ein **Baukasten für Roboter-Software**: viele kleine Programme (Knoten) reden über Nachrichten miteinander. So kann ein Knoten den Lidar lesen, ein anderer die Karte bauen und ein dritter die Motoren steuern, alles austauschbar. Für den Einstieg empfohlen: **Jazzy** auf Ubuntu 24.04 (LTS bis Mai 2029). Das neueste LTS ist Lyrical (seit Mai 2026).",
+  "guide": [
+    {
+      "title": "Die Grundbegriffe",
+      "body": "- **Node** (Knoten): ein Programm mit genau einer Aufgabe, z. B. Kamera auslesen.\n- **Topic**: ein benannter Kanal, auf dem Nachrichten fließen, z. B. `/scan` oder `/cmd_vel`. Viele können senden (publish), viele können empfangen (subscribe).\n- **Message**: der Datentyp auf einem Topic, z. B. `geometry_msgs/msg/Twist` für Geschwindigkeiten.\n- **Service**: Frage und Antwort, einmalig (z. B. \"Karte speichern\").\n- **Action**: lange Aufgabe mit Zwischenstand und Abbruch (z. B. \"fahre zu Punkt X\").\n- **Parameter**: Einstellwerte eines Knotens, zur Laufzeit änderbar."
+    },
+    {
+      "title": "Jedes Terminal vorbereiten",
+      "body": "ROS 2 muss in **jedem neuen Terminal** geladen werden:\n```\nsource /opt/ros/jazzy/setup.bash\n```\nDamit du das nicht vergisst, hängst du die Zeile an `~/.bashrc` an. Für deinen eigenen Workspace kommt nach dem Bauen noch `source install/setup.bash` dazu."
+    },
+    {
+      "title": "Erster Test mit der Schildkröte",
+      "body": "```\n# Terminal 1\nros2 run turtlesim turtlesim_node\n# Terminal 2\nros2 run turtlesim turtle_teleop_key\n# Terminal 3: zuschauen\nros2 topic list\nros2 topic echo /turtle1/cmd_vel\n```\nMit den Pfeiltasten in Terminal 2 fährt die Schildkröte, und in Terminal 3 siehst du die Geschwindigkeitsbefehle als Nachrichten. Fehlt turtlesim: `sudo apt install ros-jazzy-turtlesim`."
+    },
+    {
+      "title": "Eigener Workspace und Paket",
+      "body": "```\nmkdir -p ~/ros2_ws/src && cd ~/ros2_ws/src\nros2 pkg create --build-type ament_python mein_robo\ncd ~/ros2_ws\ncolcon build\nsource install/setup.bash\n```\nRegel: Code liegt in `src/`, gebaut wird immer im **Workspace-Wurzelordner**, danach neu sourcen."
+    },
+    {
+      "title": "Den Überblick behalten",
+      "body": "- `rqt_graph` zeigt alle Knoten und Topics als Diagramm.\n- `ros2 topic hz /scan` zeigt, wie oft Nachrichten kommen.\n- `ros2 interface show geometry_msgs/msg/Twist` zeigt den Aufbau einer Nachricht.\n- RViz2 (`rviz2`) visualisiert Sensordaten, Karten und den Roboter."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was ist ein Node in ROS 2?", "back": "Ein eigenständiges Programm mit einer klar umrissenen Aufgabe, das über Topics, Services und Actions mit anderen Knoten kommuniziert.", "mnemonic": "Node = Knoten im Netz: Jeder Knoten ist ein Mitarbeiter mit einem Job." },
+    { "id": "c2", "front": "Topic, Service oder Action: Was nimmst du für einen Lidar-Datenstrom?", "back": "Ein **Topic**. Daten fließen laufend, und beliebig viele Knoten können zuhören.", "mnemonic": "Topic = Radiosender (läuft dauernd), Service = Telefonat (Frage, Antwort), Action = Paketbestellung mit Sendungsverfolgung." },
+    { "id": "c3", "front": "Wann nimmst du eine Action statt eines Service?", "back": "Wenn die Aufgabe länger dauert, du Zwischenstände (Feedback) willst oder sie abbrechen können musst, z. B. Navigation zu einem Ziel." },
+    { "id": "c4", "front": "Warum musst du `setup.bash` sourcen?", "back": "Es setzt Umgebungsvariablen, damit das Terminal ROS-Befehle, Pakete und Bibliotheken findet. Ohne Sourcen kennt das Terminal `ros2` nicht oder findet dein eigenes Paket nicht.", "mnemonic": "source = Quelle anzapfen: Erst Wasser anschließen, dann Hahn aufdrehen." },
+    { "id": "c5", "front": "Was ist colcon?", "back": "Das Build-Werkzeug von ROS 2. Es baut alle Pakete im Workspace in der richtigen Reihenfolge und legt Ergebnisse in `build/`, `install/` und `log/` ab.", "mnemonic": "colcon = collective construction, gemeinsames Bauen vieler Pakete." },
+    { "id": "c6", "front": "Was ist `/cmd_vel`?", "back": "Das übliche Topic für Fahrbefehle an die Basis, Nachrichtentyp `Twist` mit `linear.x` (vorwärts in m/s) und `angular.z` (Drehung in rad/s).", "mnemonic": "cmd_vel = command velocity, Geschwindigkeitsbefehl." },
+    { "id": "c7", "front": "Was ist DDS?", "back": "Data Distribution Service, die Kommunikationsschicht unter ROS 2. Sie sorgt dafür, dass sich Knoten im Netzwerk automatisch finden, ohne zentralen Master wie in ROS 1." },
+    { "id": "c8", "front": "Was ist `ROS_DOMAIN_ID`?", "back": "Eine Zahl, die ROS-2-Netze trennt. Nur Knoten mit gleicher ID sehen sich. Praktisch im Labor, wenn mehrere Roboter im selben WLAN sind.", "mnemonic": "Domain-ID = Funkkanal beim Walkie-Talkie." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Du startest ein neues Terminal und `ros2` wird nicht gefunden. Was fehlt?", "options": ["source /opt/ros/jazzy/setup.bash", "colcon build", "sudo reboot", "pip install ros2"], "answer": 0, "explain": "Jedes neue Terminal muss ROS 2 erst laden. Tipp: die Zeile in `~/.bashrc` eintragen." },
+    { "id": "q2", "q": "Mit welchem Befehl liest du live mit, was auf einem Topic gesendet wird?", "options": ["ros2 topic echo /scan", "ros2 topic list /scan", "ros2 run /scan", "ros2 node info /scan"], "answer": 0, "explain": "`echo` gibt jede Nachricht aus. `list` zeigt nur, welche Topics es gibt." },
+    { "id": "q3", "q": "Wo führst du `colcon build` aus?", "options": ["Im Workspace-Wurzelordner, z. B. ~/ros2_ws", "Im Ordner src/", "Im Paketordner", "Egal wo"], "answer": 0, "explain": "colcon sucht ab dem aktuellen Ordner nach `src/`. Im falschen Ordner entstehen build- und install-Ordner an der falschen Stelle." },
+    { "id": "q4", "q": "Welcher Mechanismus passt für \"Fahre zur Küche und melde den Fortschritt\"?", "options": ["Action", "Topic", "Parameter", "Service"], "answer": 0, "explain": "Lange Aufgabe mit Feedback und Abbruchmöglichkeit: genau dafür sind Actions da. Nav2 nutzt zum Beispiel die Action `navigate_to_pose`." },
+    { "id": "q5", "q": "Welches Werkzeug zeigt Knoten und Topics als Diagramm?", "options": ["rqt_graph", "rviz2", "colcon", "ros2 doctor"], "answer": 0, "explain": "`rqt_graph` zeigt, wer mit wem redet. RViz2 visualisiert dagegen Sensordaten und den Roboter im Raum." },
+    { "id": "q6", "q": "Was musst du nach `colcon build` tun, damit dein eigenes Paket gefunden wird?", "options": ["source install/setup.bash", "git push", "sudo apt upgrade", "Den Rechner neu starten"], "answer": 0, "explain": "Erst das Sourcen des Workspace macht neue Pakete im Terminal bekannt." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "source /opt/ros/jazzy/setup.bash", "what": "Lädt ROS 2 Jazzy in das aktuelle Terminal.", "name": "source liest eine Datei ein und führt sie in der aktuellen Shell aus.", "mnemonic": "Neues Terminal = erst sourcen. Immer." },
+    { "id": "h2", "cmd": "ros2 run <paket> <programm>", "what": "Startet ein einzelnes Programm (einen Knoten) aus einem Paket.", "example": "ros2 run demo_nodes_cpp talker" },
+    { "id": "h3", "cmd": "ros2 launch <paket> <datei.launch.py>", "what": "Startet mehrere Knoten auf einmal mit Einstellungen aus einer Launch-Datei.", "name": "launch = Raketenstart: alles gleichzeitig zünden.", "mnemonic": "run = ein Läufer, launch = die ganze Rakete." },
+    { "id": "h4", "cmd": "ros2 node list", "what": "Listet alle laufenden Knoten." },
+    { "id": "h5", "cmd": "ros2 topic list", "what": "Listet alle Topics. Mit -t zusätzlich den Nachrichtentyp." },
+    { "id": "h6", "cmd": "ros2 topic echo <topic>", "what": "Gibt die Nachrichten eines Topics live aus.", "name": "echo = Echo, wiederholt, was ankommt." },
+    { "id": "h7", "cmd": "ros2 topic hz <topic>", "what": "Misst, wie oft pro Sekunde Nachrichten kommen.", "name": "hz = Hertz, Wiederholungen pro Sekunde." },
+    { "id": "h8", "cmd": "ros2 topic pub <topic> <typ> '<daten>'", "what": "Sendet eine Nachricht von Hand, gut zum Testen.", "example": "ros2 topic pub --once /turtle1/cmd_vel geometry_msgs/msg/Twist \"{linear: {x: 2.0}}\"", "name": "pub = publish, veröffentlichen." },
+    { "id": "h9", "cmd": "ros2 pkg create --build-type ament_python <name>", "what": "Legt ein neues Python-Paket an (in src/ ausführen). Für C++: ament_cmake.", "name": "ament ist das Build-System von ROS 2. Der Name ist ein botanisches Wort für ein Blütenkätzchen, wie catkin in ROS 1." },
+    { "id": "h10", "cmd": "colcon build", "what": "Baut alle Pakete im Workspace. Danach: source install/setup.bash.", "example": "colcon build --symlink-install", "mnemonic": "--symlink-install: Python-Änderungen wirken ohne neues Bauen." },
+    { "id": "h11", "cmd": "ros2 interface show <typ>", "what": "Zeigt die Felder eines Nachrichtentyps.", "example": "ros2 interface show geometry_msgs/msg/Twist" },
+    { "id": "h12", "cmd": "ros2 bag record -a", "what": "Zeichnet alle Topics auf, um sie später mit ros2 bag play abzuspielen.", "name": "bag = Tasche: Du packst die Daten ein und nimmst sie mit.", "mnemonic": "-a = all, alle Topics." }
+  ]
+}

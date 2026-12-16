@@ -1,0 +1,56 @@
+{
+  "id": "raspberrypi",
+  "level": "beginner",
+  "title": "Raspberry Pi",
+  "stand": "2026-12-16",
+  "intro": "Der Raspberry Pi ist ein vollwertiger Linux-Rechner im Scheckkartenformat. Im Roboter ist er oft das **Gehirn**: ROS 2, Kamera, Netzwerk und Python. Für das Timing-genaue Ansteuern von Motoren nimmt man meist zusätzlich einen Mikrocontroller. Aktuelles System: Raspberry Pi OS auf Basis von Debian 13 \"Trixie\" (seit Oktober 2025).",
+  "guide": [
+    {
+      "title": "Einrichten mit dem Imager",
+      "body": "Mit dem **Raspberry Pi Imager** am PC schreibst du das System auf die microSD-Karte. Im Imager legst du vorher fest: Hostname, Benutzername und Passwort, WLAN und **SSH aktivieren**. Dann kannst du den Pi ohne Bildschirm (headless) nutzen.\n\nWichtig: Den alten Standardbenutzer `pi` mit festem Passwort gibt es nicht mehr, du wählst ihn selbst."
+    },
+    {
+      "title": "Per SSH verbinden",
+      "body": "```\nssh caio@robopi.local\n```\n`robopi` ist der Hostname aus dem Imager, `.local` findet ihn im Heimnetz automatisch. Klappt das nicht, findest du die IP im Router oder mit `hostname -I` direkt am Pi. Noch bequemer: VS Code mit der Erweiterung Remote - SSH."
+    },
+    {
+      "title": "System pflegen",
+      "body": "```\nsudo apt update          # Paketlisten neu laden\nsudo apt full-upgrade    # alles aktualisieren\nsudo raspi-config        # Einstellungen: Schnittstellen, Hostname, ...\nsudo reboot\nsudo poweroff            # sauber ausschalten, erst dann Strom weg\n```\nNie einfach den Stecker ziehen, sonst kann die SD-Karte kaputtgehen."
+    },
+    {
+      "title": "GPIO: die Stiftleiste",
+      "body": "40 Pins für Sensoren, LEDs und Schnittstellen (I2C, SPI, UART). Zwei Nummerierungen: **BCM/GPIO-Nummer** (z. B. GPIO17) und **physische Pin-Nummer** (1 bis 40). Python-Bibliotheken wie gpiozero nutzen die GPIO-Nummer. Den Plan zeigt der Befehl `pinout`.\n\n**Achtung:** Die GPIOs arbeiten mit **3,3 V** und vertragen keine 5 V. Ein 5-V-Sensor direkt am Pin kann den Pi zerstören."
+    },
+    {
+      "title": "Erste LED mit Python",
+      "body": "```\nfrom gpiozero import LED\nfrom time import sleep\n\nled = LED(17)      # GPIO17 = physischer Pin 11\nwhile True:\n    led.toggle()\n    sleep(0.5)\n```\nLED immer mit Vorwiderstand (z. B. 220 Ω bis 330 Ω) gegen GND. gpiozero läuft auch auf dem Pi 5, das ältere RPi.GPIO dort nicht."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Mit welcher Spannung arbeiten die GPIO-Pins des Raspberry Pi?", "back": "Mit **3,3 V**. Sie sind nicht 5-V-tolerant. Für 5-V-Signale brauchst du einen Pegelwandler oder Spannungsteiler.", "mnemonic": "Pi = 3,3: Der Pi ist ein Leichtgewicht, der Arduino Uno verträgt 5." },
+    { "id": "c2", "front": "Was ist der Unterschied zwischen GPIO-Nummer und Pin-Nummer?", "back": "Die **GPIO-Nummer** (BCM) ist der Name des Signals im Chip, z. B. GPIO17. Die **Pin-Nummer** ist die Position auf der Leiste (1 bis 40). GPIO17 liegt auf Pin 11. Programme nutzen meist die GPIO-Nummer." },
+    { "id": "c3", "front": "Was bedeutet headless?", "back": "Betrieb ohne Bildschirm, Tastatur und Maus. Du steuerst den Pi über das Netzwerk, meistens per SSH.", "mnemonic": "headless = kopflos: kein Bildschirm-Kopf dran." },
+    { "id": "c4", "front": "Warum sollst du den Pi nicht einfach vom Strom trennen?", "back": "Weil gerade Daten auf die SD-Karte geschrieben werden könnten. Das kann das Dateisystem beschädigen. Erst `sudo poweroff`, dann Strom weg." },
+    { "id": "c5", "front": "Welches Netzteil braucht ein Raspberry Pi 5?", "back": "Das offizielle USB-C-Netzteil mit 5 V und 5 A (27 W). Mit schwächeren Netzteilen begrenzt der Pi die Leistung der USB-Anschlüsse und warnt vor Unterspannung." },
+    { "id": "c6", "front": "Was macht `sudo`?", "back": "Führt den folgenden Befehl mit Administratorrechten (als root) aus. Nötig für Installationen und Systemänderungen.", "mnemonic": "sudo = superuser do: Chef, mach du das." },
+    { "id": "c7", "front": "Wofür steht SSH?", "back": "Secure Shell: verschlüsselte Fernsteuerung eines Rechners über das Netzwerk, Standardport 22.", "mnemonic": "SSH = sichere Shell, der verschlüsselte Fernzugang." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Was passiert, wenn du ein 5-V-Signal direkt an einen GPIO legst?", "options": ["Der Pin oder der ganze Pi kann beschädigt werden", "Der Pi erkennt automatisch 5 V", "Nichts, die Pins sind geschützt", "Der Pi startet neu und alles ist gut"], "answer": 0, "explain": "Die GPIOs sind für 3,3 V ausgelegt. Abhilfe: Pegelwandler oder Spannungsteiler." },
+    { "id": "q2", "q": "Wie verbindest du dich mit einem Pi mit Hostname robopi und Benutzer caio?", "options": ["ssh caio@robopi.local", "ssh robopi@caio.local", "connect robopi", "ping caio@robopi"], "answer": 0, "explain": "Format: `ssh benutzer@rechner`. `.local` sucht den Namen im lokalen Netz (mDNS)." },
+    { "id": "q3", "q": "Welcher Befehl öffnet das Einstellungsmenü für Schnittstellen wie I2C oder SPI?", "options": ["sudo raspi-config", "sudo apt config", "pinout", "gpio menu"], "answer": 0, "explain": "In raspi-config unter Interface Options schaltest du I2C, SPI, Serial und mehr ein." },
+    { "id": "q4", "q": "Welche Reihenfolge aktualisiert das System richtig?", "options": ["sudo apt update, dann sudo apt full-upgrade", "sudo apt upgrade, dann sudo apt update", "sudo update apt", "sudo raspi-update"], "answer": 0, "explain": "Erst die Paketlisten holen (`update`), dann die Pakete aktualisieren (`full-upgrade`)." },
+    { "id": "q5", "q": "Welche Python-Bibliothek ist der empfohlene Einstieg für GPIO, auch auf dem Pi 5?", "options": ["gpiozero", "RPi.GPIO", "numpy", "pyserial"], "answer": 0, "explain": "gpiozero ist vorinstalliert und läuft auf allen aktuellen Modellen. RPi.GPIO funktioniert auf dem Pi 5 nicht." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "ssh <benutzer>@<hostname>.local", "what": "Verbindet dich per Terminal mit dem Pi.", "name": "SSH = Secure Shell, .local = Namenssuche im Heimnetz (mDNS)." },
+    { "id": "h2", "cmd": "sudo apt update && sudo apt full-upgrade", "what": "Lädt Paketlisten und aktualisiert alles. && führt den zweiten Befehl nur aus, wenn der erste klappt.", "name": "apt = Advanced Package Tool.", "mnemonic": "update = Katalog lesen, upgrade = einkaufen." },
+    { "id": "h3", "cmd": "sudo raspi-config", "what": "Textmenü für Einstellungen: Schnittstellen (I2C, SPI, Serial), Hostname, Boot-Optionen." },
+    { "id": "h4", "cmd": "pinout", "what": "Zeigt im Terminal die Belegung der 40-Pin-Leiste deines Modells.", "mnemonic": "Pin-Plan vergessen? pinout." },
+    { "id": "h5", "cmd": "hostname -I", "what": "Zeigt die IP-Adressen des Pi.", "name": "-I = alle IP-Adressen (großes i)." },
+    { "id": "h6", "cmd": "vcgencmd measure_temp", "what": "Zeigt die CPU-Temperatur. Ab etwa 80 °C drosselt der Pi; dann hilft ein Kühler.", "name": "vcgencmd = VideoCore general command, Befehle an den Grafikchip, der auch Systemwerte kennt." },
+    { "id": "h7", "cmd": "sudo poweroff  /  sudo reboot", "what": "Fährt sauber herunter beziehungsweise startet neu." },
+    { "id": "h8", "cmd": "scp datei.py <benutzer>@<host>.local:~/", "what": "Kopiert eine Datei vom PC in den Home-Ordner des Pi.", "name": "scp = secure copy, kopieren über SSH.", "mnemonic": "Wie cp, nur mit s für sicher übers Netz. Ziel nach dem Doppelpunkt." },
+    { "id": "h9", "cmd": "i2cdetect -y 1", "what": "Sucht angeschlossene I2C-Geräte am Bus 1 und zeigt ihre Adressen. Vorher I2C in raspi-config aktivieren.", "example": "sudo apt install i2c-tools\ni2cdetect -y 1" }
+  ]
+}

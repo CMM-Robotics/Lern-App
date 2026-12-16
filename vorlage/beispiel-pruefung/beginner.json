@@ -1,0 +1,19 @@
+{
+ "id": "beispiel-pruefung",
+ "level": "beginner",
+ "title": "Beispiel: Prüfungsmodul",
+ "stand": "2026-12-16",
+ "intro": "So sieht ein **Modul** aus. Kopiere diesen Ordner, benenne ihn um und fülle Leitfaden, Karten, Quiz und Spickliste.",
+ "guide": [
+  { "title": "Aufbau", "body": "Ein Modul besteht aus:\n- `modul.json`: Name, Symbol, Gruppe, Stufen\n- `beginner.json`: Leitfaden, Karten, Quiz, Spickliste\n- optional `tree.json`: Befehlsbaum für CLI-Themen\n- optional `szenarien.json`: Terminal-Storylines" }
+ ],
+ "cards": [
+  { "id": "c1", "front": "Was liefert ein Modul, was liefert die App?", "back": "Das Modul liefert nur **Daten**. Die App liefert die **Engines** (Karten, Quiz, Befehlsbaum, Terminal).", "mnemonic": "Modul = Futter, App = Maschine." }
+ ],
+ "quiz": [
+  { "id": "q1", "q": "Wo trägst du ein eingebautes Modul ein, damit die App es findet?", "options": ["content/topics.json", "index.html", "sw.js", "manifest.webmanifest"], "answer": 0, "explain": "`content/topics.json` ist die Modulliste der App." }
+ ],
+ "cheats": [
+  { "id": "x1", "cmd": "python3 werkzeuge/modulpaket.py vorlage/beispiel-pruefung", "what": "Baut aus dem Ordner ein Modulpaket in pakete/.", "name": "Paket = alles in einer Datei.", "example": "pakete/beispiel-pruefung.json", "mnemonic": "Ordner rein, Paket raus." }
+ ]
+}

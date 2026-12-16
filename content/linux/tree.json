@@ -1,0 +1,277 @@
+{
+ "hinweis": "Linux-Grundbefehle. quelle = woher die Werte im Terminal kommen: ordner, dateien, eintraege, ziel, neu, text, branch.",
+ "kategorien": {
+  "anzeigen": {
+   "name": "Anzeigen",
+   "farbe": "#22d3ee",
+   "bedeutung": "Nur lesen, ändert nichts. Immer gefahrlos."
+  },
+  "navigieren": {
+   "name": "Navigieren",
+   "farbe": "#a3e635",
+   "bedeutung": "Bewegt dich durch Ordner, ändert keine Dateien."
+  },
+  "anlegen": {
+   "name": "Anlegen",
+   "farbe": "#4ade80",
+   "bedeutung": "Erzeugt Neues."
+  },
+  "bewegen": {
+   "name": "Bewegen",
+   "farbe": "#f472b6",
+   "bedeutung": "Verschiebt oder benennt um."
+  },
+  "loeschen": {
+   "name": "Löschen",
+   "farbe": "#f87171",
+   "bedeutung": "Entfernt endgültig. Vorher nachdenken."
+  },
+  "hilfe": {
+   "name": "Werkzeug",
+   "farbe": "#94a3b8",
+   "bedeutung": "Hilft beim Arbeiten, ändert nichts."
+  }
+ },
+ "wurzeln": [
+  {
+   "t": "pwd",
+   "k": "cmd",
+   "full": "print working directory, zeige das Arbeitsverzeichnis",
+   "why": "Im Terminal siehst du keinen Ordner wie im Explorer. pwd sagt dir, wo du gerade stehst.",
+   "where": "Immer wenn du die Orientierung verloren hast.",
+   "cat": "anzeigen"
+  },
+  {
+   "t": "ls",
+   "k": "cmd",
+   "full": "list, auflisten",
+   "why": "Zeigt, was im Ordner liegt. Ohne ls tappst du im Dunkeln.",
+   "where": "Nach jedem cd, um zu sehen, wo du gelandet bist.",
+   "cat": "anzeigen",
+   "kids": [
+    {
+     "t": "-l",
+     "k": "flag",
+     "full": "long, lange Form",
+     "why": "Zeigt Rechte, Größe und Datum je Datei.",
+     "where": "Wenn du mehr als nur Namen brauchst."
+    },
+    {
+     "t": "-a",
+     "k": "flag",
+     "full": "all, alle",
+     "why": "Zeigt auch versteckte Dateien, deren Name mit Punkt beginnt (z. B. .git).",
+     "where": "Wenn du Konfigurationsdateien suchst."
+    },
+    {
+     "t": "<ordner>",
+     "k": "arg",
+     "full": "ein anderer Ordner",
+     "why": "Listet einen anderen Ordner auf, ohne hineinzuwechseln.",
+     "where": "",
+     "beispiel": "downloads",
+     "quelle": "ordner"
+    }
+   ]
+  },
+  {
+   "t": "cd",
+   "k": "cmd",
+   "full": "change directory, Ordner wechseln",
+   "why": "Du bewegst dich durch das Dateisystem, damit sich Befehle auf den richtigen Ordner beziehen.",
+   "where": "Ständig: vor fast jeder Arbeit in einem Projekt.",
+   "cat": "navigieren",
+   "kids": [
+    {
+     "t": "<ordner>",
+     "k": "arg",
+     "full": "Zielordner",
+     "why": "Wohin du wechseln willst. .. ist eine Ebene höher, ~ dein Home-Ordner.",
+     "where": "",
+     "beispiel": "downloads",
+     "quelle": "ordner"
+    }
+   ]
+  },
+  {
+   "t": "cat",
+   "k": "cmd",
+   "full": "concatenate, aneinanderhängen",
+   "why": "Eigentlich zum Zusammenfügen von Dateien gedacht, wird aber meist genutzt, um eine Datei schnell anzuzeigen.",
+   "where": "Kurze Dateien ansehen, ohne Editor.",
+   "cat": "anzeigen",
+   "kids": [
+    {
+     "t": "<datei>",
+     "k": "arg",
+     "full": "die Datei",
+     "why": "Welche Datei ausgegeben wird.",
+     "where": "",
+     "beispiel": "notizen.txt",
+     "quelle": "dateien"
+    }
+   ]
+  },
+  {
+   "t": "echo",
+   "k": "cmd",
+   "full": "echo, Widerhall",
+   "why": "Gibt Text aus. Praktisch in Skripten und um Variablen anzusehen.",
+   "where": "Zum Testen und in Skripten.",
+   "cat": "anzeigen",
+   "kids": [
+    {
+     "t": "<text>",
+     "k": "arg",
+     "full": "beliebiger Text",
+     "why": "Wird genauso wieder ausgegeben.",
+     "where": "",
+     "beispiel": "\"Hallo Robo\"",
+     "quelle": "text"
+    }
+   ]
+  },
+  {
+   "t": "mkdir",
+   "k": "cmd",
+   "full": "make directory, Ordner anlegen",
+   "why": "Projekte brauchen Ordnung, und Ordner entstehen im Terminal nur mit diesem Befehl.",
+   "where": "Am Anfang eines Projekts.",
+   "cat": "anlegen",
+   "kids": [
+    {
+     "t": "-p",
+     "k": "flag",
+     "full": "parents, Elternordner",
+     "why": "Legt auch fehlende Zwischenordner an und meckert nicht, wenn es den Ordner schon gibt.",
+     "where": "Für ganze Pfade wie ros2_ws/src."
+    },
+    {
+     "t": "<name>",
+     "k": "arg",
+     "full": "Name des neuen Ordners",
+     "why": "So heißt der neue Ordner.",
+     "where": "",
+     "beispiel": "robo",
+     "quelle": "neu"
+    }
+   ]
+  },
+  {
+   "t": "touch",
+   "k": "cmd",
+   "full": "touch, berühren",
+   "why": "Setzt eigentlich den Zeitstempel einer Datei. Gibt es die Datei nicht, entsteht sie leer. Dafür wird es meist genutzt.",
+   "where": "Um schnell eine leere Datei anzulegen.",
+   "cat": "anlegen",
+   "kids": [
+    {
+     "t": "<datei>",
+     "k": "arg",
+     "full": "Name der Datei",
+     "why": "Die neue oder berührte Datei.",
+     "where": "",
+     "beispiel": "README.md",
+     "quelle": "neu"
+    }
+   ]
+  },
+  {
+   "t": "cp",
+   "k": "cmd",
+   "full": "copy, kopieren",
+   "why": "Erstellt eine Kopie, das Original bleibt.",
+   "where": "Für Sicherungen oder Vorlagen.",
+   "cat": "anlegen",
+   "kids": [
+    {
+     "t": "-r",
+     "k": "flag",
+     "full": "recursive, rekursiv",
+     "why": "Kopiert Ordner mit allem darin. Ohne -r kopiert cp keine Ordner.",
+     "where": "Immer bei Ordnern."
+    },
+    {
+     "t": "<quelle>",
+     "k": "arg",
+     "full": "was kopiert wird",
+     "why": "Die Datei oder der Ordner, den du kopierst.",
+     "where": "",
+     "beispiel": "motor.py",
+     "quelle": "eintraege"
+    },
+    {
+     "t": "<ziel>",
+     "k": "arg",
+     "full": "wohin",
+     "why": "Ein Ordner oder ein neuer Name.",
+     "where": "",
+     "beispiel": "~/robo",
+     "quelle": "ziel"
+    }
+   ]
+  },
+  {
+   "t": "mv",
+   "k": "cmd",
+   "full": "move, verschieben",
+   "why": "Verschiebt oder benennt um. Für Linux ist Umbenennen nur ein Verschieben an einen neuen Namen.",
+   "where": "Aufräumen und Umbenennen.",
+   "cat": "bewegen",
+   "kids": [
+    {
+     "t": "<quelle>",
+     "k": "arg",
+     "full": "was verschoben wird",
+     "why": "Die Datei oder der Ordner.",
+     "where": "",
+     "beispiel": "motor.py",
+     "quelle": "eintraege"
+    },
+    {
+     "t": "<ziel>",
+     "k": "arg",
+     "full": "wohin oder neuer Name",
+     "why": "Ist das Ziel ein Ordner, landet die Datei darin. Sonst wird umbenannt.",
+     "where": "",
+     "beispiel": "~/robo",
+     "quelle": "ziel"
+    }
+   ]
+  },
+  {
+   "t": "rm",
+   "k": "cmd",
+   "full": "remove, entfernen",
+   "why": "Löscht Dateien. Es gibt keinen Papierkorb, weg ist weg.",
+   "where": "Nur wenn du dir sicher bist.",
+   "cat": "loeschen",
+   "kids": [
+    {
+     "t": "-r",
+     "k": "flag",
+     "full": "recursive, rekursiv",
+     "why": "Löscht Ordner mit allem Inhalt.",
+     "where": "Bei Ordnern, mit großer Vorsicht."
+    },
+    {
+     "t": "<pfad>",
+     "k": "arg",
+     "full": "was gelöscht wird",
+     "why": "Datei oder Ordner.",
+     "where": "",
+     "beispiel": "foto.jpg",
+     "quelle": "eintraege"
+    }
+   ]
+  },
+  {
+   "t": "clear",
+   "k": "cmd",
+   "full": "clear, leeren",
+   "why": "Räumt den Bildschirm auf. Nichts wird gelöscht, nur die Anzeige.",
+   "where": "Wenn es unübersichtlich wird.",
+   "cat": "hilfe"
+  }
+ ]
+}

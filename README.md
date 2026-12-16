@@ -1,0 +1,44 @@
+# RoboLernen
+
+Persönliche Lern-App für Robotik und IT: Leitfaden, Lernkarten, Quiz, Spickliste, Befehlsbaum und Terminal-Training.
+Läuft als installierbare Web-App (PWA), offline, ohne App Store. Der Lernfortschritt bleibt auf dem Gerät.
+
+**App öffnen:** https://cmm-robotics.github.io/Lern-App/
+Auf dem Android-Handy in Chrome öffnen, Menü ⋮ → „Zum Startbildschirm hinzufügen“ bzw. „App installieren“.
+
+## Aufbau: festes Gerüst, Module als Daten
+
+| Teil | Ort | Ändert sich |
+|---|---|---|
+| Gerüst und Engines (Ansichten, Wiederholung, Befehlsbaum, Terminal-Simulator) | `index.html`, `app.js`, `baum.js`, `term.js`, `style.css`, `sw.js` | selten |
+| Modulliste | `content/topics.json` | bei jedem neuen Modul |
+| Eingebaute Module | `content/<id>/<stufe>.json`, optional `tree.json` | laufend |
+| Terminal-Storylines | `content/terminal/szenarien.json` | laufend |
+| Importierbare Modulpakete | `pakete/<id>.json` | bei Bedarf |
+
+Es gibt zwei Wege, Module in die App zu bringen:
+
+1. **Eingebaut (Standard):** Ordner `content/<id>/` anlegen, Eintrag in `content/topics.json`, committen und pushen. GitHub Pages veröffentlicht automatisch, die App holt neue Module beim nächsten Öffnen mit Internet und speichert sie für offline. Nichts muss aufs Handy kopiert werden.
+2. **Importiert:** Ein Modulpaket (eine JSON-Datei) in der App unter „Module verwalten“ per Link oder Datei laden. Gut für Module, die nicht ins öffentliche Repository sollen, oder zum Ausprobieren. Liegt nur auf dem Gerät, lässt sich dort aktualisieren und entfernen.
+
+Details zum Format: [MODULFORMAT.md](MODULFORMAT.md).
+
+## Neues Modul in 4 Schritten
+
+1. `vorlage/beispiel-pruefung/` kopieren nach `content/<neue-id>/` (oder nach `vorlage/<neue-id>/` für ein Importpaket).
+2. `beginner.json` füllen.
+3. Eingebaut: Eintrag in `content/topics.json` ergänzen. Importpaket: `python3 werkzeuge/modulpaket.py vorlage/<neue-id>` erzeugt `pakete/<neue-id>.json`.
+4. Committen und pushen.
+
+Nach Änderungen am Gerüst (JS, CSS, HTML) in `sw.js` die Zahl in `CACHE` hochzählen, damit Handys die neue Version laden. Für reine Moduländerungen ist das nicht nötig.
+
+## Lokal ausprobieren
+
+```
+python3 -m http.server 8000
+```
+dann http://localhost:8000 öffnen.
+
+## Hinweis
+
+Das Repository ist öffentlich, also auch alle eingebauten Module. Private Inhalte als Modulpaket per Datei importieren.

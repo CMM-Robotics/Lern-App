@@ -1,0 +1,349 @@
+{
+  "id": "git",
+  "level": "beginner",
+  "title": "Git",
+  "stand": "2026-12-16",
+  "intro": "Git ist eine **Zeitmaschine für deinen Code**. Jeder Commit ist ein Speicherpunkt, zu dem du zurückkehren kannst. Branches sind Parallelwelten, in denen du gefahrlos ausprobierst. GitHub ist nur der Ort im Internet, an dem dein Repository zusätzlich liegt.",
+  "guide": [
+    {
+      "title": "Die drei Bereiche",
+      "body": "Git kennt drei Orte für jede Änderung:\n- **Arbeitsverzeichnis**: deine Dateien, so wie du sie gerade bearbeitest.\n- **Staging Area** (Index): die Auswahl für den nächsten Speicherpunkt. Hierhin kommt etwas mit `git add`.\n- **Repository**: die gespeicherte Geschichte. Hierhin kommt die Auswahl mit `git commit`.\n\nBild dazu: Du packst ein Paket. `add` legt Dinge in den Karton, `commit` klebt ihn zu und beschriftet ihn."
+    },
+    {
+      "title": "Der tägliche Ablauf",
+      "body": "```\ngit status            # Was hat sich geändert?\ngit add datei.py      # Auswahl für den Commit\ngit commit -m \"Motor-Treiber ergänzt\"\ngit push              # zu GitHub hochladen\n```\nVor dem Arbeiten holst du mit `git pull` den neuesten Stand. Faustregel: **pull, arbeiten, status, add, commit, push.**"
+    },
+    {
+      "title": "Branches",
+      "body": "Ein Branch ist ein beweglicher Zeiger auf einen Commit. `main` ist der Hauptzweig. Für ein neues Feature legst du einen eigenen Branch an, arbeitest dort und führst ihn später mit `git merge` zurück.\n```\ngit switch -c feature/lidar   # neuen Branch anlegen und wechseln\ngit switch main               # zurück\ngit merge feature/lidar       # Feature übernehmen\n```\n`switch` ist der neuere, klarere Befehl. Ältere Anleitungen nutzen dafür `git checkout`."
+    },
+    {
+      "title": "Lokal und entfernt",
+      "body": "Dein Rechner hat eine vollständige Kopie des Repositorys. Das entfernte Repository (meist auf GitHub) heißt standardmäßig **origin**.\n- `git clone <url>`: Repository das erste Mal herunterladen.\n- `git pull`: Neues von origin holen und einarbeiten.\n- `git push`: Eigene Commits zu origin schicken."
+    },
+    {
+      "title": "Typische Anfängerfehler",
+      "body": "- Passwörter, Schlüssel oder große Datensätze committen. Dagegen hilft eine `.gitignore`.\n- Riesige Commits mit allem auf einmal. Besser: ein Commit pro zusammengehöriger Änderung.\n- Nichtssagende Nachrichten wie \"fix\". Besser: im Imperativ beschreiben, was der Commit tut (\"Sensorabfrage entprellen\").\n- In ROS-Workspaces `build/`, `install/` und `log/` mitcommitten. Die gehören in `.gitignore`."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "front": "Was ist der Unterschied zwischen Git und GitHub?",
+      "back": "**Git** ist das Programm zur Versionsverwaltung, es läuft lokal auf deinem Rechner. **GitHub** ist ein Online-Dienst, auf dem Git-Repositories liegen und geteilt werden.",
+      "mnemonic": "Git ist das Werkzeug, GitHub ist die Werkstatt im Internet."
+    },
+    {
+      "id": "c2",
+      "front": "Was ist die Staging Area?",
+      "back": "Der Zwischenbereich, in dem du auswählst, was in den nächsten Commit kommt. Gefüllt wird sie mit `git add`.",
+      "mnemonic": "Stage = Bühne: Nur was auf der Bühne steht, kommt aufs Foto (den Commit)."
+    },
+    {
+      "id": "c3",
+      "front": "Was ist ein Commit?",
+      "back": "Ein gespeicherter Schnappschuss des Projekts mit Nachricht, Autor, Zeit und eindeutiger ID (Hash). Du kannst jederzeit zu ihm zurück.",
+      "mnemonic": "to commit = sich verpflichten: Du legst dich auf diesen Stand fest."
+    },
+    {
+      "id": "c4",
+      "front": "Was ist ein Branch?",
+      "back": "Ein beweglicher Zeiger auf einen Commit, also eine eigene Entwicklungslinie. Neue Commits auf dem Branch schieben den Zeiger weiter."
+    },
+    {
+      "id": "c5",
+      "front": "Was bedeutet `origin`?",
+      "back": "Der Standardname für das entfernte Repository, von dem du geklont hast. Nur ein Spitzname für eine URL.",
+      "mnemonic": "origin = Ursprung: dort kommt dein Klon her."
+    },
+    {
+      "id": "c6",
+      "front": "Wofür ist die Datei `.gitignore`?",
+      "back": "Sie listet Dateien und Ordner, die Git nicht verfolgen soll, zum Beispiel `__pycache__/`, `.venv/`, `build/` oder Dateien mit Zugangsdaten."
+    },
+    {
+      "id": "c7",
+      "front": "Was ist ein Merge-Konflikt?",
+      "back": "Zwei Branches haben dieselbe Stelle einer Datei unterschiedlich geändert. Git markiert die Stelle mit `<<<<<<<`, `=======` und `>>>>>>>`, du entscheidest von Hand, was bleibt, und committest danach."
+    },
+    {
+      "id": "c8",
+      "front": "Was ist der Unterschied zwischen `git pull` und `git fetch`?",
+      "back": "`fetch` lädt nur herunter, was es Neues gibt, und ändert deine Dateien nicht. `pull` = `fetch` plus Einarbeiten (merge) in deinen aktuellen Branch.",
+      "mnemonic": "fetch = Apportieren: Der Hund bringt den Ball, wirft ihn aber nicht. pull zieht es gleich rein."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "q": "Du hast `main.py` geändert. Welche Reihenfolge speichert die Änderung auf GitHub?",
+      "options": [
+        "git add, git commit, git push",
+        "git commit, git add, git push",
+        "git push, git add, git commit",
+        "git save, git push"
+      ],
+      "answer": 0,
+      "explain": "Erst auswählen (`add`), dann speichern (`commit`), dann hochladen (`push`). Einen Befehl `git save` gibt es nicht."
+    },
+    {
+      "id": "q2",
+      "q": "Welcher Befehl legt einen neuen Branch an und wechselt direkt hinein?",
+      "options": [
+        "git switch -c name",
+        "git branch -d name",
+        "git merge name",
+        "git push -c name"
+      ],
+      "answer": 0,
+      "explain": "`-c` steht für create. `git branch -d` löscht dagegen einen Branch."
+    },
+    {
+      "id": "q3",
+      "q": "Was zeigt `git status`?",
+      "options": [
+        "Geänderte, vorgemerkte und unbekannte Dateien sowie den aktuellen Branch",
+        "Die komplette Commit-Geschichte",
+        "Ob GitHub erreichbar ist",
+        "Welche Git-Version installiert ist"
+      ],
+      "answer": 0,
+      "explain": "`status` ist dein Blick aufs Armaturenbrett. Die Geschichte zeigt `git log`, die Version `git --version`."
+    },
+    {
+      "id": "q4",
+      "q": "Welcher Ordner gehört in einem ROS-2-Workspace NICHT ins Repository?",
+      "options": [
+        "install/",
+        "src/",
+        "die README.md",
+        "package.xml"
+      ],
+      "answer": 0,
+      "explain": "`build/`, `install/` und `log/` erzeugt `colcon build` jedes Mal neu. Sie gehören in die `.gitignore`."
+    },
+    {
+      "id": "q5",
+      "q": "Du willst deine halbfertigen Änderungen kurz beiseitelegen, um schnell etwas anderes zu machen. Welcher Befehl?",
+      "options": [
+        "git stash",
+        "git reset --hard",
+        "git clean -f",
+        "git revert"
+      ],
+      "answer": 0,
+      "explain": "`git stash` legt die Änderungen in einen Zwischenspeicher, `git stash pop` holt sie zurück. `reset --hard` und `clean -f` würden sie wegwerfen."
+    },
+    {
+      "id": "q6",
+      "q": "Was ist eine gute Commit-Nachricht?",
+      "options": [
+        "Ultraschallsensor auf 20 Hz drosseln",
+        "fix",
+        "Änderungen",
+        "asdf"
+      ],
+      "answer": 0,
+      "explain": "Kurz, im Imperativ, beschreibt was und am besten warum. In drei Monaten willst du sie verstehen."
+    }
+  ],
+  "cheats": [
+    {
+      "id": "h1",
+      "cmd": "git init",
+      "what": "Macht den aktuellen Ordner zu einem neuen Git-Repository (legt den versteckten Ordner .git an).",
+      "name": "init = initialisieren, also einrichten.",
+      "example": "mkdir roboter && cd roboter\ngit init"
+    },
+    {
+      "id": "h2",
+      "cmd": "git clone <url>",
+      "what": "Lädt ein entferntes Repository komplett herunter, inklusive Geschichte.",
+      "name": "clone = Klon, eine vollständige Kopie.",
+      "example": "git clone https://github.com/ros2/examples.git"
+    },
+    {
+      "id": "h3",
+      "cmd": "git status",
+      "what": "Zeigt Branch, geänderte, vorgemerkte und noch unbekannte Dateien.",
+      "mnemonic": "Im Zweifel immer zuerst status. Er sagt dir oft sogar den nächsten Befehl."
+    },
+    {
+      "id": "h4",
+      "cmd": "git add <datei>  /  git add .",
+      "what": "Merkt Änderungen für den nächsten Commit vor. Der Punkt steht für alles im aktuellen Ordner.",
+      "name": "add = hinzufügen, nämlich zur Staging Area.",
+      "mnemonic": "Punkt = alles hier. Vorher status prüfen, damit nichts Ungewolltes mitkommt."
+    },
+    {
+      "id": "h5",
+      "cmd": "git commit -m \"Nachricht\"",
+      "what": "Speichert alles Vorgemerkte als neuen Schnappschuss.",
+      "name": "-m steht für message.",
+      "mnemonic": "-m wie Merkzettel: Ohne Notiz kein Speicherpunkt."
+    },
+    {
+      "id": "h6",
+      "cmd": "git log --oneline",
+      "what": "Zeigt die Commit-Geschichte kompakt, ein Commit pro Zeile mit kurzer ID.",
+      "name": "log = Logbuch, wie im Schiff.",
+      "example": "git log --oneline --graph --all"
+    },
+    {
+      "id": "h7",
+      "cmd": "git diff",
+      "what": "Zeigt Zeile für Zeile, was sich seit dem letzten Stand geändert hat (noch nicht vorgemerkt). Mit --staged siehst du das Vorgemerkte.",
+      "name": "diff = difference, der Unterschied."
+    },
+    {
+      "id": "h8",
+      "cmd": "git switch -c <branch>",
+      "what": "Legt einen neuen Branch an und wechselt hinein. Ohne -c wechselst du nur.",
+      "name": "switch = umschalten, -c = create.",
+      "mnemonic": "-c wie create: neu bauen und reinspringen."
+    },
+    {
+      "id": "h9",
+      "cmd": "git merge <branch>",
+      "what": "Führt den genannten Branch in den aktuellen Branch zusammen.",
+      "name": "merge = verschmelzen, wie zwei Fahrspuren.",
+      "mnemonic": "Erst auf den Ziel-Branch wechseln, dann den anderen hereinholen: Wer merged, empfängt."
+    },
+    {
+      "id": "h10",
+      "cmd": "git pull",
+      "what": "Holt Neues vom entfernten Repository und arbeitet es in den aktuellen Branch ein.",
+      "name": "pull = ziehen, du ziehst die Änderungen zu dir."
+    },
+    {
+      "id": "h11",
+      "cmd": "git push",
+      "what": "Schickt deine lokalen Commits zum entfernten Repository. Beim ersten Mal für einen neuen Branch: git push -u origin <branch>.",
+      "name": "push = schieben, du schiebst deine Arbeit hoch.",
+      "mnemonic": "Pull vor Push: erst holen, dann schicken."
+    },
+    {
+      "id": "h12",
+      "cmd": "git stash  /  git stash pop",
+      "what": "Legt ungespeicherte Änderungen beiseite und holt sie später zurück.",
+      "name": "stash = Versteck, Vorrat.",
+      "mnemonic": "Eichhörnchen-Befehl: Nüsse verstecken (stash), später wieder ausgraben (pop)."
+    },
+    {
+      "id": "h13",
+      "cmd": "git restore <datei>",
+      "what": "Verwirft ungespeicherte Änderungen an einer Datei und stellt den letzten Commit-Stand her. Achtung, nicht rückgängig zu machen.",
+      "name": "restore = wiederherstellen."
+    }
+  ],
+  "tasks": [
+    {
+      "id": "b1",
+      "aufgabe": "Mach den aktuellen Ordner zu einem Git-Repository.",
+      "loesung": "git init",
+      "erklaerung": "init richtet den versteckten Ordner .git ein. Ab jetzt merkt sich Git alles."
+    },
+    {
+      "id": "b2",
+      "aufgabe": "Trage deinen Namen für alle Repositories auf diesem Rechner ein.",
+      "loesung": "git config --global user.name <wert>",
+      "erklaerung": "--global gilt für alle Repos, user.name ist der Schlüssel, danach kommt der Wert.",
+      "werte": {
+        "<wert>": "\"Max Muster\""
+      }
+    },
+    {
+      "id": "b3",
+      "aufgabe": "Zeig kurz und knapp, was sich geändert hat.",
+      "loesung": "git status -s",
+      "erklaerung": "-s steht für --short, eine Zeile pro Datei."
+    },
+    {
+      "id": "b4",
+      "aufgabe": "Merke alle Änderungen im aktuellen Ordner für den nächsten Commit vor.",
+      "loesung": "git add .",
+      "erklaerung": "Der Punkt steht für den aktuellen Ordner, also alles."
+    },
+    {
+      "id": "b5",
+      "aufgabe": "Speichere die vorgemerkten Änderungen mit der Nachricht „Erster Commit“.",
+      "loesung": "git commit -m <nachricht>",
+      "erklaerung": "-m steht für message. Ohne -m öffnet sich ein Editor.",
+      "werte": {
+        "<nachricht>": "\"Erster Commit\""
+      }
+    },
+    {
+      "id": "b6",
+      "aufgabe": "Zeig die Geschichte kompakt, eine Zeile pro Commit.",
+      "loesung": "git log --oneline",
+      "erklaerung": "--oneline = eine Zeile pro Commit."
+    },
+    {
+      "id": "b7",
+      "aufgabe": "Lege den Branch feature/lidar an und wechsle direkt hinein.",
+      "loesung": "git switch -c <name>",
+      "erklaerung": "-c steht für create. switch ohne -c wechselt nur.",
+      "werte": {
+        "<name>": "feature/lidar"
+      }
+    },
+    {
+      "id": "b8",
+      "aufgabe": "Hol den fertigen Branch feature/lidar in den aktuellen Branch.",
+      "loesung": "git merge <branch>",
+      "erklaerung": "Erst auf main wechseln, dann mergen: Wer merged, empfängt.",
+      "werte": {
+        "<branch>": "feature/lidar"
+      }
+    },
+    {
+      "id": "b9",
+      "aufgabe": "Verbinde dein lokales Repository mit GitHub unter dem üblichen Spitznamen.",
+      "loesung": "git remote add origin <url>",
+      "erklaerung": "remote add legt eine Verbindung an, origin ist der übliche Spitzname.",
+      "werte": {
+        "<url>": "https://github.com/caio/robolernen.git"
+      }
+    },
+    {
+      "id": "b10",
+      "aufgabe": "Lade main zum ersten Mal hoch und merke dir die Verbindung für später.",
+      "loesung": "git push -u origin <branch>",
+      "erklaerung": "-u = --set-upstream. Danach reicht ein einfaches git push.",
+      "werte": {
+        "<branch>": "main"
+      }
+    },
+    {
+      "id": "b11",
+      "aufgabe": "Erstelle aus dem aktuellen Ordner ein öffentliches GitHub-Repository namens robolernen und lade alles gleich hoch.",
+      "loesung": "gh repo create <name> --public --source . --push",
+      "erklaerung": "gh spricht direkt mit GitHub. --source . nimmt den aktuellen Ordner, --push lädt die Commits mit hoch.",
+      "werte": {
+        "<name>": "robolernen"
+      }
+    },
+    {
+      "id": "b12",
+      "aufgabe": "Lege deine halbfertigen Änderungen kurz beiseite.",
+      "loesung": "git stash",
+      "erklaerung": "stash = Versteck. Zurück holst du sie mit git stash pop."
+    },
+    {
+      "id": "b13",
+      "aufgabe": "Hol die beiseitegelegten Änderungen zurück.",
+      "loesung": "git stash pop",
+      "erklaerung": "pop holt das Oberste aus dem Versteck und entfernt es dort."
+    },
+    {
+      "id": "b14",
+      "aufgabe": "Nimm main.py wieder aus der Staging Area, ohne die Änderung zu verlieren.",
+      "loesung": "git restore --staged <datei>",
+      "erklaerung": "--staged betrifft nur die Vormerkung. Ohne die Flag wäre die Änderung weg.",
+      "werte": {
+        "<datei>": "main.py"
+      }
+    }
+  ]
+}

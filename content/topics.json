@@ -1,0 +1,235 @@
+{
+ "hinweis": "Reihenfolge = prio. Stufen: fertig | geplant. Neue Inhalte: Datei content/<id>/<stufe>.json anlegen und Stufe auf fertig setzen.",
+ "topics": [
+  {
+   "id": "linux",
+   "title": "Linux-Terminal",
+   "icon": "🐧",
+   "group": "Grundlagen",
+   "prio": 1,
+   "baum": true,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "git",
+   "title": "Git",
+   "icon": "🌿",
+   "group": "Software",
+   "prio": 2,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   },
+   "baum": true
+  },
+  {
+   "id": "docker",
+   "title": "Docker",
+   "icon": "🐳",
+   "group": "Software",
+   "prio": 3,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "ros2",
+   "title": "ROS 2",
+   "icon": "🤖",
+   "group": "Robotik",
+   "prio": 4,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "vscode",
+   "title": "VS Code",
+   "icon": "🧑‍💻",
+   "group": "Werkzeuge",
+   "prio": 5,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "raspberrypi",
+   "title": "Raspberry Pi",
+   "icon": "🍓",
+   "group": "Hardware",
+   "prio": 6,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "platformio",
+   "title": "PlatformIO",
+   "icon": "🛠️",
+   "group": "Werkzeuge",
+   "prio": 7,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "python",
+   "title": "Python",
+   "icon": "🐍",
+   "group": "Software",
+   "prio": 8,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "venv",
+   "title": "Virtual Environments",
+   "icon": "📦",
+   "group": "Software",
+   "prio": 9,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "arduino",
+   "title": "Arduino",
+   "icon": "🔌",
+   "group": "Hardware",
+   "prio": 10,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "netzwerk",
+   "title": "Netzwerk",
+   "icon": "🌐",
+   "group": "Grundlagen",
+   "prio": 11,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "protokolle",
+   "title": "Protokolle",
+   "icon": "📡",
+   "group": "Grundlagen",
+   "prio": 12,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "hardware",
+   "title": "Hardwareaufbau",
+   "icon": "🔧",
+   "group": "Hardware",
+   "prio": 13,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "gazebo",
+   "title": "Gazebo",
+   "icon": "🌍",
+   "group": "Robotik",
+   "prio": 14,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "nav2",
+   "title": "Nav2",
+   "icon": "🧭",
+   "group": "Robotik",
+   "prio": 15,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "architektur",
+   "title": "Systemarchitektur-Design",
+   "icon": "🏗️",
+   "group": "Grundlagen",
+   "prio": 16,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "ml",
+   "title": "Machine Learning",
+   "icon": "🧠",
+   "group": "Software",
+   "prio": 17,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "blender",
+   "title": "Blender",
+   "icon": "🎨",
+   "group": "Werkzeuge",
+   "prio": 18,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "elektronik",
+   "title": "Elektronik",
+   "icon": "⚡",
+   "group": "Hardware",
+   "prio": 19,
+   "levels": {
+    "beginner": "geplant",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  }
+ ]
+}

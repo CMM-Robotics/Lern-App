@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="description" content="Persönliche Lern-App für Robotik und IT: Leitfaden, Lernkarten, Quiz und Spickliste.">
+  <title>RoboLernen</title>
+  <meta name="claude:search" content="Mobile Lern-App für Robotik und IT im dunklen Design. Man spielt kurze Lernrunden mit Lernkarten, Quizfragen und Befehlen, liest Leitfäden und schlägt in einer durchsuchbaren Spickliste mit Eselsbrücken nach. Ähnlich wie Karteikarten-Apps mit Wiederholung in Abständen.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <button id="back" class="icon-btn" aria-label="Zurück" hidden>‹</button>
+    <h1 id="title">RoboLernen</h1>
+    <span id="streak" class="streak" title="Lerntage in Folge"></span>
+  </header>
+  <main id="view" aria-live="polite"></main>
+  <script src="baum.js"></script>
+  <script src="term.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

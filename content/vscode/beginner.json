@@ -1,0 +1,60 @@
+{
+  "id": "vscode",
+  "level": "beginner",
+  "title": "VS Code",
+  "stand": "2026-12-16",
+  "intro": "VS Code ist dein Werkzeugkasten: Editor, Terminal, Git und Erweiterungen wie PlatformIO oder ROS in einem Fenster. Wer die wichtigsten Tastenkürzel kann, arbeitet doppelt so schnell. Die Kürzel hier gelten für **Windows**, auf deutscher Tastatur weichen ein paar ab (steht jeweils dabei). Zum Üben gibt es zusätzlich deinen VS Code Trainer aus dem Projekt \"VS Code lernen\".",
+  "guide": [
+    {
+      "title": "Die Oberfläche",
+      "body": "- **Activity Bar** (ganz links): Explorer, Suche, Git, Debug, Erweiterungen.\n- **Side Bar**: der Inhalt zur gewählten Ansicht, z. B. der Dateibaum.\n- **Editor**: in der Mitte, mehrere Tabs und geteilte Ansichten.\n- **Panel** (unten): Terminal, Probleme, Ausgabe, Debug-Konsole.\n- **Status Bar** (unten): Branch, Fehleranzahl, Python-Interpreter, PlatformIO-Knöpfe."
+    },
+    {
+      "title": "Die drei wichtigsten Kürzel",
+      "body": "- `Strg+Shift+P`: **Command Palette**. Hier findest du jeden Befehl per Suche.\n- `Strg+P`: Datei per Name öffnen.\n- `Strg+Ö` (deutsche Tastatur, auf englischer Tastatur Ctrl und Backtick): Terminal ein- und ausblenden.\n\nWenn du nur ein Kürzel lernst, dann die Command Palette. Alles andere kannst du dort suchen, und rechts daneben steht das passende Kürzel."
+    },
+    {
+      "title": "Ordner statt Dateien öffnen",
+      "body": "Öffne immer den **Projektordner** (Datei > Ordner öffnen oder `code .` im Terminal), nicht einzelne Dateien. Erst dann funktionieren Git, Suche über alle Dateien, Terminal im richtigen Ordner und Erweiterungen wie PlatformIO richtig."
+    },
+    {
+      "title": "Python-Interpreter wählen",
+      "body": "Command Palette > **Python: Select Interpreter** und dort die virtuelle Umgebung des Projekts (z. B. `.venv`) wählen. Sonst nutzt VS Code ein anderes Python und meldet Pakete als fehlend, obwohl sie installiert sind."
+    },
+    {
+      "title": "Remote-Entwicklung",
+      "body": "Mit den Erweiterungen **WSL**, **Remote - SSH** und **Dev Containers** arbeitest du so, als säßest du direkt im Linux, auf dem Raspberry Pi oder im Docker-Container. Für ROS 2 unter Windows ist das der bequemste Weg."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was öffnet `Strg+Shift+P`?", "back": "Die **Command Palette**: Suchfeld für alle Befehle von VS Code und den Erweiterungen.", "mnemonic": "P wie Palette, Shift macht sie groß: alle Befehle." },
+    { "id": "c2", "front": "Was ist der Unterschied zwischen `Strg+P` und `Strg+Shift+P`?", "back": "`Strg+P` öffnet Dateien nach Namen (Quick Open). `Strg+Shift+P` öffnet die Befehle. Tippst du in Quick Open ein `>` ein, wird daraus ebenfalls die Command Palette.", "mnemonic": "Klein-P = Papier (Dateien), Groß-P = Power (Befehle)." },
+    { "id": "c3", "front": "Warum solltest du einen Ordner statt einzelner Dateien öffnen?", "back": "Weil Git, die Suche über alle Dateien, das Terminal und Erweiterungen wie PlatformIO am Ordner (Workspace) hängen." },
+    { "id": "c4", "front": "Wie springst du zur Definition einer Funktion?", "back": "`F12` oder `Strg+Klick` auf den Namen. Zurück mit `Alt+Pfeil links`." },
+    { "id": "c5", "front": "Wie benennst du eine Variable überall im Projekt sicher um?", "back": "Cursor auf den Namen, `F2` drücken, neuen Namen eingeben. VS Code ändert alle echten Verwendungen, nicht nur gleiche Texte.", "mnemonic": "F2 = zweiter Name." },
+    { "id": "c6", "front": "Wozu dient die Datei `.vscode/settings.json` im Projekt?", "back": "Projektbezogene Einstellungen, z. B. Interpreter oder Formatierer. Sie gelten nur für diesen Ordner und können mit ins Repository." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Du suchst einen Befehl, weißt aber nicht, wo er im Menü steckt. Was drückst du?", "options": ["Strg+Shift+P", "Strg+P", "F5", "Strg+B"], "answer": 0, "explain": "Die Command Palette findet jeden Befehl per Suche. `Strg+B` blendet nur die Seitenleiste aus." },
+    { "id": "q2", "q": "Wie kommentierst du markierte Zeilen auf deutscher Tastatur aus?", "options": ["Strg+#", "Strg+K", "Strg+Shift+C", "Alt+C"], "answer": 0, "explain": "Auf englischen Tastaturen ist es `Ctrl+/`. Auf deutschen liegt es auf `Strg+#`." },
+    { "id": "q3", "q": "VS Code meldet `ModuleNotFoundError: numpy`, obwohl du numpy installiert hast. Wahrscheinlichste Ursache?", "options": ["Falscher Python-Interpreter ausgewählt", "VS Code ist veraltet", "numpy gibt es nicht für Windows", "Die Datei ist nicht gespeichert"], "answer": 0, "explain": "Über `Python: Select Interpreter` die richtige Umgebung (z. B. `.venv`) wählen." },
+    { "id": "q4", "q": "Mit welchem Kürzel verschiebst du die aktuelle Zeile nach oben?", "options": ["Alt+Pfeil hoch", "Strg+Pfeil hoch", "Shift+Pfeil hoch", "Bild hoch"], "answer": 0, "explain": "Mit `Shift+Alt+Pfeil` wird die Zeile stattdessen kopiert." },
+    { "id": "q5", "q": "Wie startest du das Debuggen?", "options": ["F5", "F12", "F2", "Strg+D"], "answer": 0, "explain": "F5 startet den Debugger. Haltepunkte setzt du mit F9 oder per Klick links neben die Zeilennummer." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "Strg+Shift+P", "what": "Command Palette: alle Befehle per Suche.", "mnemonic": "Wenn du nicht weiterweißt: Strg+Shift+P." },
+    { "id": "h2", "cmd": "Strg+P", "what": "Datei per Name öffnen. Mit : und Zahl springst du zu einer Zeile, mit @ zu einem Symbol.", "name": "Quick Open, schnelles Öffnen." },
+    { "id": "h3", "cmd": "Strg+Ö (englisch Ctrl+`)", "what": "Terminal ein- und ausblenden.", "mnemonic": "Ö wie Öffne das Terminal." },
+    { "id": "h4", "cmd": "Strg+#  (englisch Ctrl+/)", "what": "Zeile oder Auswahl aus- und einkommentieren.", "mnemonic": "# ist in Python das Kommentarzeichen, passt also." },
+    { "id": "h5", "cmd": "Strg+B", "what": "Seitenleiste ein- und ausblenden, mehr Platz für Code.", "name": "B wie Bar (Side Bar)." },
+    { "id": "h6", "cmd": "Strg+D", "what": "Markiert das nächste gleiche Wort zusätzlich, so bearbeitest du mehrere Stellen gleichzeitig.", "mnemonic": "D wie Duplikat finden." },
+    { "id": "h7", "cmd": "Alt+Klick", "what": "Setzt einen weiteren Cursor (Mehrfachcursor)." },
+    { "id": "h8", "cmd": "Alt+Pfeil hoch/runter", "what": "Verschiebt die Zeile. Mit Shift+Alt+Pfeil wird sie kopiert." },
+    { "id": "h9", "cmd": "Strg+Shift+K", "what": "Löscht die ganze Zeile.", "mnemonic": "K wie Kill line." },
+    { "id": "h10", "cmd": "F12  /  F2", "what": "F12 springt zur Definition, F2 benennt ein Symbol überall um." },
+    { "id": "h11", "cmd": "Strg+Shift+F", "what": "Sucht in allen Dateien des Ordners.", "name": "F wie Find, Shift macht es groß: überall." },
+    { "id": "h12", "cmd": "Shift+Alt+F", "what": "Formatiert das ganze Dokument nach den Regeln des Formatierers.", "name": "F wie Format." },
+    { "id": "h13", "cmd": "Strg+Shift+G  /  Strg+Shift+X", "what": "Öffnet die Git-Ansicht (Source Control) beziehungsweise die Erweiterungen.", "name": "G wie Git, X wie eXtensions." },
+    { "id": "h14", "cmd": "code .", "what": "Öffnet den aktuellen Ordner aus dem Terminal heraus in VS Code.", "name": "Der Punkt steht für den aktuellen Ordner." }
+  ]
+}

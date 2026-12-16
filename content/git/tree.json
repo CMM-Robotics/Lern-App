@@ -1,0 +1,698 @@
+{
+ "hinweis": "Befehlsbaum. k = Ebene: prog (Programm), cmd (Befehl), sub (Unterbefehl), flag (Schalter), arg (Wert). cat = Kategorie, bestimmt die Farbe. beispiel = Wert, der im Baukasten eingesetzt wird. quelle = woher die Werte im Terminal kommen.",
+ "kategorien": {
+  "einrichten": {
+   "name": "Einrichten",
+   "farbe": "#94a3b8",
+   "bedeutung": "Einmalig vorbereiten. Selten gebraucht."
+  },
+  "anschauen": {
+   "name": "Anschauen",
+   "farbe": "#22d3ee",
+   "bedeutung": "Nur lesen, ändert nichts. Immer gefahrlos."
+  },
+  "speichern": {
+   "name": "Speichern",
+   "farbe": "#4ade80",
+   "bedeutung": "Bringt Änderungen lokal in die Geschichte."
+  },
+  "verzweigen": {
+   "name": "Verzweigen",
+   "farbe": "#c084fc",
+   "bedeutung": "Arbeiten mit Branches, also Parallelwelten."
+  },
+  "austausch": {
+   "name": "Austausch",
+   "farbe": "#fb923c",
+   "bedeutung": "Spricht mit dem Netz, z. B. GitHub."
+  },
+  "rueckgaengig": {
+   "name": "Rückgängig",
+   "farbe": "#f87171",
+   "bedeutung": "Verwirft oder versteckt. Vorher kurz nachdenken."
+  },
+  "github": {
+   "name": "GitHub",
+   "farbe": "#60a5fa",
+   "bedeutung": "Arbeitet direkt auf GitHub.com (Programm gh)."
+  }
+ },
+ "wurzeln": [
+  {
+   "t": "git",
+   "k": "prog",
+   "full": "git, britischer Slang für Depp. Linus Torvalds benannte es selbstironisch nach sich.",
+   "why": "Versionsverwaltung: Speicherpunkte, Branches und Austausch für jeden Code.",
+   "where": "Lokal auf deinem Rechner, in jedem Projekt.",
+   "kids": [
+    {
+     "t": "init",
+     "k": "cmd",
+     "full": "initialize, einrichten",
+     "why": "Ein Ordner ist erst ein Repository, wenn Git darin seinen versteckten Ordner .git angelegt hat. Dort liegt die ganze Geschichte.",
+     "where": "Einmal ganz am Anfang eines neuen Projekts.",
+     "cat": "einrichten",
+     "kids": [
+      {
+       "t": "-b",
+       "k": "flag",
+       "full": "--initial-branch, Anfangs-Branch",
+       "why": "Legt fest, wie der erste Branch heißt, z. B. main statt master.",
+       "where": "Wenn dein Git noch master als Standard nutzt.",
+       "kids": [
+        {
+         "t": "<branch>",
+         "k": "arg",
+         "full": "Name des Branches",
+         "why": "Der Name, den der erste Branch bekommen soll.",
+         "where": "Meist main.",
+         "beispiel": "main"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "config",
+     "k": "cmd",
+     "full": "configuration, Einstellungen",
+     "why": "Git muss wissen, wer du bist, damit jeder Commit einen Autor hat. Auch Editor, Standard-Branch und mehr stellst du hier ein.",
+     "where": "Einmal pro Rechner nach der Installation, danach selten.",
+     "cat": "einrichten",
+     "kids": [
+      {
+       "t": "--global",
+       "k": "flag",
+       "full": "global, für alle Repositories",
+       "why": "Ohne --global gilt die Einstellung nur für das aktuelle Repository.",
+       "where": "Für Name und E-Mail fast immer."
+      },
+      {
+       "t": "user.name",
+       "k": "sub",
+       "full": "Schlüssel user.name, dein Name",
+       "why": "Steht als Autor in jedem Commit.",
+       "where": "Einmal einrichten.",
+       "cat": "einrichten",
+       "kids": [
+        {
+         "t": "<wert>",
+         "k": "arg",
+         "full": "der Wert, in Anführungszeichen bei Leerzeichen",
+         "why": "Der neue Inhalt der Einstellung.",
+         "where": "Dein Name.",
+         "beispiel": "\"Max Muster\"",
+         "quelle": "text"
+        }
+       ]
+      },
+      {
+       "t": "user.email",
+       "k": "sub",
+       "full": "Schlüssel user.email, deine E-Mail",
+       "why": "Verknüpft Commits mit deinem GitHub-Konto.",
+       "where": "Einmal einrichten, gleiche Adresse wie bei GitHub.",
+       "cat": "einrichten",
+       "kids": [
+        {
+         "t": "<wert>",
+         "k": "arg",
+         "full": "die E-Mail-Adresse",
+         "why": "Der neue Inhalt der Einstellung.",
+         "where": "Deine GitHub-Adresse.",
+         "beispiel": "max@example.com",
+         "quelle": "text"
+        }
+       ]
+      },
+      {
+       "t": "--list",
+       "k": "flag",
+       "full": "list, auflisten",
+       "why": "Zeigt alle gesetzten Einstellungen.",
+       "where": "Zum Prüfen, ob Name und E-Mail stimmen."
+      }
+     ]
+    },
+    {
+     "t": "status",
+     "k": "cmd",
+     "full": "status, Zustand",
+     "why": "Zeigt, was sich geändert hat und was vorgemerkt ist. Ändert nichts, ist also immer gefahrlos.",
+     "where": "Vor jedem add und commit, und immer wenn du unsicher bist.",
+     "cat": "anschauen",
+     "kids": [
+      {
+       "t": "-s",
+       "k": "flag",
+       "full": "--short, kurz",
+       "why": "Eine Zeile pro Datei statt langer Erklärtexte.",
+       "where": "Wenn du schnell den Überblick willst."
+      }
+     ]
+    },
+    {
+     "t": "log",
+     "k": "cmd",
+     "full": "log, Logbuch",
+     "why": "Zeigt die Geschichte der Commits, wie das Logbuch eines Schiffs.",
+     "where": "Wenn du wissen willst, was wann passiert ist, oder eine Commit-ID brauchst.",
+     "cat": "anschauen",
+     "kids": [
+      {
+       "t": "--oneline",
+       "k": "flag",
+       "full": "one line, eine Zeile",
+       "why": "Pro Commit nur kurze ID und Nachricht.",
+       "where": "Für den schnellen Überblick."
+      },
+      {
+       "t": "--graph",
+       "k": "flag",
+       "full": "graph, Diagramm",
+       "why": "Zeichnet die Branches als Linien daneben.",
+       "where": "Wenn du sehen willst, wo Branches abzweigen und zusammenlaufen."
+      },
+      {
+       "t": "--all",
+       "k": "flag",
+       "full": "all, alle",
+       "why": "Zeigt alle Branches, nicht nur den aktuellen.",
+       "where": "Zusammen mit --graph für das Gesamtbild."
+      }
+     ]
+    },
+    {
+     "t": "diff",
+     "k": "cmd",
+     "full": "difference, Unterschied",
+     "why": "Zeigt Zeile für Zeile, was sich geändert hat.",
+     "where": "Bevor du etwas vormerkst oder committest.",
+     "cat": "anschauen",
+     "kids": [
+      {
+       "t": "--staged",
+       "k": "flag",
+       "full": "staged, vorgemerkt",
+       "why": "Ohne die Flag siehst du nur noch nicht Vorgemerktes, mit ihr das, was im nächsten Commit landet.",
+       "where": "Direkt vor dem Commit zur Kontrolle."
+      },
+      {
+       "t": "<datei>",
+       "k": "arg",
+       "full": "eine bestimmte Datei",
+       "why": "Begrenzt die Anzeige auf eine Datei.",
+       "where": "Wenn sich viel geändert hat.",
+       "beispiel": "main.py",
+       "quelle": "dateien"
+      }
+     ]
+    },
+    {
+     "t": "add",
+     "k": "cmd",
+     "full": "add, hinzufügen (zur Staging Area)",
+     "why": "Du entscheidest bewusst, was in den nächsten Commit kommt, statt alles auf einmal zu speichern.",
+     "where": "Nach dem Ändern, vor dem Commit.",
+     "cat": "speichern",
+     "kids": [
+      {
+       "t": ".",
+       "k": "arg",
+       "full": "Punkt, der aktuelle Ordner",
+       "why": "Steht für alles im aktuellen Ordner und darunter.",
+       "where": "Wenn alle Änderungen in den Commit sollen."
+      },
+      {
+       "t": "<datei>",
+       "k": "arg",
+       "full": "eine bestimmte Datei",
+       "why": "Nur diese Datei vormerken.",
+       "where": "Wenn du Änderungen auf mehrere Commits aufteilen willst.",
+       "beispiel": "main.py",
+       "quelle": "dateien"
+      }
+     ]
+    },
+    {
+     "t": "commit",
+     "k": "cmd",
+     "full": "commit, sich festlegen",
+     "why": "Speichert einen Schnappschuss mit Nachricht, zu dem du jederzeit zurückkannst.",
+     "where": "Wenn eine zusammengehörige Änderung fertig ist.",
+     "cat": "speichern",
+     "kids": [
+      {
+       "t": "-m",
+       "k": "flag",
+       "full": "--message, Nachricht",
+       "why": "Gibt die Nachricht direkt mit, sonst öffnet Git einen Editor.",
+       "where": "Fast immer.",
+       "kids": [
+        {
+         "t": "<nachricht>",
+         "k": "arg",
+         "full": "Commit-Nachricht in Anführungszeichen",
+         "why": "Beschreibt, was der Commit tut.",
+         "where": "Kurz, im Imperativ.",
+         "beispiel": "\"Sensor entprellen\"",
+         "quelle": "text"
+        }
+       ]
+      },
+      {
+       "t": "-a",
+       "k": "flag",
+       "full": "--all, alle",
+       "why": "Merkt alle Änderungen an schon bekannten Dateien automatisch vor. Neue Dateien bleiben draußen.",
+       "where": "Wenn du add sparen willst."
+      },
+      {
+       "t": "--amend",
+       "k": "flag",
+       "full": "amend, nachbessern",
+       "why": "Ersetzt den letzten Commit, z. B. um die Nachricht zu korrigieren.",
+       "where": "Nur solange der Commit noch nicht gepusht ist."
+      }
+     ]
+    },
+    {
+     "t": "branch",
+     "k": "cmd",
+     "full": "branch, Zweig",
+     "why": "Zeigt, erstellt oder löscht Branches. Ohne Zusatz listet er alle lokalen Branches.",
+     "where": "Zum Aufräumen und für den Überblick.",
+     "cat": "verzweigen",
+     "kids": [
+      {
+       "t": "<name>",
+       "k": "arg",
+       "full": "Name des neuen Branches",
+       "why": "Legt einen Branch an, wechselt aber nicht hinein.",
+       "where": "Selten, meist nimmst du switch -c.",
+       "beispiel": "feature/lidar",
+       "quelle": "neu"
+      },
+      {
+       "t": "-d",
+       "k": "flag",
+       "full": "--delete, löschen",
+       "why": "Löscht einen Branch, aber nur wenn er schon eingearbeitet ist. -D löscht ohne Rückfrage.",
+       "where": "Nach dem Merge.",
+       "kids": [
+        {
+         "t": "<name>",
+         "k": "arg",
+         "full": "Name des Branches",
+         "why": "Welcher Branch weg soll.",
+         "where": "",
+         "beispiel": "feature/lidar",
+         "quelle": "branch"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "switch",
+     "k": "cmd",
+     "full": "switch, umschalten",
+     "why": "Wechselt den Branch. Neuer und klarer als das alte checkout, das zu viele Aufgaben hatte.",
+     "where": "Immer wenn du an einem anderen Branch arbeiten willst.",
+     "cat": "verzweigen",
+     "kids": [
+      {
+       "t": "-c",
+       "k": "flag",
+       "full": "--create, erstellen",
+       "why": "Legt den Branch an und wechselt direkt hinein.",
+       "where": "Zu Beginn jedes neuen Features.",
+       "kids": [
+        {
+         "t": "<name>",
+         "k": "arg",
+         "full": "Name des neuen Branches",
+         "why": "Konvention: feature/..., fix/...",
+         "where": "",
+         "beispiel": "feature/lidar",
+         "quelle": "neu"
+        }
+       ]
+      },
+      {
+       "t": "<name>",
+       "k": "arg",
+       "full": "Name eines vorhandenen Branches",
+       "why": "Wohin du wechseln willst.",
+       "where": "",
+       "beispiel": "main",
+       "quelle": "branch"
+      }
+     ]
+    },
+    {
+     "t": "merge",
+     "k": "cmd",
+     "full": "merge, verschmelzen",
+     "why": "Holt die Commits eines anderen Branches in den aktuellen.",
+     "where": "Wenn ein Feature fertig ist: erst auf main wechseln, dann mergen.",
+     "cat": "verzweigen",
+     "kids": [
+      {
+       "t": "<branch>",
+       "k": "arg",
+       "full": "der Branch, der hereingeholt wird",
+       "why": "Wer merged, empfängt.",
+       "where": "",
+       "beispiel": "feature/lidar",
+       "quelle": "branch"
+      }
+     ]
+    },
+    {
+     "t": "clone",
+     "k": "cmd",
+     "full": "clone, Klon",
+     "why": "Holt ein entferntes Repository komplett mit Geschichte auf deinen Rechner.",
+     "where": "Einmal, wenn du an einem bestehenden Projekt mitarbeitest.",
+     "cat": "austausch",
+     "kids": [
+      {
+       "t": "<url>",
+       "k": "arg",
+       "full": "Adresse des Repositories",
+       "why": "Von GitHub über den grünen Code-Knopf kopieren.",
+       "where": "",
+       "beispiel": "https://github.com/ros2/examples.git"
+      }
+     ]
+    },
+    {
+     "t": "remote",
+     "k": "cmd",
+     "full": "remote, entfernt",
+     "why": "Verwaltet die Verbindungen zu entfernten Repositories, z. B. GitHub.",
+     "where": "Wenn du ein lokales Repo mit GitHub verbinden willst.",
+     "cat": "austausch",
+     "kids": [
+      {
+       "t": "-v",
+       "k": "flag",
+       "full": "--verbose, ausführlich",
+       "why": "Zeigt zu jedem Namen die URL.",
+       "where": "Zum Prüfen, wohin push geht."
+      },
+      {
+       "t": "add",
+       "k": "sub",
+       "full": "add, hinzufügen",
+       "why": "Legt eine neue Verbindung mit Spitznamen an.",
+       "where": "Einmal pro Projekt.",
+       "cat": "austausch",
+       "kids": [
+        {
+         "t": "origin",
+         "k": "arg",
+         "full": "origin, Ursprung",
+         "why": "Üblicher Spitzname für das Haupt-Repository auf GitHub.",
+         "where": "Fast immer genau dieser Name."
+        },
+        {
+         "t": "<url>",
+         "k": "arg",
+         "full": "Adresse des Repositories",
+         "why": "Die URL von GitHub.",
+         "where": "",
+         "beispiel": "https://github.com/caio/robolernen.git"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "push",
+     "k": "cmd",
+     "full": "push, schieben",
+     "why": "Schickt deine lokalen Commits zum entfernten Repository.",
+     "where": "Nach dem Commit, wenn andere (oder GitHub) den Stand sehen sollen.",
+     "cat": "austausch",
+     "kids": [
+      {
+       "t": "-u",
+       "k": "flag",
+       "full": "--set-upstream, Upstream setzen",
+       "why": "Merkt sich die Verbindung zwischen lokalem und entferntem Branch. Danach reicht git push.",
+       "where": "Beim ersten Push eines neuen Branches."
+      },
+      {
+       "t": "origin",
+       "k": "arg",
+       "full": "origin, Ursprung",
+       "why": "Wohin geschoben wird.",
+       "where": ""
+      },
+      {
+       "t": "<branch>",
+       "k": "arg",
+       "full": "welcher Branch",
+       "why": "Welcher Branch hochgeladen wird.",
+       "where": "",
+       "beispiel": "main"
+      }
+     ]
+    },
+    {
+     "t": "pull",
+     "k": "cmd",
+     "full": "pull, ziehen",
+     "why": "Holt Neues vom entfernten Repository und arbeitet es ein (fetch plus merge).",
+     "where": "Bevor du anfängst zu arbeiten.",
+     "cat": "austausch"
+    },
+    {
+     "t": "fetch",
+     "k": "cmd",
+     "full": "fetch, holen",
+     "why": "Lädt nur herunter, ändert aber deine Dateien nicht. So kannst du erst schauen, dann einarbeiten.",
+     "where": "Wenn du sehen willst, was andere gemacht haben.",
+     "cat": "austausch"
+    },
+    {
+     "t": "restore",
+     "k": "cmd",
+     "full": "restore, wiederherstellen",
+     "why": "Verwirft Änderungen an einer Datei oder nimmt sie aus der Staging Area. Neuer, klarerer Ersatz für Teile von checkout und reset.",
+     "where": "Wenn du dich verrannt hast.",
+     "cat": "rueckgaengig",
+     "kids": [
+      {
+       "t": "--staged",
+       "k": "flag",
+       "full": "staged, vorgemerkt",
+       "why": "Nimmt die Datei nur aus der Staging Area, die Änderung bleibt erhalten.",
+       "where": "Wenn du zu viel mit add vorgemerkt hast."
+      },
+      {
+       "t": "<datei>",
+       "k": "arg",
+       "full": "die Datei",
+       "why": "Welche Datei zurückgesetzt wird. Ohne --staged ist die Änderung weg.",
+       "where": "",
+       "beispiel": "main.py",
+       "quelle": "dateien"
+      }
+     ]
+    },
+    {
+     "t": "stash",
+     "k": "cmd",
+     "full": "stash, Versteck",
+     "why": "Legt unfertige Änderungen beiseite, damit du sauber etwas anderes machen kannst.",
+     "where": "Wenn du schnell den Branch wechseln musst.",
+     "cat": "rueckgaengig",
+     "kids": [
+      {
+       "t": "pop",
+       "k": "sub",
+       "full": "pop, herausholen",
+       "why": "Holt die zuletzt versteckten Änderungen zurück und entfernt sie aus dem Versteck.",
+       "where": "Wenn du weitermachen willst.",
+       "cat": "rueckgaengig"
+      },
+      {
+       "t": "list",
+       "k": "sub",
+       "full": "list, auflisten",
+       "why": "Zeigt, was im Versteck liegt.",
+       "where": "Wenn du mehrmals gestasht hast.",
+       "cat": "rueckgaengig"
+      }
+     ]
+    },
+    {
+     "t": "revert",
+     "k": "cmd",
+     "full": "revert, rückgängig machen",
+     "why": "Erzeugt einen neuen Commit, der einen alten aufhebt. Die Geschichte bleibt ehrlich erhalten.",
+     "where": "Wenn ein schon gepushter Commit falsch war.",
+     "cat": "rueckgaengig",
+     "kids": [
+      {
+       "t": "<commit>",
+       "k": "arg",
+       "full": "Commit-ID",
+       "why": "Die kurze ID aus git log --oneline.",
+       "where": "",
+       "beispiel": "a1b2c3d"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "t": "gh",
+   "k": "prog",
+   "full": "GitHub CLI, GitHub-Kommandozeile",
+   "why": "Steuert GitHub selbst (Repos, Pull Requests) aus dem Terminal, was git allein nicht kann.",
+   "where": "Wenn du nicht in den Browser wechseln willst.",
+   "kids": [
+    {
+     "t": "auth",
+     "k": "cmd",
+     "full": "authentication, Anmeldung",
+     "why": "gh muss sich einmal bei GitHub anmelden, bevor es für dich handeln darf.",
+     "where": "Einmal pro Rechner.",
+     "cat": "github",
+     "kids": [
+      {
+       "t": "login",
+       "k": "sub",
+       "full": "login, anmelden",
+       "why": "Startet die Anmeldung im Browser.",
+       "where": "Einmal nach der Installation.",
+       "cat": "github"
+      }
+     ]
+    },
+    {
+     "t": "repo",
+     "k": "cmd",
+     "full": "repository",
+     "why": "Alles rund um Repositories auf GitHub: anlegen, klonen, ansehen.",
+     "where": "Statt im Browser zu klicken.",
+     "cat": "github",
+     "kids": [
+      {
+       "t": "create",
+       "k": "sub",
+       "full": "create, erstellen",
+       "why": "Legt ein neues Repository auf GitHub an.",
+       "where": "Wenn ein lokales Projekt auf GitHub soll.",
+       "cat": "github",
+       "kids": [
+        {
+         "t": "<name>",
+         "k": "arg",
+         "full": "Name des Repositories",
+         "why": "So heißt es dann unter github.com/dein-name/<name>.",
+         "where": "",
+         "beispiel": "robolernen"
+        },
+        {
+         "t": "--public",
+         "k": "flag",
+         "full": "public, öffentlich",
+         "why": "Jeder kann es sehen. Nötig für kostenloses GitHub Pages.",
+         "where": "Für offene Projekte."
+        },
+        {
+         "t": "--private",
+         "k": "flag",
+         "full": "private, privat",
+         "why": "Nur du und Eingeladene sehen es.",
+         "where": "Standard für eigene Arbeit."
+        },
+        {
+         "t": "--source",
+         "k": "flag",
+         "full": "source, Quelle",
+         "why": "Nimmt einen lokalen Ordner als Grundlage, statt ein leeres Repo anzulegen.",
+         "where": "Wenn der Code schon lokal existiert.",
+         "kids": [
+          {
+           "t": ".",
+           "k": "arg",
+           "full": "Punkt, der aktuelle Ordner",
+           "why": "Der Ordner, in dem du gerade bist.",
+           "where": ""
+          }
+         ]
+        },
+        {
+         "t": "--push",
+         "k": "flag",
+         "full": "push, hochschieben",
+         "why": "Lädt die lokalen Commits gleich mit hoch. Geht nur zusammen mit --source.",
+         "where": "Damit alles in einem Schritt passiert."
+        }
+       ]
+      },
+      {
+       "t": "clone",
+       "k": "sub",
+       "full": "clone, Klon",
+       "why": "Wie git clone, aber mit Kurzform besitzer/repo statt URL.",
+       "where": "Wenn du gh schon nutzt.",
+       "cat": "github",
+       "kids": [
+        {
+         "t": "<besitzer/repo>",
+         "k": "arg",
+         "full": "Besitzer und Name",
+         "why": "Kurzform statt ganzer URL.",
+         "where": "",
+         "beispiel": "ros2/examples"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "t": "pr",
+     "k": "cmd",
+     "full": "pull request, Bitte um Übernahme",
+     "why": "Ein Pull Request bittet darum, deinen Branch in main zu übernehmen, mit Raum für Review.",
+     "where": "Wenn ein Feature fertig ist und geprüft werden soll.",
+     "cat": "github",
+     "kids": [
+      {
+       "t": "create",
+       "k": "sub",
+       "full": "create, erstellen",
+       "why": "Öffnet einen neuen Pull Request für den aktuellen Branch.",
+       "where": "Nach dem Push des Feature-Branches.",
+       "cat": "github",
+       "kids": [
+        {
+         "t": "--fill",
+         "k": "flag",
+         "full": "fill, ausfüllen",
+         "why": "Nimmt Titel und Text aus den Commit-Nachrichten.",
+         "where": "Wenn du nicht alles neu schreiben willst."
+        }
+       ]
+      },
+      {
+       "t": "list",
+       "k": "sub",
+       "full": "list, auflisten",
+       "why": "Zeigt offene Pull Requests.",
+       "where": "Zum Überblick.",
+       "cat": "github"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

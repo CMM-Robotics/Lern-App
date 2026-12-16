@@ -1,0 +1,59 @@
+{
+  "id": "python",
+  "level": "beginner",
+  "title": "Python",
+  "stand": "2026-12-16",
+  "intro": "Python ist die Hauptsprache für Skripte, ROS 2 (neben C++), Raspberry Pi und Machine Learning. Sie liest sich fast wie Englisch, **Einrückung ist Teil der Syntax**, und für fast alles gibt es fertige Pakete.",
+  "guide": [
+    {
+      "title": "Programme starten",
+      "body": "Ein Python-Programm ist eine Textdatei mit der Endung `.py`.\n```\npython hallo.py        # Windows\npython3 hallo.py       # Linux, Raspberry Pi\n```\nOhne Datei startet `python` die interaktive Konsole (REPL). Verlassen mit `exit()`."
+    },
+    {
+      "title": "Variablen und Datentypen",
+      "body": "Variablen brauchen keine Typangabe, der Typ ergibt sich aus dem Wert.\n```\ndrehzahl = 120          # int, ganze Zahl\nspannung = 3.3          # float, Kommazahl (mit Punkt!)\nname = \"Robbi\"          # str, Text\naktiv = True            # bool, wahr oder falsch\nsensoren = [12, 15, 9]  # list, veränderbare Liste\nmotor = {\"links\": 50}   # dict, Schlüssel-Wert-Paare\n```"
+    },
+    {
+      "title": "Entscheidungen und Schleifen",
+      "body": "Blöcke beginnen mit Doppelpunkt und werden **eingerückt** (Standard: 4 Leerzeichen).\n```\nif abstand < 20:\n    print(\"Stopp\")\nelif abstand < 50:\n    print(\"Langsam\")\nelse:\n    print(\"Freie Fahrt\")\n\nfor wert in sensoren:\n    print(wert)\n\nwhile akku > 10:\n    fahren()\n```"
+    },
+    {
+      "title": "Funktionen",
+      "body": "Mit `def` baust du wiederverwendbare Bausteine. `return` gibt ein Ergebnis zurück.\n```\ndef mittelwert(werte):\n    return sum(werte) / len(werte)\n\nprint(mittelwert([12, 15, 9]))   # 12.0\n```"
+    },
+    {
+      "title": "Pakete nutzen",
+      "body": "Fremder Code kommt über `import`. Fehlende Pakete installierst du mit pip, am besten in einer virtuellen Umgebung (eigenes Thema).\n```\npython -m pip install numpy\n```\n```\nimport numpy as np\nwerte = np.array([12, 15, 9])\nprint(werte.mean())\n```"
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Warum ist Einrückung in Python so wichtig?", "back": "Sie ist Teil der Syntax: Eingerückte Zeilen bilden einen Block (statt geschweifter Klammern wie in C++). Falsche Einrückung führt zu `IndentationError` oder falscher Logik.", "mnemonic": "Python sieht Blöcke an der Treppe: Jede Stufe nach rechts ist eine Ebene tiefer." },
+    { "id": "c2", "front": "Was ist der Unterschied zwischen einer Liste und einem Dictionary?", "back": "Eine **Liste** `[1, 2, 3]` ist geordnet und wird über die Position (Index ab 0) angesprochen. Ein **Dictionary** `{\"links\": 50}` ordnet Schlüsseln Werte zu und wird über den Schlüssel angesprochen.", "mnemonic": "Liste = Einkaufszettel mit Nummern. Dict = Wörterbuch: Wort nachschlagen, Bedeutung bekommen." },
+    { "id": "c3", "front": "Bei welcher Zahl beginnt der Index einer Liste?", "back": "Bei **0**. In `s = [12, 15, 9]` ist `s[0]` gleich 12 und `s[-1]` das letzte Element, also 9." },
+    { "id": "c4", "front": "Was macht `range(5)`?", "back": "Erzeugt die Zahlen 0, 1, 2, 3, 4 (die 5 ist nicht dabei). Typisch in `for i in range(5):`.", "mnemonic": "range zählt wie ein Zollstock ab 0 und hört kurz vor dem Ende auf." },
+    { "id": "c5", "front": "Was bedeutet `if __name__ == \"__main__\":`?", "back": "Der Block läuft nur, wenn die Datei direkt gestartet wird, nicht wenn sie von einer anderen Datei importiert wird. So bleibt die Datei als Modul wiederverwendbar.", "mnemonic": "Nur wer die Hauptrolle (main) spielt, hält die Rede." },
+    { "id": "c6", "front": "Was ist ein f-String?", "back": "Ein Text mit `f` davor, in dem Ausdrücke in geschweiften Klammern eingesetzt werden: `f\"Akku: {akku} %\"`. Mit `{wert:.2f}` rundest du auf 2 Nachkommastellen.", "mnemonic": "f wie formatieren, oder wie Füllen: Die Lücken {} werden gefüllt." },
+    { "id": "c7", "front": "Woher hat Python seinen Namen?", "back": "Von der britischen Comedy-Truppe **Monty Python**, nicht von der Schlange. Erfinder Guido van Rossum war Fan." },
+    { "id": "c8", "front": "Was ist pip?", "back": "Der Paketmanager von Python. Er lädt Pakete aus dem Python Package Index (PyPI). Sicherer Aufruf: `python -m pip install <paket>`, dann nutzt pip garantiert das gerade aktive Python.", "mnemonic": "pip = \"pip installs packages\", ein Akronym, das sich selbst enthält." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Was gibt `print(7 // 2)` aus?", "options": ["3", "3.5", "4", "1"], "answer": 0, "explain": "`//` ist die ganzzahlige Division, die Nachkommastellen fallen weg. `7 / 2` ergibt 3.5, `7 % 2` den Rest 1." },
+    { "id": "q2", "q": "Welche Zeile erzeugt einen Fehler?", "options": ["if x > 3 print(x)", "if x > 3: print(x)", "x = [1, 2, 3]", "y = {\"a\": 1}"], "answer": 0, "explain": "Nach der Bedingung fehlt der Doppelpunkt. Jede Zeile, die einen Block öffnet (if, for, while, def, class), endet mit `:`." },
+    { "id": "q3", "q": "Was ist `werte[-1]` bei `werte = [4, 8, 15]`?", "options": ["15", "4", "Fehler", "8"], "answer": 0, "explain": "Negative Indizes zählen von hinten. `-1` ist das letzte Element." },
+    { "id": "q4", "q": "Welcher Datentyp passt für die Zuordnung Sensorname zu Messwert?", "options": ["dict", "list", "str", "bool"], "answer": 0, "explain": "Ein Dictionary wie `{\"vorne\": 32, \"hinten\": 80}` ordnet Namen Werte zu." },
+    { "id": "q5", "q": "Welcher Befehl installiert ein Paket sicher für genau das aktive Python?", "options": ["python -m pip install numpy", "pip3 numpy", "install numpy", "import numpy"], "answer": 0, "explain": "`python -m pip` ruft pip über genau den Interpreter auf, der gerade aktiv ist. `import` lädt ein Paket nur, installiert es aber nicht." },
+    { "id": "q6", "q": "Wie oft läuft `for i in range(2, 6):`?", "options": ["4-mal", "5-mal", "6-mal", "3-mal"], "answer": 0, "explain": "range(2, 6) liefert 2, 3, 4, 5. Das Ende ist nie dabei." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "python -m venv .venv", "what": "Legt im Projektordner eine eigene virtuelle Umgebung namens .venv an.", "name": "-m = module: Python startet das eingebaute Modul venv (virtual environment).", "mnemonic": "Der Punkt vor .venv versteckt den Ordner unter Linux, so stört er nicht." },
+    { "id": "h2", "cmd": "python -m pip install <paket>", "what": "Installiert ein Paket aus PyPI in das aktive Python.", "example": "python -m pip install numpy matplotlib" },
+    { "id": "h3", "cmd": "pip freeze > requirements.txt", "what": "Schreibt alle installierten Pakete mit Version in eine Datei, damit andere dieselbe Umgebung bauen können.", "name": "freeze = einfrieren: Der aktuelle Zustand wird festgehalten.", "mnemonic": "Einfrieren und mitgeben, auftauen mit pip install -r requirements.txt." },
+    { "id": "h4", "cmd": "pip install -r requirements.txt", "what": "Installiert alle Pakete, die in der Datei stehen.", "name": "-r = read from file, aus Datei lesen." },
+    { "id": "h5", "cmd": "f\"{wert:.2f}\"", "what": "Setzt wert als Kommazahl mit 2 Nachkommastellen in einen Text ein.", "name": "f = format, .2f = 2 Stellen, f für float.", "example": "print(f\"Spannung: {u:.2f} V\")" },
+    { "id": "h6", "cmd": "for i, x in enumerate(liste):", "what": "Läuft durch die Liste und liefert zu jedem Element auch seine Position.", "name": "enumerate = aufzählen, durchnummerieren.", "example": "for i, wert in enumerate([12, 15]):\n    print(i, wert)" },
+    { "id": "h7", "cmd": "with open(\"log.txt\", \"w\") as f:", "what": "Öffnet eine Datei und schließt sie am Ende des Blocks automatisch, auch bei Fehlern.", "name": "Modi: \"r\" read, \"w\" write (überschreibt!), \"a\" append (hängt an).", "mnemonic": "w wie wegwischen: alter Inhalt ist weg. a wie anhängen." },
+    { "id": "h8", "cmd": "[x * 2 for x in werte]", "what": "List Comprehension: baut in einer Zeile eine neue Liste aus einer alten.", "name": "comprehension = Umfassung: eine Liste, die alles in einem Ausdruck umfasst.", "example": "nahe = [d for d in abstaende if d < 30]" },
+    { "id": "h9", "cmd": "try: ... except ValueError: ...", "what": "Fängt einen Fehler ab, statt das Programm abstürzen zu lassen.", "mnemonic": "try = versuchen, except = außer es geht schief, dann Plan B." },
+    { "id": "h10", "cmd": "len(x)  /  type(x)  /  help(x)", "what": "Länge eines Objekts, sein Datentyp, und die eingebaute Hilfe dazu.", "name": "len = length, Länge." }
+  ]
+}

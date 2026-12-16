@@ -1,0 +1,9 @@
+{
+ "id": "beispiel-pruefung",
+ "title": "Beispiel: Prüfungsmodul",
+ "icon": "🎓",
+ "group": "Prüfung",
+ "prio": 30,
+ "version": "1",
+ "levels": { "beginner": "fertig", "fortgeschritten": "geplant", "experte": "geplant" }
+}

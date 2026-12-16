@@ -1,0 +1,51 @@
+{
+  "id": "platformio",
+  "level": "beginner",
+  "title": "PlatformIO",
+  "stand": "2026-12-16",
+  "intro": "PlatformIO ist eine Erweiterung für VS Code (und ein Kommandozeilenwerkzeug), mit der du Mikrocontroller wie Arduino, ESP32 oder STM32 programmierst. Gegenüber der Arduino IDE bekommst du echte Projekte, Autovervollständigung, Git und **feste Bibliotheksversionen pro Projekt**. Das Herzstück ist die Datei `platformio.ini`.",
+  "guide": [
+    {
+      "title": "Projektaufbau",
+      "body": "```\nmein_projekt/\n  platformio.ini   # Board, Framework, Bibliotheken\n  src/main.cpp     # dein Programm\n  include/         # eigene Header-Dateien\n  lib/             # eigene Bibliotheken\n  test/            # Unit-Tests\n```\nAnders als in der Arduino IDE ist der Code eine `.cpp`-Datei und braucht oben `#include <Arduino.h>`."
+    },
+    {
+      "title": "Die platformio.ini",
+      "body": "```\n[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\nmonitor_speed = 115200\nlib_deps =\n    adafruit/Adafruit NeoPixel@^1.12.0\n```\nJeder Abschnitt `[env:...]` ist eine Umgebung. Du kannst mehrere Boards in einem Projekt haben und gezielt eines bauen."
+    },
+    {
+      "title": "Bauen, Hochladen, Mitlesen",
+      "body": "In VS Code unten in der Statusleiste: Haken = **Build**, Pfeil = **Upload**, Stecker = **Serial Monitor**. Oder per Tastatur:\n- `Strg+Alt+B` Build\n- `Strg+Alt+U` Upload\n- `Strg+Alt+S` Serial Monitor\n\nWichtig: `monitor_speed` muss zur Zahl in `Serial.begin(...)` passen, sonst siehst du nur Zeichensalat."
+    },
+    {
+      "title": "Bibliotheken",
+      "body": "Bibliotheken trägst du unter `lib_deps` ein, PlatformIO lädt sie beim nächsten Build selbst. `@^1.12.0` bedeutet: Version 1.12.0 oder neuer, aber keine 2.x. So bleibt dein Projekt auch in einem Jahr baubar."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Wofür ist die Datei `platformio.ini`?", "back": "Sie beschreibt das Projekt: Plattform (Chipfamilie), Board, Framework, Bibliotheken und Einstellungen wie die Baudrate des Monitors.", "mnemonic": "ini = Initialisierung: Hier beginnt alles." },
+    { "id": "c2", "front": "Was ist der Unterschied zwischen platform, board und framework?", "back": "**platform**: Chipfamilie und Werkzeuge (z. B. `atmelavr`, `espressif32`). **board**: das konkrete Board (z. B. `uno`, `esp32dev`). **framework**: die Programmierschnittstelle (z. B. `arduino`, `espidf`).", "mnemonic": "Plattform = Automarke, Board = Modell, Framework = Fahrschule, nach deren Regeln du fährst." },
+    { "id": "c3", "front": "Was musst du in `src/main.cpp` anders machen als in einer .ino-Datei?", "back": "Oben `#include <Arduino.h>` einfügen. Und eigene Funktionen müssen vor ihrer Verwendung deklariert sein, weil die Arduino IDE das sonst heimlich für dich erledigt hat." },
+    { "id": "c4", "front": "Warum zeigt der Serial Monitor nur Zeichensalat?", "back": "Die Baudrate passt nicht. `monitor_speed` in der `platformio.ini` muss gleich der Zahl in `Serial.begin(...)` sein." },
+    { "id": "c5", "front": "Was bedeutet `lib_deps`?", "back": "Library dependencies: die Bibliotheken, die das Projekt braucht. PlatformIO lädt sie automatisch in der angegebenen Version.", "mnemonic": "deps = dependencies, Abhängigkeiten." },
+    { "id": "c6", "front": "Was ist ein `env` in PlatformIO?", "back": "Eine Build-Umgebung, ein Abschnitt `[env:name]` in der platformio.ini. Mehrere envs erlauben z. B. dasselbe Programm für Uno und ESP32." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Welches Kürzel lädt das Programm auf das Board?", "options": ["Strg+Alt+U", "Strg+Alt+B", "Strg+Alt+S", "F5"], "answer": 0, "explain": "U wie Upload. B ist Build, S ist Serial Monitor." },
+    { "id": "q2", "q": "Dein Code hat `Serial.begin(115200)`. Was gehört in die platformio.ini?", "options": ["monitor_speed = 115200", "baud = 9600", "serial = on", "upload_speed = 9600"], "answer": 0, "explain": "Die Standardgeschwindigkeit des Monitors ist 9600. Weicht dein Code ab, stellst du sie mit `monitor_speed` ein." },
+    { "id": "q3", "q": "Wo liegt dein Hauptprogramm?", "options": ["src/main.cpp", "lib/main.ino", "include/main.h", "platformio.ini"], "answer": 0, "explain": "`src/` enthält den Programmcode, `include/` Header, `lib/` eigene Bibliotheken." },
+    { "id": "q4", "q": "Was bedeutet `@^1.12.0` hinter einer Bibliothek?", "options": ["1.12.0 oder neuer, aber nicht 2.x", "Genau 1.12.0", "Die neueste Version überhaupt", "Mindestens 2.0"], "answer": 0, "explain": "Das Dach-Zeichen erlaubt kompatible Updates innerhalb der Hauptversion 1." },
+    { "id": "q5", "q": "Was ist der Hauptvorteil von PlatformIO gegenüber der Arduino IDE?", "options": ["Feste Bibliotheksversionen pro Projekt und eine vollwertige IDE", "Es läuft nur auf Arduino Uno", "Es braucht keinen Code", "Es ersetzt den Mikrocontroller"], "answer": 0, "explain": "Jedes Projekt bringt seine eigenen Abhängigkeiten mit. Dazu kommen VS Code, Git und Autovervollständigung." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "Strg+Alt+B", "what": "Build: Programm kompilieren.", "mnemonic": "B wie Bauen." },
+    { "id": "h2", "cmd": "Strg+Alt+U", "what": "Upload: kompilieren und auf das Board laden.", "mnemonic": "U wie Upload oder Übertragen." },
+    { "id": "h3", "cmd": "Strg+Alt+S", "what": "Serial Monitor öffnen.", "mnemonic": "S wie Serial oder Sehen, was der Chip sagt." },
+    { "id": "h4", "cmd": "pio run", "what": "Baut das Projekt im Terminal. Mit -e <env> nur eine Umgebung.", "name": "pio = Kurzform von PlatformIO." },
+    { "id": "h5", "cmd": "pio run -t upload", "what": "Baut und lädt hoch.", "name": "-t = target, das Ziel des Laufs." },
+    { "id": "h6", "cmd": "pio run -t clean", "what": "Löscht die Build-Dateien, hilft bei seltsamen Fehlern nach Änderungen.", "mnemonic": "clean = aufräumen, dann frisch bauen." },
+    { "id": "h7", "cmd": "pio device monitor -b 115200", "what": "Öffnet den Serial Monitor im Terminal mit Baudrate. Beenden mit Strg+C.", "name": "-b = baud." },
+    { "id": "h8", "cmd": "pio device list", "what": "Zeigt alle angeschlossenen seriellen Geräte (COM-Ports), wenn der Upload das Board nicht findet." },
+    { "id": "h9", "cmd": "pio project init --board uno", "what": "Legt in einem leeren Ordner ein neues Projekt für das Board an.", "example": "mkdir blink && cd blink\npio project init --board esp32dev" }
+  ]
+}
