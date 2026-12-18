@@ -1,0 +1,398 @@
+{
+ "format": "robolernen-modul",
+ "version": "1",
+ "topic": {
+  "id": "elektronik",
+  "title": "Elektronik",
+  "icon": "⚡",
+  "group": "Prüfung",
+  "kategorie": "hardware",
+  "prio": 40,
+  "levels": {
+   "beginner": "fertig",
+   "fortgeschritten": "geplant",
+   "experte": "geplant"
+  }
+ },
+ "files": {
+  "beginner.json": {
+   "id": "elektronik",
+   "level": "beginner",
+   "title": "Elektronik (Prüfungsmodul)",
+   "stand": "2026-12-18",
+   "intro": "Prüfungsmodul Elektronik von Prof. Dr.-Ing. Christian Kupsch (Professur für Mess-, Sensor- und Eingebettete Systeme, TU Bergakademie Freiberg). Quelle: Vorlesungsfolien VL1 bis VL9 und Übung 1 und 2 mit Kurzlösungen. Nicht in den Folien enthalten: VL10 bis VL12 (Digitaltechnik, AD/DA-Wandler, Eingebettete Systeme). Stand: 18. Dezember.",
+   "guide": [
+    {
+     "title": "1. Grundlagen: Modell, Strom, Spannung",
+     "body": "**Idee:** Ein reales Bauteil wird durch ein **Modell** mit wenigen Eigenschaften ersetzt. Das gilt, wenn die Leitung kurz ist gegenüber der Wellenlänge (Konzentriertheitshypothese, d << λ).\n- Spannung U in V: Potentialdifferenz. Strom I in A: Ladung pro Zeit.\n- Leistung P = U · I in W.\n- Ohmsches Gesetz: R = U / I, frequenzunabhängig, Strom und Spannung sind in Phase.\n\n**Robotik-Bezug:** Jeder Motor, jeder Sensor und jede Batterie wird als Ersatzschaltung mit Innenwiderstand gedacht."
+    },
+    {
+     "title": "2. Widerstände und Kirchhoff",
+     "body": "- Reihenschaltung: Der **größere** Widerstand dominiert.\n- Parallelschaltung: Der **kleinere** Widerstand dominiert.\n- **Knotenregel:** Die Summe aller Ströme an einem Knoten ist 0.\n- **Maschenregel:** Die Summe aller Spannungen in einer Masche ist 0.\n- **Spannungsteiler:** U_a = U_e · R2 / (R1 + R2). Das ist die typische Aufgabe: Aus 20 V werden 10 V.\n\n**Sensor:** Ein Widerstand kann selbst ein Sensor sein, etwa NTC (Heißleiter), PTC (Kaltleiter) oder Fotowiderstand."
+    },
+    {
+     "title": "3. Thevenin und Loading-Effekt",
+     "body": "**Thevenin:** Jedes lineare Netzwerk aus Quellen und Widerständen wird von seinen Klemmen aus durch eine Leerlaufspannung U_L in Reihe mit einem Innenwiderstand R_i ersetzt.\n- R_i = U_L / I_K (Leerlaufspannung geteilt durch Kurzschlussstrom).\n\n**Loading-Effekt:** Ist der Eingangswiderstand der nächsten Stufe nicht viel größer als der Innenwiderstand der Quelle, sinkt die Spannung. Faustregel: Ab 10:1 kann man den Effekt vernachlässigen.\n\n**Leistungsanpassung:** Die Last nimmt die meiste Leistung auf, wenn R_L = R_i. Dann ist die Leistung maximal, aber der Wirkungsgrad nur 50 %."
+    },
+    {
+     "title": "4. Sinussignale und dB",
+     "body": "- Sinus: u(t) = Û · sin(2πft + φ). Peak-to-Peak: U_pp = 2Û.\n- Effektivwert: U_rms = Û / √2 (nur für Sinus).\n- Pegel in dB: Leistungsverhältnis 10 · log10(P2/P1), Amplitudenverhältnis 20 · log10(A2/A1).\n- Merke: +3 dB ist etwa doppelte Leistung, +6 dB etwa doppelte Spannung.\n\n**Signalquellen:** Funktionsgenerator, Arbiträrgenerator, Rauschgenerator, Pulsgenerator."
+    },
+    {
+     "title": "5. Kondensator und Spule",
+     "body": "**Kondensator:** C in F, i = C · du/dt. Er ist ein frequenzabhängiger Widerstand, Strom und Spannung sind um 90° verschoben. Das ideale Bauteil verbraucht keine Leistung.\n- Parallelschaltung: Kapazitäten addieren sich. Reihenschaltung: Kehrwerte addieren sich.\n- Zeitkonstante des RC-Glieds: τ = R · C. Anstiegszeit von 10 % auf 90 %: etwa 2,2 · τ.\n- **Differenzierer** (RC-Glied): u_A ∝ du_E/dt. **Integrator**: u_A ∝ ∫u_E dt (mit OPV, siehe Abschnitt 9).\n- Elko: gepolt, Polung beachten. Keramik: klein und stabil. Folie: robust, selbstheilend.\n\n**Spule:** L in H, u = L · di/dt. In der Niederfrequenztechnik wenig genutzt, in Leistungselektronik und HF-Technik wichtig.\n\n**Beispiel Robotik:** Entstörung und Glättung der Versorgungsspannung."
+    },
+    {
+     "title": "6. Komplexe Wechselstromrechnung",
+     "body": "**Idee:** Für Sinussignale und lineare Bauteile werden Rechnungen im Bildbereich mit komplexen Zahlen gemacht. Ein Signal u(t) = Û cos(ωt + φ) wird zu U = Û e^{jφ}. Dabei ist ω = 2πf.\n\n**Impedanz:** Z = U / I = R + jX. X ist die Reaktanz.\n- Kapazität: Z_C = 1 / (jωC), also X_C = −1 / (ωC).\n- Spule: Z_L = jωL.\n\nMit Z lassen sich Spannungsteiler und Filter genauso rechnen wie mit Widerständen."
+    },
+    {
+     "title": "7. Filter: Tiefpass und Schwingkreis",
+     "body": "**Beispiel aus der Vorlesung:** Ein Nutzsignal bei 50 Hz wird von einem Störsignal bei 500 Hz überlagert. Ein Tiefpass lässt das Nutzsignal durch und dämpft die Störung.\n\n**RC-Tiefpass 1. Ordnung:** Grenzfrequenz f_g = 1 / (2π · R · C). Bei f_g ist die Amplitude um −3 dB gesunken, die Phase beträgt −45°. Oberhalb von f_g fällt die Verstärkung mit −20 dB pro Dekade.\n\n**Schwingkreise:** Serien- und Parallelschwingkreis mit L und C. Resonanzfrequenz f_0 = 1 / (2π √(LC)). Sie sind Grundlage für Bandpass und Bandsperre."
+    },
+    {
+     "title": "8. Halbleiter und Diode",
+     "body": "**Leitfähigkeit:** Halbleiter liegen zwischen Leiter und Isolator. Sie leiten besser, wenn die Temperatur steigt. Elektronen müssen die **Bandlücke** vom Valenz- ins Leitungsband überwinden.\n- Stromleitung durch **Elektronen und Löcher**.\n- **Dotierung:** n-dotiert (Elektronen sind Mehrheitsträger), p-dotiert (Löcher sind Mehrheitsträger).\n- **pn-Übergang:** Es entsteht eine Potentialbarriere. In **Flussrichtung** fließt ein großer Strom, in **Sperrrichtung** nur ein kleiner Sperrstrom.\n\n**Diode:** Gleichrichtung, Spannungsstabilisierung, Lichtquelle (LED), Lichtsensor (Fotodiode). Der Strom hängt stark von der Temperatur ab."
+    },
+    {
+     "title": "9. Transistoren",
+     "body": "**BJT (Bipolartransistor):** Ladungsträger werden in die Basis injiziert und vom Kollektor abgesaugt. Das Kennlinienfeld beschreibt das Verhalten. Im Verstärkerbetrieb legt man einen **Arbeitspunkt** fest (festen Strom und feste Spannung) und steuert mit einem kleinen Signal darum herum.\n\n**FET:** ähnliche Funktion, andere physikalische Grundlage. Es gibt Grundschaltungen (Emitter-, Kollektorschaltung bzw. Source-, Drainschaltung) mit unterschiedlichen Ein- und Ausgangswiderständen und Verstärkungen.\n\n**Gegenkopplung:** Der Arbeitspunkt wird stabilisiert. Anwendungen: Schalter, Stromquelle, Differenzverstärker, Kippstufe."
+    },
+    {
+     "title": "10. Operationsverstärker (OPV): ideal und real",
+     "body": "**Idealer OPV:** Verstärkung unendlich, Eingangswiderstand unendlich, Ausgangswiderstand null. Mit Gegenkopplung gilt: Die Spannung zwischen den Eingängen ist 0, und in die Eingänge fließt kein Strom.\n\n**Reale OPV:** Verstärkung nur etwa 10⁴ bis 10⁷. Es gibt Offsetspannung, Eingangsruhestrom, Gleichtaktunterdrückung (CMRR) und eine begrenzte Anstiegsgeschwindigkeit (Slew Rate). Für Sinus mit Amplitude Û gilt: Benötigte Slew Rate = 2π · f · Û.\n\n**Grundschaltungen:**\n- Nichtinvertierend: V = 1 + R_f / R_1\n- Invertierend: V = −R_f / R_1\n- Spannungsfolger: V = 1 (hoher Eingangswiderstand, niedriger Ausgangswiderstand)"
+    },
+    {
+     "title": "11. OPV-Anwendungen",
+     "body": "- **Spannungsversorgung:** Rail-to-Rail-OPV steuert bis zur Betriebsspannung aus. Bei Single-Supply braucht man einen Supply Splitter (virtuelle Masse).\n- **Strom-Spannungswandler:** Eine Fotodiode sitzt am invertierenden Eingang. Die virtuelle Masse belastet die Diode nicht.\n- **Aktive Filter:** Tiefpass 1. Ordnung mit OPV, Grenzfrequenz f_g = 1 / (2π · R · C).\n- **Integrator** und **Differenzierer** mit Kondensator im Rückkopplungszweig.\n- **Komparator:** schaltet schneller als ein OPV im linearen Betrieb.\n- **Schmitt-Trigger:** Zwei Schaltschwellen mit Hysterese. Schützt vor mehrfachem Schalten bei Störungen.\n\n**Robotik-Bezug:** Sensorsignale (Fotodiode, Piezo, Messbrücke) werden mit OPVs vorverstärkt und gefiltert, bevor sie ein Mikrocontroller misst."
+    },
+    {
+     "title": "12. Übungsrezept: Ersatzquellen",
+     "body": "1. Den zu untersuchenden Teil (z. B. Last R_L) abtrennen.\n2. U_L (Leerlauf) berechnen.\n3. R_i berechnen, zum Beispiel über den Kurzschlussstrom I_K: R_i = U_L / I_K.\n4. Ersatzschaltung U_L – R_i – R_L zeichnen und den Strom I = U_L / (R_i + R_L) bestimmen.\n5. Kontrolle: Für Leistungsanpassung gilt R_L = R_i.\n\n**Beispiel aus Übung 1:** Eine Batterie mit U_0 = 3,6 V und I_K = 8,5 A hat R_i = 3,6 / 8,5 ≈ 0,42 Ω."
+    }
+   ],
+   "cards": [
+    {
+     "id": "e01",
+     "front": "Wann kann man den Loading-Effekt vernachlässigen?",
+     "back": "Wenn der Eingangswiderstand der nächsten Stufe mindestens 10-mal so groß ist wie der Innenwiderstand der Quelle.",
+     "mnemonic": "Zehn zu eins, dann ist die Last still."
+    },
+    {
+     "id": "e02",
+     "front": "Was sagt das Thevenin-Theorem?",
+     "back": "Jedes lineare Netzwerk aus Quellen und Widerständen ist von den Klemmen aus gleich einer Leerlaufspannungsquelle U_L mit einem Innenwiderstand R_i.",
+     "mnemonic": "Thevenin: Ein Netz wird zur Quelle mit Innenwiderstand."
+    },
+    {
+     "id": "e03",
+     "front": "Wann ist die Leistung in der Last maximal?",
+     "back": "Bei Leistungsanpassung: R_L = R_i. Dann ist der Wirkungsgrad aber nur 50 %.",
+     "mnemonic": "Gleich ist maximal, halb ist effizient."
+    },
+    {
+     "id": "e04",
+     "front": "Wie groß ist die Anstiegszeit eines RC-Glieds (10 % bis 90 %)?",
+     "back": "Etwa 2,2 · τ mit τ = R · C.",
+     "mnemonic": "Zwei Komma zwei Tau."
+    },
+    {
+     "id": "e05",
+     "front": "Strom und Spannung am Kondensator: welche Beziehung gilt?",
+     "back": "i = C · du/dt. Der Strom eilt der Spannung um 90° voraus.",
+     "mnemonic": "Der Strom ist zuerst da, die Spannung kommt hinterher."
+    },
+    {
+     "id": "e06",
+     "front": "Strom und Spannung an der Spule: welche Beziehung gilt?",
+     "back": "u = L · di/dt. Die Spannung eilt dem Strom um 90° voraus.",
+     "mnemonic": "Bei der Spule ist es umgekehrt wie beim Kondensator."
+    },
+    {
+     "id": "e07",
+     "front": "Grenzfrequenz eines RC-Tiefpasses und sein Verhalten dort?",
+     "back": "f_g = 1 / (2π · R · C). Bei f_g ist die Amplitude um −3 dB gesunken, die Phase beträgt −45°.",
+     "mnemonic": "Bei f_g: minus drei, minus fünfundvierzig."
+    },
+    {
+     "id": "e08",
+     "front": "Wie viel dB entspricht eine Verdopplung der Leistung?",
+     "back": "Etwa +3 dB (10 · log10 2 ≈ 3).",
+     "mnemonic": "Leistung doppelt, drei Dezibel."
+    },
+    {
+     "id": "e09",
+     "front": "Was sind die Eigenschaften eines idealen OPV?",
+     "back": "Verstärkung unendlich, Eingangswiderstand unendlich, Ausgangswiderstand null. Bei Gegenkopplung: Eingangsspannungsdifferenz 0 und kein Eingangsstrom.",
+     "mnemonic": "Unendlich, unendlich, null – und dann gleich."
+    },
+    {
+     "id": "e10",
+     "front": "Verstärkung eines nichtinvertierenden OPV-Verstärkers?",
+     "back": "V = 1 + R_f / R_1.",
+     "mnemonic": "Eins plus Rückführung durch Eingang."
+    },
+    {
+     "id": "e11",
+     "front": "Verstärkung eines invertierenden OPV-Verstärkers?",
+     "back": "V = −R_f / R_1. Das Vorzeichen ist negativ.",
+     "mnemonic": "Invertiert heißt Minus."
+    },
+    {
+     "id": "e12",
+     "front": "Was ist die Bandlücke im Halbleiter?",
+     "back": "Der Energieabstand zwischen Valenzband und Leitungsband. Elektronen müssen ihn überwinden, um zum Stromtransport beizutragen.",
+     "mnemonic": "Die Lücke muss der Elektron-Springer überspringen."
+    },
+    {
+     "id": "e13",
+     "front": "Was passiert in Flussrichtung und in Sperrrichtung bei einer Diode?",
+     "back": "In Flussrichtung sinkt die Potentialbarriere, es fließt ein großer Strom. In Sperrrichtung bleibt die Barriere, es fließt nur ein kleiner Sperrstrom.",
+     "mnemonic": "Fluss lässt fließen, Sperre sperrt."
+    },
+    {
+     "id": "e14",
+     "front": "Wozu dient die Gegenkopplung beim Transistor?",
+     "back": "Sie stabilisiert den Arbeitspunkt, also die Ruhegrößen, unabhängig von Exemplarstreuung und Temperatur.",
+     "mnemonic": "Gegen den Drift, für den Arbeitspunkt."
+    },
+    {
+     "id": "e15",
+     "front": "Was ist ein Schmitt-Trigger?",
+     "back": "Ein Komparator mit zwei Schaltschwellen (Hysterese). Er verhindert mehrfaches Schalten bei verrauschten Signalen.",
+     "mnemonic": "Zwei Schwellen, ein sauberes Signal."
+    },
+    {
+     "id": "e16",
+     "front": "Was ist der Zusammenhang zwischen Slew Rate und Sinussignal?",
+     "back": "Die benötigte Slew Rate ist 2π · f · Û. Sie muss der OPV mindestens schaffen, sonst wird das Signal verzerrt.",
+     "mnemonic": "Zwei pi f U-Dach: sonst wird es schräg."
+    }
+   ],
+   "quiz": [
+    {
+     "id": "eq01",
+     "q": "Ein Spannungsteiler aus 20 V soll 10 V liefern. Welches Verhältnis R2 / (R1 + R2) gilt?",
+     "options": [
+      "0,1",
+      "0,5",
+      "2",
+      "0,25"
+     ],
+     "answer": 1,
+     "explain": "U_a = U_e · R2 / (R1 + R2). Für 10 V aus 20 V muss das Verhältnis 0,5 sein.",
+     "mnemonic": "Halb ist halb."
+    },
+    {
+     "id": "eq02",
+     "q": "Welcher Widerstand dominiert in einer Parallelschaltung?",
+     "options": [
+      "der größere",
+      "der kleinere",
+      "beide gleich",
+      "keiner"
+     ],
+     "answer": 1,
+     "explain": "In Parallelschaltung dominiert der kleinere Widerstand, in Reihenschaltung der größere.",
+     "mnemonic": "Parallel klein, Reihe groß."
+    },
+    {
+     "id": "eq03",
+     "q": "Ein RC-Tiefpass mit R = 1 kΩ und C = 159 nF. Ungefähre Grenzfrequenz?",
+     "options": [
+      "1 kHz",
+      "100 Hz",
+      "10 kHz",
+      "50 Hz"
+     ],
+     "answer": 0,
+     "explain": "f_g = 1 / (2π · 1000 · 159 · 10⁻⁹) ≈ 1 kHz.",
+     "mnemonic": "Eins durch Zwei Pi RC."
+    },
+    {
+     "id": "eq04",
+     "q": "Was gilt bei Leistungsanpassung?",
+     "options": [
+      "R_L = 0",
+      "R_L = R_i",
+      "R_L → ∞",
+      "R_L = 2 R_i"
+     ],
+     "answer": 1,
+     "explain": "Die Last nimmt bei R_L = R_i die maximale Leistung auf.",
+     "mnemonic": "Gleich ist maximal."
+    },
+    {
+     "id": "eq05",
+     "q": "Wie viel dB entspricht eine Verdopplung der Spannung?",
+     "options": [
+      "+3 dB",
+      "+6 dB",
+      "+10 dB",
+      "+20 dB"
+     ],
+     "answer": 1,
+     "explain": "Bei Spannungen gilt 20 · log10(2) ≈ 6 dB.",
+     "mnemonic": "Spannung doppelt, sechs Dezibel."
+    },
+    {
+     "id": "eq06",
+     "q": "Beim Kondensator gilt:",
+     "options": [
+      "u = L · di/dt",
+      "i = C · du/dt",
+      "u = R · i",
+      "i = u / C"
+     ],
+     "answer": 1,
+     "explain": "Der Strom durch einen Kondensator ist C · du/dt.",
+     "mnemonic": "C: Strom folgt der Änderung."
+    },
+    {
+     "id": "eq07",
+     "q": "Welche Verstärkung hat ein idealer Spannungsfolger?",
+     "options": [
+      "0",
+      "1",
+      "10",
+      "unendlich"
+     ],
+     "answer": 1,
+     "explain": "Der Spannungsfolger hat die Verstärkung 1 mit hohem Eingangs- und niedrigem Ausgangswiderstand.",
+     "mnemonic": "Folgen heißt eins zu eins."
+    },
+    {
+     "id": "eq08",
+     "q": "In einem Halbleiter steigt die Leitfähigkeit mit der Temperatur. Warum?",
+     "options": [
+      "Die Bandlücke wird größer",
+      "Mehr Elektronen überwinden die Bandlücke",
+      "Die Dotierung verschwindet",
+      "Die Löcher verschwinden"
+     ],
+     "answer": 1,
+     "explain": "Mit steigender Temperatur gelangen mehr Elektronen über die Bandlücke ins Leitungsband.",
+     "mnemonic": "Wärme hilft dem Elektron über die Lücke."
+    },
+    {
+     "id": "eq09",
+     "q": "Welche Ladungsträger sind in einem p-dotierten Material Mehrheitsträger?",
+     "options": [
+      "Elektronen",
+      "Löcher",
+      "Ionen",
+      "Protonen"
+     ],
+     "answer": 1,
+     "explain": "Bei p-Dotierung sind die Löcher die Mehrheitsträger, die Elektronen die Minderheitsträger.",
+     "mnemonic": "p wie positiv: Löcher."
+    },
+    {
+     "id": "eq10",
+     "q": "Ein invertierender OPV hat R_f = 10 kΩ und R_1 = 1 kΩ. Verstärkung?",
+     "options": [
+      "+11",
+      "−10",
+      "+10",
+      "−11"
+     ],
+     "answer": 1,
+     "explain": "V = −R_f / R_1 = −10.",
+     "mnemonic": "Invertiert heißt Minus."
+    },
+    {
+     "id": "eq11",
+     "q": "Welche Folge hat eine zu geringe Slew Rate bei einem Sinussignal?",
+     "options": [
+      "Das Signal wird breiter",
+      "Das Signal wird verzerrt",
+      "Die Frequenz steigt",
+      "Die Phase wird null"
+     ],
+     "answer": 1,
+     "explain": "Der OPV kann der Änderung nicht folgen, das Signal wird verzerrt.",
+     "mnemonic": "Zu langsam wird schräg."
+    },
+    {
+     "id": "eq12",
+     "q": "Was ist eine typische Anwendung der Fotodiode am OPV?",
+     "options": [
+      "Strom-Spannungswandler",
+      "Oszillator im Netzteil",
+      "Gleichrichter mit Transformator",
+      "Digitaler Zähler"
+     ],
+     "answer": 0,
+     "explain": "Die Fotodiode wird am invertierenden Eingang betrieben, der OPV wandelt den Fotostrom in eine Spannung.",
+     "mnemonic": "Licht rein, Spannung raus."
+    }
+   ],
+   "cheats": [
+    {
+     "id": "ex1",
+     "cmd": "U = R · I",
+     "what": "Ohmsches Gesetz: Spannung ist Widerstand mal Strom.",
+     "name": "Ohm",
+     "example": "10 kΩ bei 2 mA: U = 20 V.",
+     "mnemonic": "U = R I, das Ur-Gesetz."
+    },
+    {
+     "id": "ex2",
+     "cmd": "U_a = U_e · R2 / (R1 + R2)",
+     "what": "Spannungsteiler.",
+     "name": "Teiler: der Anteil am Widerstand.",
+     "example": "20 V auf R1 = R2: 10 V.",
+     "mnemonic": "Teiler teilt nach Widerstand."
+    },
+    {
+     "id": "ex3",
+     "cmd": "R_i = U_L / I_K",
+     "what": "Innenwiderstand aus Leerlauf- und Kurzschlussstrom.",
+     "name": "Innenwiderstand: Leerlauf durch Kurzschluss.",
+     "example": "3,6 V / 8,5 A ≈ 0,42 Ω.",
+     "mnemonic": "Leerlauf über Kurzschluss."
+    },
+    {
+     "id": "ex4",
+     "cmd": "f_g = 1 / (2π · R · C)",
+     "what": "Grenzfrequenz RC-Tiefpass.",
+     "name": "Grenze des RC-Glieds.",
+     "example": "1 kΩ und 159 nF: ca. 1 kHz.",
+     "mnemonic": "Zwei Pi RC, Grenze erreicht."
+    },
+    {
+     "id": "ex5",
+     "cmd": "τ = R · C",
+     "what": "Zeitkonstante des RC-Glieds.",
+     "name": "Tau: die Zeit des Ladens.",
+     "example": "1 kΩ · 1 µF = 1 ms.",
+     "mnemonic": "Tau gleich R mal C."
+    },
+    {
+     "id": "ex6",
+     "cmd": "V = 1 + R_f / R_1",
+     "what": "Nichtinvertierender OPV.",
+     "name": "Nichtinvertierend: eins plus Verhältnis.",
+     "example": "R_f = 9 kΩ, R_1 = 1 kΩ: V = 10.",
+     "mnemonic": "Eins plus, nicht invertiert."
+    },
+    {
+     "id": "ex7",
+     "cmd": "V = −R_f / R_1",
+     "what": "Invertierender OPV.",
+     "name": "Invertierend: Minus Verhältnis.",
+     "example": "R_f = 10 kΩ, R_1 = 1 kΩ: V = −10.",
+     "mnemonic": "Minus, weil invertiert."
+    },
+    {
+     "id": "ex8",
+     "cmd": "dB = 20 · log10(A2 / A1)",
+     "what": "Pegel für Spannung und Strom.",
+     "name": "Dezibel für Amplituden.",
+     "example": "Verdopplung ≈ +6 dB.",
+     "mnemonic": "Zwanzig für Spannung, zehn für Leistung."
+    }
+   ]
+  }
+ }
+}
