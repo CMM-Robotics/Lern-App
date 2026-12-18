@@ -1,0 +1,57 @@
+{
+  "id": "arduino",
+  "level": "beginner",
+  "title": "Arduino",
+  "stand": "2026-12-18",
+  "intro": "Ein **Arduino** ist ein kleines Board mit Mikrocontroller: Er führt genau ein Programm aus, endlos, ohne Betriebssystem. Ideal, um Sensoren zu lesen, Motoren anzusteuern und LEDs zu schalten. Programmiert wird in C++ mit der Arduino-Bibliothek, in der **Arduino IDE** oder in VS Code mit **PlatformIO**.",
+  "guide": [
+    {
+      "title": "Mikrocontroller statt Computer",
+      "body": "- **Raspberry Pi**: kleiner Computer mit Linux, viele Programme gleichzeitig.\n- **Arduino**: Mikrocontroller, **ein** Programm, startet sofort, reagiert in Mikrosekunden, braucht wenig Strom.\n\nIn Robotern arbeiten oft beide zusammen: Der Pi denkt (ROS 2, Kamera), der Arduino steuert Motoren und liest Sensoren in Echtzeit."
+    },
+    {
+      "title": "Aufbau eines Sketches",
+      "body": "Ein Arduino-Programm heißt **Sketch** und hat zwei Pflichtfunktionen:\n```\nvoid setup() {\n  pinMode(LED_BUILTIN, OUTPUT);\n}\n\nvoid loop() {\n  digitalWrite(LED_BUILTIN, HIGH);\n  delay(500);\n  digitalWrite(LED_BUILTIN, LOW);\n  delay(500);\n}\n```\n`setup()` läuft **einmal** beim Start, `loop()` danach **endlos**. Das ist das berühmte Blink-Beispiel."
+    },
+    {
+      "title": "Pins: digital, analog, PWM",
+      "body": "- **Digital** (`digitalRead`, `digitalWrite`): nur HIGH oder LOW, z. B. Taster, LED.\n- **Analog lesen** (`analogRead`, Pins A0 bis A5): Spannung als Zahl 0 bis 1023 beim Uno (10 Bit), z. B. Potentiometer, Lichtsensor.\n- **PWM** (`analogWrite`, Pins mit ~): schnelles An-Aus, wirkt wie eine Zwischenspannung, Wert 0 bis 255. Für LED-Helligkeit und Motorgeschwindigkeit.\n\nBeim Uno sind es 5 V Logik, viele andere Boards (ESP32, Nano 33 IoT, Raspberry Pi Pico) arbeiten mit 3,3 V. Vorher prüfen!"
+    },
+    {
+      "title": "Serieller Monitor: dein Debugger",
+      "body": "```\nvoid setup() { Serial.begin(115200); }\nvoid loop() {\n  int wert = analogRead(A0);\n  Serial.println(wert);\n  delay(100);\n}\n```\nIn der IDE unter Werkzeuge → Serieller Monitor (oder Seriell Plotter für Kurven). Die **Baudrate** im Monitor muss zu `Serial.begin` passen, sonst kommt Zeichensalat."
+    },
+    {
+      "title": "Hochladen und Bibliotheken",
+      "body": "1. Board per USB anschließen.\n2. In der IDE **Board** und **Port** wählen.\n3. Pfeil-Knopf = kompilieren und hochladen.\n\nBibliotheken (z. B. für Servos, Displays, Sensoren) installierst du über den Bibliotheksverwalter und bindest sie mit `#include <Servo.h>` ein.\n\nWichtig: `delay()` blockiert alles. Für mehrere Aufgaben gleichzeitig nutzt man `millis()` und vergleicht Zeitstempel."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Welche zwei Funktionen hat jeder Arduino-Sketch?", "back": "`setup()` läuft einmal beim Start, `loop()` danach immer wieder.", "mnemonic": "Erst den Tisch decken (setup), dann endlos essen (loop)." },
+    { "id": "c2", "front": "Was ist PWM?", "back": "Pulsweitenmodulation: Der Pin schaltet sehr schnell an und aus. Das Verhältnis An zu Aus (Tastgrad) wirkt wie eine mittlere Spannung. Wert bei `analogWrite` 0 bis 255.", "mnemonic": "Wie ein Lichtschalter, den du so schnell drückst, dass die Lampe gedimmt wirkt." },
+    { "id": "c3", "front": "Welchen Wertebereich liefert `analogRead` beim Arduino Uno?", "back": "0 bis 1023 (10-Bit-Wandler). 0 = 0 V, 1023 = Referenzspannung (meist 5 V)." },
+    { "id": "c4", "front": "Warum ist `delay()` in größeren Programmen problematisch?", "back": "Es blockiert den Mikrocontroller komplett. Während der Wartezeit wird kein Taster gelesen und kein Sensor abgefragt. Besser: mit `millis()` prüfen, ob genug Zeit vergangen ist." },
+    { "id": "c5", "front": "Was ist der Unterschied zwischen Arduino und Raspberry Pi?", "back": "Arduino = Mikrocontroller ohne Betriebssystem, ein Programm, Echtzeit. Raspberry Pi = Computer mit Linux, viele Programme, mehr Rechenleistung." },
+    { "id": "c6", "front": "Was bedeutet INPUT_PULLUP?", "back": "Der Pin wird intern über einen Widerstand auf HIGH gezogen. Ein Taster gegen GND zieht ihn auf LOW. So brauchst du keinen externen Widerstand, und gedrückt heißt LOW.", "mnemonic": "Pull-up = nach oben gezogen. Taster gedrückt = runtergezogen." },
+    { "id": "c7", "front": "Woher kommt der Name Arduino?", "back": "Von der Bar „Bar di Re Arduino“ in Ivrea (Italien), wo sich die Gründer trafen. Die Bar ist nach König Arduin von Ivrea benannt." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Was passiert mit dem Code in `loop()`?", "options": ["Er wird endlos wiederholt", "Er läuft genau einmal", "Er läuft nur, wenn ein Taster gedrückt ist", "Er läuft nur nach einem Reset"], "answer": 0, "explain": "`loop()` wird nach `setup()` immer wieder aufgerufen, solange Strom anliegt." },
+    { "id": "q2", "q": "Mit welcher Funktion stellst du die Helligkeit einer LED stufenlos ein?", "options": ["analogWrite(pin, wert)", "digitalWrite(pin, wert)", "analogRead(pin)", "pinMode(pin, wert)"], "answer": 0, "explain": "`analogWrite` erzeugt PWM auf einem Pin mit ~ Zeichen. Wert 0 = aus, 255 = voll an." },
+    { "id": "q3", "q": "Im seriellen Monitor erscheint nur Zeichensalat. Was ist die häufigste Ursache?", "options": ["Die Baudrate passt nicht zu Serial.begin", "Das USB-Kabel ist zu lang", "Die LED ist kaputt", "loop() fehlt"], "answer": 0, "explain": "Sender und Empfänger müssen dieselbe Geschwindigkeit (z. B. 115200) nutzen." },
+    { "id": "q4", "q": "Was musst du vor dem Hochladen in der IDE auswählen?", "options": ["Board und Port", "Nur die Bibliothek", "Den Dateinamen", "Die Bildschirmauflösung"], "answer": 0, "explain": "Board bestimmt, wofür kompiliert wird; Port, an welchen USB-Anschluss hochgeladen wird." },
+    { "id": "q5", "q": "Ein 3,3-V-Board bekommt 5 V auf einen Eingangspin. Was droht?", "options": ["Der Pin oder Chip kann beschädigt werden", "Nichts, das ist egal", "Das Programm läuft schneller", "Der Pin wird automatisch zum Ausgang"], "answer": 0, "explain": "Viele moderne Boards vertragen keine 5 V an den Pins. Pegelwandler oder Spannungsteiler nutzen." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "pinMode(pin, OUTPUT | INPUT | INPUT_PULLUP)", "what": "Legt fest, ob ein Pin Ausgang oder Eingang ist (in setup).", "example": "pinMode(13, OUTPUT);" },
+    { "id": "h2", "cmd": "digitalWrite(pin, HIGH | LOW)", "what": "Schaltet einen digitalen Ausgang an oder aus." },
+    { "id": "h3", "cmd": "digitalRead(pin)", "what": "Liest einen digitalen Eingang, Ergebnis HIGH oder LOW.", "example": "if (digitalRead(2) == LOW) { ... }" },
+    { "id": "h4", "cmd": "analogRead(A0)", "what": "Liest eine Spannung als Zahl 0 bis 1023 (Uno).", "name": "Intern macht das ein ADC: Analog-Digital-Converter." },
+    { "id": "h5", "cmd": "analogWrite(pin, 0..255)", "what": "Gibt PWM aus, z. B. für LED-Helligkeit oder Motortempo.", "mnemonic": "Nur auf Pins mit Tilde ~ (Welle = PWM-Welle)." },
+    { "id": "h6", "cmd": "Serial.begin(115200)", "what": "Startet die serielle Verbindung zum PC mit 115200 Baud.", "name": "Baud = Symbole pro Sekunde, nach Émile Baudot." },
+    { "id": "h7", "cmd": "Serial.println(wert)", "what": "Schickt einen Wert mit Zeilenumbruch an den seriellen Monitor.", "name": "ln = line, also mit neuer Zeile." },
+    { "id": "h8", "cmd": "delay(ms)", "what": "Wartet die angegebene Zeit in Millisekunden und blockiert dabei alles." },
+    { "id": "h9", "cmd": "millis()", "what": "Millisekunden seit dem Start. Basis für nicht-blockierende Zeitsteuerung.", "example": "if (millis() - letzte >= 500) { letzte = millis(); toggle(); }" },
+    { "id": "h10", "cmd": "#include <Servo.h>", "what": "Bindet eine Bibliothek ein, hier für Modellbau-Servos.", "example": "Servo s; s.attach(9); s.write(90);" }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "protokolle",
+  "level": "beginner",
+  "title": "Protokolle",
+  "stand": "2026-12-18",
+  "intro": "Ein **Protokoll** ist eine Abmachung, wie zwei Teilnehmer Daten austauschen: Wer spricht wann, wie sieht ein Paket aus, was passiert bei Fehlern. In der Robotik triffst du zwei Welten: **Bus-Protokolle** auf der Platine (UART, I²C, SPI, CAN) und **Netzwerk-Protokolle** zwischen Rechnern (TCP, UDP, HTTP, MQTT, DDS).",
+  "guide": [
+    {
+      "title": "UART: die einfachste Verbindung",
+      "body": "Zwei Leitungen über Kreuz: **TX** (senden) an **RX** (empfangen) und umgekehrt, dazu GND. Kein Takt, beide müssen dieselbe **Baudrate** kennen (z. B. 115200).\n\nTypisch: Arduino ↔ PC (Serial Monitor), GPS-Modul, Pi ↔ Mikrocontroller.\n\nMerke: TX an RX, nie TX an TX."
+    },
+    {
+      "title": "I²C: viele Sensoren an zwei Drähten",
+      "body": "Leitungen **SDA** (Daten) und **SCL** (Takt), dazu GND und Versorgung. Ein **Controller** (früher Master) spricht viele **Targets** an, jedes hat eine **Adresse** (z. B. `0x68` für einen IMU-Sensor).\n\n- langsam bis mittel (100 kHz, 400 kHz)\n- braucht **Pull-up-Widerstände** (auf vielen Modulen schon drauf)\n- nur kurze Strecken auf der Platine\n\nAuf dem Pi: `i2cdetect -y 1` zeigt alle gefundenen Adressen."
+    },
+    {
+      "title": "SPI und CAN",
+      "body": "**SPI**: schnell, vier Leitungen (MOSI, MISO, SCK, CS). Für jedes Gerät eine eigene CS-Leitung (Chip Select). Für Displays, SD-Karten, schnelle Sensoren.\n\n**CAN**: robuster Bus aus der Autoindustrie, zwei verdrillte Leitungen (CAN_H, CAN_L), lange Strecken, störfest. In Robotern für Motorcontroller und Akkus. Nachrichten haben eine **ID** statt einer Empfängeradresse: Alle hören mit, jeder nimmt sich, was ihn interessiert."
+    },
+    {
+      "title": "TCP und UDP",
+      "body": "- **TCP**: Verbindung aufbauen, jedes Paket wird bestätigt, Reihenfolge stimmt. Zuverlässig, etwas langsamer. Für Webseiten, SSH, Dateien.\n- **UDP**: einfach abschicken, keine Bestätigung. Schnell, Pakete können fehlen. Für Video, Sensordaten im Takt, Spiele, DNS.\n\nROS 2 nutzt über DDS standardmäßig UDP und regelt die Zuverlässigkeit selbst (QoS: reliable oder best effort)."
+    },
+    {
+      "title": "HTTP, MQTT und DDS",
+      "body": "- **HTTP**: Anfrage und Antwort (`GET`, `POST`). Basis von Webseiten und REST-APIs. Statuscodes: 200 OK, 404 nicht gefunden, 500 Serverfehler.\n- **MQTT**: **Publish/Subscribe** über einen zentralen **Broker** (z. B. Mosquitto). Geräte senden an ein **Topic** wie `haus/wohnzimmer/temp`. Leicht, ideal für IoT und ESP32.\n- **DDS**: ebenfalls Publish/Subscribe, aber **ohne Broker**: Teilnehmer finden sich selbst. Basis von ROS 2."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Wie verbindest du zwei Geräte per UART?", "back": "TX des einen an RX des anderen, RX an TX, und GND verbinden. Beide brauchen dieselbe Baudrate.", "mnemonic": "Mund an Ohr, Ohr an Mund." },
+    { "id": "c2", "front": "Wofür stehen SDA und SCL bei I²C?", "back": "SDA = Serial Data (Daten), SCL = Serial Clock (Takt)." },
+    { "id": "c3", "front": "Wie unterscheidet I²C die Geräte am Bus?", "back": "Jedes Gerät hat eine feste **Adresse** (7 Bit, z. B. `0x3C` für ein OLED-Display). Zwei Geräte mit gleicher Adresse stören sich." },
+    { "id": "c4", "front": "TCP oder UDP für einen Video-Stream vom Roboter?", "back": "Meist **UDP**: Ein verlorenes Bild ist egal, Verzögerung durch Nachsenden wäre schlimmer.", "mnemonic": "TCP = Einschreiben mit Rückschein. UDP = Postkarte." },
+    { "id": "c5", "front": "Was ist ein MQTT-Broker?", "back": "Der zentrale Server, an den alle Geräte senden und von dem sie Nachrichten zu abonnierten Topics bekommen. Bekannt: Mosquitto." },
+    { "id": "c6", "front": "Was unterscheidet DDS von MQTT?", "back": "Beide sind Publish/Subscribe. MQTT braucht einen zentralen Broker, DDS nicht: Teilnehmer finden sich automatisch im Netz." },
+    { "id": "c7", "front": "Was bedeutet I²C ausgesprochen?", "back": "Inter-Integrated Circuit, „I-Quadrat-C“. Von Philips in den 1980ern erfunden, um Chips auf einer Platine zu verbinden." },
+    { "id": "c8", "front": "Wozu dient die CS-Leitung bei SPI?", "back": "Chip Select: Sie wählt aus, welches Gerät gerade angesprochen wird. Jedes Gerät hat seine eigene CS-Leitung." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Welches Protokoll braucht Pull-up-Widerstände und arbeitet mit Geräteadressen?", "options": ["I²C", "UART", "HTTP", "UDP"], "answer": 0, "explain": "I²C-Leitungen werden nur nach unten gezogen; die Pull-ups sorgen für den HIGH-Pegel. Geräte haben feste Adressen." },
+    { "id": "q2", "q": "Welches Protokoll stellt sicher, dass alle Pakete in richtiger Reihenfolge ankommen?", "options": ["TCP", "UDP", "MQTT ohne Broker", "UART"], "answer": 0, "explain": "TCP bestätigt jedes Paket und sortiert sie. UDP macht das nicht." },
+    { "id": "q3", "q": "Was bedeutet HTTP-Status 404?", "options": ["Nicht gefunden", "Alles ok", "Serverfehler", "Weiterleitung"], "answer": 0, "explain": "2xx = Erfolg, 3xx = Weiterleitung, 4xx = Fehler beim Anfragenden, 5xx = Fehler beim Server." },
+    { "id": "q4", "q": "Welcher Bus ist für lange, störanfällige Strecken in Fahrzeugen und Robotern gedacht?", "options": ["CAN", "I²C", "SPI", "UART auf 3,3 V"], "answer": 0, "explain": "CAN nutzt verdrillte Leitungen mit Differenzsignal und ist sehr störfest." },
+    { "id": "q5", "q": "Auf welchem Protokoll baut ROS 2 seine Kommunikation auf?", "options": ["DDS", "HTTP", "MQTT", "FTP"], "answer": 0, "explain": "ROS 2 nutzt DDS (Data Distribution Service) als Middleware, darunter meist UDP." },
+    { "id": "q6", "q": "Wie viele Leitungen (ohne GND und Versorgung) braucht I²C?", "options": ["2", "1", "4", "8"], "answer": 0, "explain": "SDA und SCL. SPI braucht vier, UART zwei (TX, RX), aber ohne Takt." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "i2cdetect -y 1", "what": "Sucht am I²C-Bus 1 des Raspberry Pi nach Geräten und zeigt ihre Adressen.", "name": "-y: ohne Rückfrage scannen." },
+    { "id": "h2", "cmd": "ls /dev/tty*", "what": "Zeigt serielle Schnittstellen, z. B. /dev/ttyUSB0 oder /dev/ttyACM0 für Arduino.", "name": "tty = teletypewriter, Fernschreiber." },
+    { "id": "h3", "cmd": "screen /dev/ttyACM0 115200", "what": "Öffnet ein einfaches serielles Terminal mit 115200 Baud. Beenden: Strg+A, dann K.", "example": "screen /dev/ttyUSB0 9600" },
+    { "id": "h4", "cmd": "sudo usermod -aG dialout $USER", "what": "Erlaubt dir Zugriff auf serielle Ports ohne sudo (danach neu anmelden).", "name": "-aG = append to Group. dialout kommt aus der Modem-Zeit." },
+    { "id": "h5", "cmd": "mosquitto_sub -h <broker> -t <topic>", "what": "Abonniert ein MQTT-Topic und zeigt eingehende Nachrichten.", "name": "sub = subscribe, -t topic, -h host.", "example": "mosquitto_sub -h localhost -t 'robot/#'" },
+    { "id": "h6", "cmd": "mosquitto_pub -h <broker> -t <topic> -m <nachricht>", "what": "Sendet eine MQTT-Nachricht an ein Topic.", "name": "pub = publish, -m message." },
+    { "id": "h7", "cmd": "curl -X POST -d '<daten>' <url>", "what": "Schickt eine HTTP-POST-Anfrage mit Daten.", "name": "-X Methode, -d data." },
+    { "id": "h8", "cmd": "candump can0", "what": "Zeigt alle Nachrichten auf dem CAN-Bus can0 (Paket can-utils).", "mnemonic": "dump = abkippen: alles ungefiltert ausgeben." },
+    { "id": "h9", "cmd": "Wire.begin()  /  Wire.requestFrom(adr, n)", "what": "Arduino: I²C starten bzw. n Bytes von einer Adresse anfordern.", "name": "Wire = Draht, Arduinos I²C-Bibliothek." }
+  ]
+}

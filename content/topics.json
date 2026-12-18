@@ -106,7 +106,7 @@
    "group": "Software",
    "prio": 9,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -118,7 +118,7 @@
    "group": "Hardware",
    "prio": 10,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -130,7 +130,7 @@
    "group": "Grundlagen",
    "prio": 11,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -142,7 +142,7 @@
    "group": "Grundlagen",
    "prio": 12,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -154,7 +154,7 @@
    "group": "Hardware",
    "prio": 13,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -166,7 +166,7 @@
    "group": "Robotik",
    "prio": 14,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -178,7 +178,7 @@
    "group": "Robotik",
    "prio": 15,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -190,7 +190,7 @@
    "group": "Grundlagen",
    "prio": 16,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -202,7 +202,7 @@
    "group": "Software",
    "prio": 17,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -214,7 +214,7 @@
    "group": "Werkzeuge",
    "prio": 18,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }
@@ -226,7 +226,7 @@
    "group": "Hardware",
    "prio": 19,
    "levels": {
-    "beginner": "geplant",
+    "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
    }

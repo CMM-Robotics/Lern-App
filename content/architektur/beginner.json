@@ -1,0 +1,57 @@
+{
+  "id": "architektur",
+  "level": "beginner",
+  "title": "Systemarchitektur-Design",
+  "stand": "2026-12-18",
+  "intro": "**Systemarchitektur** heißt: ein großes System in Teile zerlegen, die Aufgaben klar verteilen und festlegen, wie die Teile miteinander reden. Bei einem Roboter entscheidet sie, ob du später einen Sensor tauschen kannst, ohne alles umzubauen. Gute Architektur ist vor allem **eins: aufgeschrieben und begründet**.",
+  "guide": [
+    {
+      "title": "Vom Ziel zu den Anforderungen",
+      "body": "Bevor du Kästchen zeichnest, kläre:\n- **Funktionale Anforderungen**: Was soll das System tun? („Fährt autonom von Raum A nach B.“)\n- **Nicht-funktionale Anforderungen**: Wie gut? Laufzeit, Genauigkeit, Kosten, Sicherheit, Wartbarkeit.\n- **Randbedingungen**: Budget, Zeit, vorhandene Hardware, Team.\n\nJede Anforderung sollte **prüfbar** sein: nicht „schnell“, sondern „max. 0,5 m/s, Reaktion auf Hindernis unter 200 ms“."
+    },
+    {
+      "title": "Zerlegen in Komponenten",
+      "body": "Teile das System in **Komponenten** mit je einer klaren Aufgabe (Single Responsibility):\n- Wahrnehmung (Sensoren, Erkennung)\n- Lokalisierung und Karte\n- Planung\n- Regelung und Antrieb\n- Benutzeroberfläche\n\nZiel: **hohe Kohäsion** (was zusammengehört, liegt zusammen) und **lose Kopplung** (Komponenten wissen möglichst wenig voneinander). In ROS 2 ist jeder Knoten eine solche Komponente."
+    },
+    {
+      "title": "Schnittstellen festlegen",
+      "body": "Die wichtigste Entscheidung sind die **Schnittstellen**: welche Daten, in welchem Format, wie oft, über welchen Weg.\n- In ROS 2: **Topics** (Datenstrom), **Services** (Frage-Antwort), **Actions** (lange Aufgabe mit Rückmeldung).\n- Standard-Nachrichten nutzen (`sensor_msgs`, `geometry_msgs`), dann passen fremde Pakete wie Nav2 sofort.\n\nSchnittstellen sind ein Vertrag: Solange er gilt, darf sich innen alles ändern."
+    },
+    {
+      "title": "Sichten und Diagramme",
+      "body": "Ein Diagramm allein reicht selten. Typische Sichten:\n- **Kontext**: Das System als Kasten, rundherum Nutzer und Nachbarsysteme.\n- **Komponenten**: Bausteine und ihre Verbindungen (z. B. ROS-Graph).\n- **Verteilung**: Was läuft auf welcher Hardware (Pi, Mikrocontroller, Laptop)?\n- **Ablauf**: Wer ruft wen in welcher Reihenfolge (Sequenzdiagramm)?\n\nBekannte Methode: **C4-Modell** (Context, Container, Component, Code), vom Groben ins Feine."
+    },
+    {
+      "title": "Entscheidungen dokumentieren",
+      "body": "Halte wichtige Entscheidungen als **ADR** (Architecture Decision Record) fest: Kontext, Entscheidung, verworfene Alternativen, Folgen.\n\nTypische Abwägungen (**Trade-offs**):\n- Rechnen auf dem Roboter oder in der Cloud?\n- Ein großer Knoten oder viele kleine?\n- Fertiges Paket oder selbst bauen?\n\nEs gibt selten die perfekte Lösung, nur eine begründete. Und: Plane **Sicherheit** (Not-Aus, Watchdog, sicherer Zustand bei Verbindungsabbruch) von Anfang an mit ein."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was ist der Unterschied zwischen funktionalen und nicht-funktionalen Anforderungen?", "back": "**Funktional**: was das System tut. **Nicht-funktional**: wie gut es das tut (Leistung, Zuverlässigkeit, Kosten, Sicherheit).", "mnemonic": "Funktional = Was. Nicht-funktional = Wie gut." },
+    { "id": "c2", "front": "Was bedeutet lose Kopplung?", "back": "Komponenten hängen nur über klar definierte Schnittstellen voneinander ab und kennen keine inneren Details. Eine lässt sich ändern oder tauschen, ohne die andere anzufassen.", "mnemonic": "Wie USB: Jede Maus passt, egal wer sie gebaut hat." },
+    { "id": "c3", "front": "Was ist hohe Kohäsion?", "back": "Alles, was fachlich zusammengehört, steckt in derselben Komponente. Das Gegenteil wäre ein Modul „Sonstiges“." },
+    { "id": "c4", "front": "Was ist ein ADR?", "back": "Architecture Decision Record: kurzes Dokument zu einer Architekturentscheidung mit Kontext, Entscheidung, Alternativen und Folgen." },
+    { "id": "c5", "front": "Was ist das C4-Modell?", "back": "Eine Methode für Architekturdiagramme in vier Zoomstufen: Context, Container, Component, Code.", "mnemonic": "Wie Google Maps: Land, Stadt, Straße, Haus." },
+    { "id": "c6", "front": "Topic, Service oder Action: Was nimmst du für „fahre zum Punkt X“?", "back": "Eine **Action**: Die Aufgabe dauert, liefert Zwischenstände (Feedback) und kann abgebrochen werden." },
+    { "id": "c7", "front": "Was ist ein Single Point of Failure?", "back": "Ein Teil, dessen Ausfall das ganze System lahmlegt. Gute Architektur erkennt solche Stellen und sichert sie ab oder macht sie redundant." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Welche Anforderung ist prüfbar formuliert?", "options": ["Der Roboter hält bei Hindernissen unter 30 cm innerhalb von 200 ms an", "Der Roboter soll sicher sein", "Der Roboter soll schnell reagieren", "Der Roboter soll gut funktionieren"], "answer": 0, "explain": "Eine prüfbare Anforderung hat messbare Werte. Die anderen sind Wünsche." },
+    { "id": "q2", "q": "Welche Sicht zeigt, was auf welcher Hardware läuft?", "options": ["Verteilungssicht", "Kontextsicht", "Sequenzdiagramm", "Klassendiagramm"], "answer": 0, "explain": "Die Verteilungssicht (Deployment) ordnet Software den Geräten zu." },
+    { "id": "q3", "q": "Warum sollte man in ROS 2 Standard-Nachrichtentypen nutzen?", "options": ["Fremde Pakete wie Nav2 oder RViz verstehen sie sofort", "Sie sind schneller kompiliert", "Eigene Typen sind verboten", "Sie brauchen kein Netzwerk"], "answer": 0, "explain": "Gemeinsame Schnittstellen machen Komponenten austauschbar." },
+    { "id": "q4", "q": "Was gehört NICHT in einen ADR?", "options": ["Der komplette Quellcode", "Der Kontext der Entscheidung", "Verworfene Alternativen", "Die Folgen"], "answer": 0, "explain": "Ein ADR ist kurz und begründet eine Entscheidung. Code gehört ins Repository." },
+    { "id": "q5", "q": "Was sollte passieren, wenn die Funkverbindung zum Roboter abreißt?", "options": ["Er geht in einen definierten sicheren Zustand, z. B. Stopp", "Er fährt mit dem letzten Befehl weiter", "Er startet neu", "Nichts, das ist egal"], "answer": 0, "explain": "Ein Watchdog erkennt den Abbruch und bringt das System in einen sicheren Zustand." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "SRP", "what": "Single Responsibility Principle: Jede Komponente hat genau eine Aufgabe.", "mnemonic": "Ein Grund für Änderungen pro Baustein." },
+    { "id": "h2", "cmd": "Lose Kopplung, hohe Kohäsion", "what": "Wenig Abhängigkeit zwischen Teilen, starker Zusammenhalt innerhalb eines Teils." },
+    { "id": "h3", "cmd": "ADR", "what": "Architecture Decision Record: Kontext, Entscheidung, Alternativen, Folgen.", "mnemonic": "Wie die entscheidungen.md in deinem Workspace." },
+    { "id": "h4", "cmd": "C4", "what": "Context, Container, Component, Code: vier Zoomstufen für Diagramme." },
+    { "id": "h5", "cmd": "Topic / Service / Action", "what": "ROS-2-Schnittstellen: Datenstrom, Frage-Antwort, lange Aufgabe mit Feedback." },
+    { "id": "h6", "cmd": "rqt_graph", "what": "Zeigt den laufenden ROS-2-Graphen: Knoten und Topics. Die echte Komponentensicht deines Roboters." },
+    { "id": "h7", "cmd": "KISS", "what": "Keep It Simple, Stupid: die einfachste Lösung, die die Anforderungen erfüllt." },
+    { "id": "h8", "cmd": "YAGNI", "what": "You Aren't Gonna Need It: nichts auf Vorrat bauen, was keine Anforderung verlangt." },
+    { "id": "h9", "cmd": "SPOF", "what": "Single Point of Failure: ein Teil, dessen Ausfall alles stoppt." },
+    { "id": "h10", "cmd": "Watchdog", "what": "Wächter, der regelmäßig ein Lebenszeichen erwartet und sonst in den sicheren Zustand schaltet.", "name": "Wachhund, der bellt, wenn sich nichts mehr rührt." }
+  ]
+}
