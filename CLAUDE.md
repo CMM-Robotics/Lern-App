@@ -5,7 +5,7 @@ Persönliche Lern-App von Caio für Robotik und IT, als PWA unter https://cmm-ro
 ## Git
 - Branches legt Claude selbst an und merged selbst (PR, dann Merge nach `main`). GitHub Pages veröffentlicht `main` automatisch.
 - Branch-Namen nennen den Bereich der Änderung, z. B. `kommentar-palette`, `mathe-modul`, `pruefung-elektronik`. Nie Thread-Nummern oder generische Namen.
-- Nach Änderungen am Gerüst (JS, CSS, HTML) in `sw.js` die Zahl in `CACHE` hochzählen. Bei reinen Moduländerungen nicht nötig.
+- Nach Änderungen am Gerüst (JS, CSS, HTML) die Version an drei Stellen hochzählen: `CACHE` in `sw.js`, `?v=` an den Dateien in `index.html` und `APP_STAND` in `app.js`. Bei reinen Moduländerungen nicht nötig.
 - Vor dem Merge im Handyformat testen (alle betroffenen Ansichten, keine Konsolenfehler).
 
 ## Wie Caio lernt (Leitlinien für Inhalte)
