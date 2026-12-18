@@ -64,6 +64,25 @@ Formeln mit ausführlicher Erklärung. In der App ist jede verknüpfte Formel an
 - Formelsatz (`formelsatz.js`): Formeln werden als MathML gesetzt. Schreibweise: `a_b` oder `a_{bc}` = Index, `R1` = R mit Index 1, `a^b` oder `a^{bc}` und ², ³ = Hochzahl, `a / b` = Bruch (Zähler ist das Produkt links davon, Klammern um Zähler und Nenner fallen weg), `√x` oder `√(…)` = Wurzel, Wörter ab drei Buchstaben stehen als Text.
 - Formeln aus Vorlesungsunterlagen kommen ins Modulpaket: Feld `formeln` (gleiches Format), im Modulordner als `formeln.json`, `werkzeuge/modulpaket.py` übernimmt sie.
 
+## Glossar (`content/begriffe.json`, Feld `begriffe` im Modulpaket)
+
+Funktionen, Klassen, Module, Adressen, Protokolle, Befehle, Dateien und Fachbegriffe. In der App sind sie farbig und antippbar, ohne Symbol darüber. Antippen öffnet ein Fenster.
+
+```json
+{ "id": "asyncio-gather", "wort": "gather()", "alias": ["asyncio.gather()"], "art": "funktion", "name": "Kurzer Untertitel",
+  "signatur": "await asyncio.gather(*aws, return_exceptions=False)", "parameter": [ { "name": "*aws", "text": "…" } ], "rueckgabe": "…",
+  "kurz": "ein Satz", "warum": "Markdown", "vorstellen": "Markdown",
+  "beispiel": { "code": "…", "ausgabe": "…", "text": "optional, Markdown" }, "fallstricke": ["…"], "robotik": "…", "merke": "…", "quelle": "VSoft 06",
+  "verwandt": [ { "id": "asyncio-as-completed", "art": "geschwister" } ] }
+```
+
+- `art` bestimmt die Farbe: `funktion` (Cyan), `klasse` (Grün), `modul` (Hellgrün), `syntax` (Violett), `adresse` (Orange), `protokoll` (Blau), `befehl` (Grau), `datei` (Pink), `begriff` (Gelb, unterstrichen).
+- Erkannt wird Code in Backticks und **fetter** Text, wenn er zu `wort` oder `alias` passt. Ein Doppelpunkt am Ende, ein `await ` davor und Argumente in Klammern werden ignoriert (`asyncio.run(coro)` passt zu `asyncio.run()`). Ausdrücklicher Verweis: `{g:<id>}`.
+- An Karten, Quizfragen und Spicklisten-Einträgen: Feld `begriff` (id oder Liste). Fehlt es, sucht die Spickliste die Wörter im Befehl.
+- `verwandt.art`: `geschwister` (ähnlich, aber anders), `gegenteil`, `braucht`, `fuehrt-zu`, `teil-von`, `enthaelt`. Die Gegenrichtung ergänzt die App.
+- Einträge gelten in allen Modulen. Allgemeine Wörter (z. B. `id`) nicht als `wort` oder `alias` eintragen.
+- Einträge aus Vorlesungsunterlagen kommen ins Modulpaket: im Modulordner als `begriffe.json`, `werkzeuge/modulpaket.py` übernimmt sie.
+
 ## Befehlsbaum (`tree.json`) und Terminal-Szenarien
 
 Format siehe Feld `hinweis` in `content/git/tree.json` und `content/terminal/szenarien.json`.
@@ -74,7 +93,7 @@ Format siehe Feld `hinweis` in `content/git/tree.json` und `content/terminal/sze
 { "format": "robolernen-modul", "version": "1",
   "topic": { ...Moduleintrag... },
   "files": { "beginner.json": { ... }, "tree.json": { ... } },
-  "szenarien": [ ...optional... ], "formeln": [ ...optional... ] }
+  "szenarien": [ ...optional... ], "formeln": [ ...optional... ], "begriffe": [ ...optional... ] }
 ```
 
 Erzeugen mit `python3 werkzeuge/modulpaket.py <ordner>`. Link zum Import, wenn das Paket im Repository liegt:
@@ -82,4 +101,4 @@ Erzeugen mit `python3 werkzeuge/modulpaket.py <ordner>`. Link zum Import, wenn d
 
 ## Engines
 
-Module liefern nur Daten. Was ein Modul darstellen kann, bestimmen die Engines im Gerüst: Leitfaden, Lernkarten, Quiz, Spickliste, Befehlsbaum, Terminal-Simulator (Linux und Git), Anschauung und Formel-Erklärungen (interaktive Bilder mit Schiebereglern). Eine neue Engine (z. B. eine Schaltungs- oder Robotersimulation) ist eine Änderung am Gerüst und kommt per Update der App; danach können alle Module sie nutzen.
+Module liefern nur Daten. Was ein Modul darstellen kann, bestimmen die Engines im Gerüst: Leitfaden, Lernkarten, Quiz, Spickliste, Befehlsbaum, Terminal-Simulator (Linux und Git), Anschauung und Formel-Erklärungen (interaktive Bilder mit Schiebereglern) und Glossar. Eine neue Engine (z. B. eine Schaltungs- oder Robotersimulation) ist eine Änderung am Gerüst und kommt per Update der App; danach können alle Module sie nutzen.

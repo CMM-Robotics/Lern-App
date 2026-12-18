@@ -292,3 +292,25 @@ body.fx-open #kp-fab { z-index: 42; }
 .fx-gilt p { display: inline; margin: 0; }
 .fx-link { margin-bottom: 6px; }
 .fx-link .label { margin: 6px 0 2px; }
+
+/* ---------- Glossar: Funktionen, Adressen, Begriffe ---------- */
+.gchip { display: inline; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gchip code { color: var(--gc); background: color-mix(in srgb, var(--gc) 14%, #0b1220); border: 1px solid color-mix(in srgb, var(--gc) 45%, transparent);
+  border-radius: 6px; padding: 1px 5px; }
+.gchip.fett { color: var(--gc); font-weight: 700; text-decoration: underline dotted color-mix(in srgb, var(--gc) 70%, transparent); text-underline-offset: 3px; }
+.gchip:active code, .gchip.fett:active { background: color-mix(in srgb, var(--gc) 30%, #0b1220); }
+@media (hover: hover) { .gchip:hover code { background: color-mix(in srgb, var(--gc) 26%, #0b1220); } .gchip.fett:hover { text-decoration-style: solid; } }
+.frow .gchip { margin: 2px 6px 2px 0; display: inline-block; }
+#gx-bg { position: fixed; inset: 0; z-index: 40; background: rgba(2,6,23,.6); }
+#gx-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 620px; margin: 0 auto; max-height: 86vh; overflow-y: auto;
+  background: #111a2c; border: 1px solid color-mix(in srgb, var(--gc, #38bdf8) 50%, #1e293b); border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.6);
+  padding: 0 14px calc(90px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+.gx-wort { font-size: 1.3rem; font-weight: 700; color: var(--gc); overflow-wrap: anywhere; }
+.gx-art { color: var(--gc); font-weight: 700; }
+#gx-panel pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.gx-sig { border-left: 3px solid var(--gc); }
+.gx-out { background: #020617; color: #86efac; }
+.gx-par td:first-child { color: var(--gc); }
+.gx-par td:last-child { white-space: normal; text-align: left; }
+.gx-fallen { margin: 0; padding-left: 20px; }
+.gx-fallen li { margin: 4px 0; }
