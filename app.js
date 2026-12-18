@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v14 · 18. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v15 · 18. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -164,7 +164,8 @@ function checkPack(p, quelle) {
   if (tree && tree.kategorien) for (const c of Object.values(tree.kategorien)) if (!/^#[0-9a-fA-F]{3,8}$/.test(c.farbe || '')) c.farbe = '#94a3b8';
   const szen = Array.isArray(p.szenarien) ? p.szenarien.map(s => Object.assign({}, s, { id: `${t.id}-${s.id}` })) : [];
   const formeln = Array.isArray(p.formeln) ? p.formeln.filter(f => f && typeof f === 'object') : [];
-  return { topic: t, files: p.files, szenarien: szen, formeln, version: String(p.version || '1'), quelle: quelle || '', importiert: today() };
+  const begriffe = Array.isArray(p.begriffe) ? p.begriffe.filter(b => b && typeof b === 'object') : [];
+  return { topic: t, files: p.files, szenarien: szen, formeln, begriffe, version: String(p.version || '1'), quelle: quelle || '', importiert: today() };
 }
 function installPack(p, quelle) { const pk = checkPack(p, quelle); packs[pk.topic.id] = pk; savePacks(); mergeTopics(); formelnNeu(); return pk; }
 async function installFromUrl(url) {
@@ -232,10 +233,12 @@ function md(src) {
 /* Nur Inline-Formatierung (für Fragen und Kartenvorderseiten). */
 function inline(s) {
   const html = esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  return typeof Formeln !== 'undefined' ? Formeln.ersetze(html) : html; // {f:id} und Formeln in Backticks → antippbare Formel
+  const mitFormeln = typeof Formeln !== 'undefined' ? Formeln.ersetze(html) : html; // {f:id} und Formeln in Backticks → antippbare Formel
+  return typeof Glossar !== 'undefined' ? Glossar.ersetze(mitFormeln) : mitFormeln; // {g:id}, Funktionen, Adressen, Begriffe → antippbar
 }
 const formelZeile = (feld, text) => (typeof Formeln !== 'undefined' ? Formeln.zeile(feld, text) : '');
-const formelnNeu = () => (typeof Formeln !== 'undefined' ? Formeln.laden(packs) : Promise.resolve());
+const begriffZeile = (feld, text) => (typeof Glossar !== 'undefined' ? Glossar.zeile(feld, text) : '');
+const formelnNeu = () => Promise.all([typeof Formeln !== 'undefined' ? Formeln.laden(packs) : null, typeof Glossar !== 'undefined' ? Glossar.laden(packs) : null]);
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function setHeader(title, backTo) {
   $title.textContent = title;
@@ -363,7 +366,7 @@ async function viewTopic(id, tab = 'leitfaden') {
       const rows = (c.cheats || []).filter(x => !ql || JSON.stringify(x).toLowerCase().includes(ql));
       document.getElementById('list').innerHTML = rows.map(x => `<div class="card cheat">
         <div class="cmd mono">${esc(x.cmd)}</div>
-        <div>${esc(x.what)}</div>${formelZeile(x.formel, x.cmd)}
+        <div>${esc(x.what)}</div>${formelZeile(x.formel, x.cmd)}${begriffZeile(x.begriff, x.cmd)}
         <div class="detail">
           ${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}
           ${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}
@@ -438,8 +441,8 @@ function runSession(queue, restartHash, header) {
     const x = it.data;
     const front = it.kind === 'cheat' ? `Was macht <span class="mono">${esc(x.cmd)}</span>?` : inline(x.front);
     const back = it.kind === 'cheat'
-      ? `<div>${esc(x.what)}</div>${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel, x.cmd)}`
-      : `<div>${md(x.back)}</div>${x.figur && typeof Anschauung !== 'undefined' ? '<div class="fig" data-fig="0"></div>' : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}`;
+      ? `<div>${esc(x.what)}</div>${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel, x.cmd)}${begriffZeile(x.begriff, x.cmd)}`
+      : `<div>${md(x.back)}</div>${x.figur && typeof Anschauung !== 'undefined' ? '<div class="fig" data-fig="0"></div>' : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}${begriffZeile(x.begriff)}`;
     h(top + `<div class="card flash" id="fc"><div class="front">${front}</div><div class="muted small tap">Tippen zum Umdrehen</div></div><div id="ans"></div>`);
     document.getElementById('fc').onclick = e => {
       const fc = document.getElementById('fc');
@@ -462,7 +465,7 @@ function runSession(queue, restartHash, header) {
       const ok = opts[+b.dataset.i].ok;
       $view.querySelectorAll('.opt').forEach((bb, i) => { bb.disabled = true; if (opts[i].ok) bb.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
-      document.getElementById('ex').innerHTML = `<div class="explain">${ok ? '✅ Richtig. ' : '❌ Nicht ganz. '}${md(x.explain)}</div>${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}`;
+      document.getElementById('ex').innerHTML = `<div class="explain">${ok ? '✅ Richtig. ' : '❌ Nicht ganz. '}${md(x.explain)}</div>${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}${begriffZeile(x.begriff)}`;
       document.getElementById('ans').innerHTML = `<button class="btn primary" id="go">Weiter</button>`;
       document.getElementById('go').onclick = () => answered(it, ok);
     });
@@ -558,6 +561,7 @@ async function route() {
   document.body.classList.remove('term-mode');
   if (typeof Kommentare !== 'undefined') Kommentare.schliesse();
   if (typeof Formeln !== 'undefined') Formeln.schliesse();
+  if (typeof Glossar !== 'undefined') Glossar.schliesse();
   try {
     if (parts[0] === 'terminal') await (parts[1] ? viewTerminal(parts[1]) : viewTerminalList());
     else if (parts[0] === 't' && parts[1]) await viewTopic(parts[1], parts[2]);

@@ -6,7 +6,8 @@ Aufruf:
 
 Der Ordner enthält <stufe>.json (beginner, fortgeschritten, experte), optional tree.json
 und optional szenarien.json (Terminal-Storylines, gleiches Format wie content/terminal/szenarien.json)
-sowie formeln.json (Formel-Erklärungen, gleiches Format wie content/formeln.json).
+sowie formeln.json (Formel-Erklärungen, gleiches Format wie content/formeln.json)
+und begriffe.json (Glossar, gleiches Format wie content/begriffe.json).
 Die Moduldaten (id, title, icon, group, levels, baum) stehen in modul.json im Ordner
 oder werden aus content/topics.json übernommen, wenn der Ordner unter content/ liegt.
 """
@@ -47,10 +48,12 @@ def main():
         pack["szenarien"] = json.loads((d / "szenarien.json").read_text(encoding="utf-8"))["szenarien"]
     if (d / "formeln.json").exists():
         pack["formeln"] = json.loads((d / "formeln.json").read_text(encoding="utf-8"))["formeln"]
+    if (d / "begriffe.json").exists():
+        pack["begriffe"] = json.loads((d / "begriffe.json").read_text(encoding="utf-8"))["begriffe"]
     out = pathlib.Path(a.out or f"pakete/{topic['id']}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{out} geschrieben: {len(files)} Dateien, {len(pack.get('szenarien', []))} Szenarien")
+    print(f"{out} geschrieben: {len(files)} Dateien, {len(pack.get('szenarien', []))} Szenarien, {len(pack.get('formeln', []))} Formeln, {len(pack.get('begriffe', []))} Begriffe")
 
 if __name__ == "__main__":
     main()

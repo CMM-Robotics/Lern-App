@@ -1,6 +1,6 @@
 {
  "format": "robolernen-modul",
- "version": "1",
+ "version": "2",
  "topic": {
   "id": "verteilte-software",
   "title": "Verteilte Software",
@@ -36,7 +36,7 @@
     },
     {
      "title": "4. Netzwerkkommunikation: TCP und UDP",
-     "body": "Beide Protokolle liegen auf der Transportschicht.\n- **TCP:** verbindungsorientiert, zuverlässig, Reihenfolge garantiert, Datenstrom (Stream).\n- **UDP:** verbindungslos, keine Garantien, „fire and forget“, wenig Overhead.\n- **QUIC:** nutzt UDP, ist verbindungsorientiert und hat weniger Latenz als TCP. Grundlage von HTTP/3.\n\n**Firewalls** lassen oft nur die Ports 80 und 443 durch. Deshalb laufen viele Dienste über HTTP.\n\n**Socket:** die Programmierschnittstelle zu TCP oder UDP."
+     "body": "Beide Protokolle liegen auf der Transportschicht.\n- **TCP:** verbindungsorientiert, zuverlässig, Reihenfolge garantiert, Datenstrom (Stream).\n- **UDP:** verbindungslos, keine Garantien, „fire and forget“, wenig Overhead.\n- **QUIC:** nutzt UDP, ist verbindungsorientiert und hat weniger Latenz als TCP. Grundlage von HTTP/3.\n\n**Firewalls** lassen oft nur die Ports `80` und `443` durch. Deshalb laufen viele Dienste über HTTP.\n\n**Socket:** die Programmierschnittstelle zu TCP oder UDP."
     },
     {
      "title": "5. Entfernter Aufruf: RPC und gRPC",
@@ -326,5 +326,1667 @@
     }
    ]
   }
- }
+ },
+ "begriffe": [
+  {
+   "id": "asyncio",
+   "wort": "asyncio",
+   "art": "modul",
+   "name": "Pythons Bibliothek für Koroutinen",
+   "kurz": "Bringt Event Loop, Tasks und Werkzeuge wie `gather()` mit, damit viele wartende Aufgaben in einem Thread laufen.",
+   "warum": "Netzwerkprogramme warten meistens: auf Antworten, Dateien, Sensoren. Mit Threads braucht jede wartende Aufgabe einen eigenen Thread. asyncio schaltet stattdessen in **einem** Thread immer dorthin, wo gerade etwas zu tun ist.",
+   "vorstellen": "Ein Kellner für zehn Tische. Er wartet nicht neben der Küche, bis ein Essen fertig ist, sondern nimmt in der Zeit die nächste Bestellung auf.",
+   "beispiel": {
+    "code": "import asyncio\n\nasync def main():\n    print(\"Hallo\")\n    await asyncio.sleep(1)\n    print(\"Welt\")\n\nasyncio.run(main())",
+    "ausgabe": "Hallo\nWelt   (1 s später)"
+   },
+   "robotik": "ROS 2 mit Python (rclpy) kann Callbacks auch mit asyncio kombinieren, etwa um mehrere Sensoren abzufragen, ohne zu blockieren.",
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "asyncio-run",
+     "art": "enthaelt"
+    },
+    {
+     "id": "threading",
+     "art": "gegenteil"
+    },
+    {
+     "id": "event-loop",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "threading",
+   "wort": "threading",
+   "art": "modul",
+   "name": "Pythons Bibliothek für Threads",
+   "kurz": "Startet Threads und bringt Werkzeuge zum Absichern mit, vor allem `Lock`.",
+   "warum": "Wenn mehrere Dinge gleichzeitig passieren sollen und der Code blockiert (z. B. eine Bibliothek ohne async), helfen Threads. Sie teilen sich den Speicher des Prozesses, deshalb braucht man Locks.",
+   "vorstellen": "Mehrere Köche in **einer** Küche. Sie arbeiten gleichzeitig, aber wenn zwei denselben Topf nehmen, gibt es Chaos. Der Lock ist die Regel: Wer den Kochlöffel hat, darf rühren.",
+   "beispiel": {
+    "code": "import threading\n\ndef arbeit(n):\n    print(\"Thread\", n, \"läuft\")\n\nts = [threading.Thread(target=arbeit, args=(i,)) for i in range(3)]\nfor t in ts: t.start()\nfor t in ts: t.join()\nprint(\"alle fertig\")",
+    "ausgabe": "Thread 0 läuft\nThread 1 läuft\nThread 2 läuft\nalle fertig"
+   },
+   "fallstricke": [
+    "In CPython läuft wegen des GIL immer nur ein Thread gleichzeitig Python-Code. Threads lohnen sich bei Warten (I/O), nicht beim Rechnen."
+   ],
+   "quelle": "VSoft 02, Nebenläufigkeit",
+   "verwandt": [
+    {
+     "id": "threading-thread",
+     "art": "enthaelt"
+    },
+    {
+     "id": "threading-lock",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-run",
+   "wort": "asyncio.run()",
+   "alias": [
+    "asyncio.run(coro)",
+    "asyncio.run(main())",
+    "asyncio.run"
+   ],
+   "art": "funktion",
+   "name": "Startet die Event Loop und führt eine Koroutine aus",
+   "signatur": "asyncio.run(coro, *, debug=None)",
+   "parameter": [
+    {
+     "name": "coro",
+     "text": "die Koroutine, meist main()"
+    },
+    {
+     "name": "debug",
+     "text": "True schaltet zusätzliche Prüfungen ein"
+    }
+   ],
+   "rueckgabe": "das Ergebnis der Koroutine",
+   "kurz": "Der Einstieg: Erzeugt eine Event Loop, lässt `main()` darin laufen und räumt danach auf.",
+   "warum": "Eine Koroutine allein tut nichts. Irgendwer muss sie antreiben. `asyncio.run()` ist dieser Motor und gehört genau einmal ganz unten ins Programm.",
+   "vorstellen": "Der Zündschlüssel: Motor an, fahren, Motor aus.",
+   "beispiel": {
+    "code": "import asyncio\n\nasync def main():\n    return 42\n\nprint(asyncio.run(main()))",
+    "ausgabe": "42"
+   },
+   "fallstricke": [
+    "Nicht aufrufen, wenn schon eine Event Loop läuft (z. B. in Jupyter). Dort direkt `await main()` schreiben.",
+    "`asyncio.run(main)` ohne Klammern geht nicht: Es braucht die Koroutine, also `main()`."
+   ],
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "event-loop",
+     "art": "braucht"
+    },
+    {
+     "id": "await",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-create-task",
+   "wort": "asyncio.create_task()",
+   "alias": [
+    "create_task()",
+    "create_task",
+    "tg.create_task()",
+    "tg.create_task(job())"
+   ],
+   "art": "funktion",
+   "name": "Plant eine Koroutine als Task ein, die nebenläufig läuft",
+   "signatur": "asyncio.create_task(coro, *, name=None)",
+   "parameter": [
+    {
+     "name": "coro",
+     "text": "die Koroutine, die laufen soll"
+    },
+    {
+     "name": "name",
+     "text": "optionaler Name, hilft beim Fehlersuchen"
+    }
+   ],
+   "rueckgabe": "ein Task-Objekt, auf das man später mit await warten kann",
+   "kurz": "Startet eine Koroutine im Hintergrund, ohne auf sie zu warten.",
+   "warum": "`await job()` wartet sofort. Wer mehrere Dinge gleichzeitig laufen lassen will, macht daraus erst Tasks und wartet später.",
+   "vorstellen": "Du gibst die Wäsche in die Maschine (Task) und kochst in der Zeit. Erst wenn du die Wäsche brauchst, schaust du nach (await).",
+   "beispiel": {
+    "code": "import asyncio\n\nasync def laden(name, s):\n    await asyncio.sleep(s)\n    print(name, \"fertig\")\n    return name\n\nasync def main():\n    t = asyncio.create_task(laden(\"A\", 1))\n    print(\"Task ist eingeplant\")\n    print(await t)\n\nasyncio.run(main())",
+    "ausgabe": "Task ist eingeplant\nA fertig\nA"
+   },
+   "fallstricke": [
+    "Der Task startet erst, wenn die aktuelle Koroutine die Kontrolle abgibt (beim nächsten await).",
+    "Referenz auf den Task behalten, sonst kann er verschwinden, bevor er fertig ist."
+   ],
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "task",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "asyncio-gather",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "asyncio-taskgroup",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-sleep",
+   "wort": "asyncio.sleep()",
+   "alias": [
+    "await asyncio.sleep(s)",
+    "await asyncio.sleep(1)",
+    "asyncio.sleep"
+   ],
+   "art": "funktion",
+   "name": "Wartet, ohne den Thread zu blockieren",
+   "signatur": "await asyncio.sleep(delay, result=None)",
+   "parameter": [
+    {
+     "name": "delay",
+     "text": "Wartezeit in Sekunden, auch 0.1 oder 0"
+    },
+    {
+     "name": "result",
+     "text": "wird nach dem Warten zurückgegeben"
+    }
+   ],
+   "rueckgabe": "result (meist None)",
+   "kurz": "Pausiert nur diese Koroutine. Die anderen laufen in der Zeit weiter.",
+   "warum": "`time.sleep()` legt den ganzen Thread lahm, also auch alle anderen Koroutinen. `asyncio.sleep()` gibt die Kontrolle an die Event Loop zurück. In Übungen steht es oft stellvertretend für echtes Warten auf Netzwerk.",
+   "vorstellen": "Du legst dein Buch weg und sagst: Weck mich in einer Sekunde. Die anderen am Tisch reden weiter.",
+   "beispiel": {
+    "code": "async def main():\n    print(\"los\")\n    await asyncio.sleep(1)\n    print(\"1 s später\")",
+    "ausgabe": "los\n1 s später"
+   },
+   "fallstricke": [
+    "Ohne `await` wartet es nicht, Python warnt dann „coroutine was never awaited“.",
+    "`asyncio.sleep(0)` ist ein Trick, um anderen Tasks kurz den Vortritt zu lassen."
+   ],
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "await",
+     "art": "braucht"
+    },
+    {
+     "id": "asyncio-to-thread",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-gather",
+   "wort": "gather()",
+   "alias": [
+    "asyncio.gather()",
+    "asyncio.gather",
+    "gather"
+   ],
+   "art": "funktion",
+   "name": "Startet mehrere Koroutinen gleichzeitig und wartet auf alle",
+   "signatur": "await asyncio.gather(*aws, return_exceptions=False)",
+   "parameter": [
+    {
+     "name": "*aws",
+     "text": "beliebig viele Koroutinen oder Tasks"
+    },
+    {
+     "name": "return_exceptions",
+     "text": "True: Fehler kommen als Ergebnis zurück, statt das Warten abzubrechen"
+    }
+   ],
+   "rueckgabe": "Liste der Ergebnisse in der Reihenfolge des Aufrufs, nicht der Fertigstellung",
+   "kurz": "Alle zugleich starten, weiter geht es, wenn der letzte fertig ist.",
+   "warum": "Drei Anfragen mit je 1 s dauern nacheinander 3 s, mit `gather()` nur 1 s.",
+   "vorstellen": "Drei Pizzen gleichzeitig in den Ofen. Serviert wird, wenn alle fertig sind, und zwar in der Bestellreihenfolge.",
+   "beispiel": {
+    "code": "import asyncio, time\n\nasync def laden(name, s):\n    await asyncio.sleep(s)\n    print(name, \"fertig\")\n    return name\n\nasync def main():\n    t = time.perf_counter()\n    erg = await asyncio.gather(laden(\"A\", 2), laden(\"B\", 1))\n    print(erg, round(time.perf_counter() - t), \"s\")\n\nasyncio.run(main())",
+    "ausgabe": "B fertig\nA fertig\n['A', 'B'] 2 s"
+   },
+   "fallstricke": [
+    "Die Ergebnisliste hat die Aufruf-Reihenfolge, auch wenn B zuerst fertig ist.",
+    "Ohne return_exceptions bekommst du beim ersten Fehler eine Ausnahme, die anderen laufen aber weiter."
+   ],
+   "robotik": "Mehrere Sensoren oder Dienste parallel abfragen und erst rechnen, wenn alle Werte da sind.",
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "asyncio-as-completed",
+     "art": "geschwister"
+    },
+    {
+     "id": "asyncio-wait",
+     "art": "geschwister"
+    },
+    {
+     "id": "asyncio-taskgroup",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-taskgroup",
+   "wort": "TaskGroup",
+   "alias": [
+    "asyncio.TaskGroup",
+    "asyncio.TaskGroup()",
+    "async with asyncio.TaskGroup() as tg:"
+   ],
+   "art": "klasse",
+   "name": "Gruppe von Tasks mit sauberer Fehlerbehandlung (seit Python 3.11)",
+   "signatur": "async with asyncio.TaskGroup() as tg:\n    tg.create_task(coro)",
+   "rueckgabe": "beim Verlassen des Blocks sind alle Tasks fertig, Ergebnisse über task.result()",
+   "kurz": "Wie `gather()`, aber wenn ein Task scheitert, werden die anderen abgebrochen.",
+   "warum": "Bei `gather()` laufen andere Tasks nach einem Fehler einfach weiter. Die TaskGroup räumt auf: Fehler, Rest abbrechen, alle Fehler gesammelt als ExceptionGroup melden.",
+   "vorstellen": "Ein Team mit Teamleiter: Fällt einer aus, ruft der Leiter alle zurück, statt sie sinnlos weiterarbeiten zu lassen.",
+   "beispiel": {
+    "code": "async def main():\n    async with asyncio.TaskGroup() as tg:\n        a = tg.create_task(laden(\"A\", 2))\n        b = tg.create_task(laden(\"B\", 1))\n    print(a.result(), b.result())",
+    "ausgabe": "B fertig\nA fertig\nA B"
+   },
+   "fallstricke": [
+    "Erst ab Python 3.11.",
+    "Fehler kommen als ExceptionGroup, abfangen mit `except*`."
+   ],
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "asyncio-gather",
+     "art": "braucht"
+    },
+    {
+     "id": "async-with",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-as-completed",
+   "wort": "as_completed()",
+   "alias": [
+    "asyncio.as_completed()",
+    "asyncio.as_completed",
+    "as_completed"
+   ],
+   "art": "funktion",
+   "name": "Liefert Ergebnisse in der Reihenfolge, in der sie fertig werden",
+   "signatur": "for f in asyncio.as_completed(aws, *, timeout=None):\n    erg = await f",
+   "parameter": [
+    {
+     "name": "aws",
+     "text": "Liste von Koroutinen oder Tasks"
+    },
+    {
+     "name": "timeout",
+     "text": "Sekunden, danach TimeoutError"
+    }
+   ],
+   "rueckgabe": "einen Iterator, jedes Element mit await ergibt das nächste fertige Ergebnis",
+   "kurz": "Wer zuerst fertig ist, kommt zuerst dran.",
+   "warum": "Bei `gather()` wartest du auf den Langsamsten. Mit `as_completed()` kannst du schnelle Ergebnisse sofort verarbeiten, etwa beim Portscanner.",
+   "vorstellen": "Beim Pizzadienst bekommst du jede Pizza, sobald sie aus dem Ofen kommt, nicht alle auf einmal.",
+   "beispiel": {
+    "code": "async def main():\n    for f in asyncio.as_completed([laden(\"A\", 2), laden(\"B\", 1)]):\n        print(\"da:\", await f)",
+    "ausgabe": "B fertig\nda: B\nA fertig\nda: A"
+   },
+   "fallstricke": [
+    "Du weißt nicht, zu welcher Aufgabe ein Ergebnis gehört, außer es steht im Ergebnis selbst."
+   ],
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "asyncio-gather",
+     "art": "geschwister"
+    },
+    {
+     "id": "asyncio-wait",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-wait",
+   "wort": "wait()",
+   "alias": [
+    "asyncio.wait()",
+    "asyncio.wait",
+    "return_when"
+   ],
+   "art": "funktion",
+   "name": "Wartet auf Tasks und teilt sie in fertig und offen",
+   "signatur": "done, pending = await asyncio.wait(tasks, *, timeout=None, return_when=ALL_COMPLETED)",
+   "parameter": [
+    {
+     "name": "tasks",
+     "text": "Tasks (keine nackten Koroutinen, seit 3.11 Pflicht)"
+    },
+    {
+     "name": "timeout",
+     "text": "maximale Wartezeit in Sekunden"
+    },
+    {
+     "name": "return_when",
+     "text": "FIRST_COMPLETED, FIRST_EXCEPTION oder ALL_COMPLETED"
+    }
+   ],
+   "rueckgabe": "zwei Mengen: (done, pending)",
+   "kurz": "Die feinste Steuerung: Weiter, sobald der erste fertig ist, beim ersten Fehler oder wenn alle fertig sind.",
+   "warum": "Manchmal reicht die schnellste Antwort, z. B. bei mehreren Spiegelservern. Die übrigen kannst du danach abbrechen.",
+   "vorstellen": "Du fragst drei Freunde nach dem Weg und gehst los, sobald der erste antwortet.",
+   "beispiel": {
+    "code": "async def main():\n    tasks = [asyncio.create_task(laden(\"A\", 2)),\n             asyncio.create_task(laden(\"B\", 1))]\n    done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)\n    print(len(done), \"fertig,\", len(pending), \"offen\")\n    for t in pending: t.cancel()",
+    "ausgabe": "B fertig\n1 fertig, 1 offen"
+   },
+   "fallstricke": [
+    "Liefert keine Ergebnisse direkt, sondern Tasks. Ergebnis mit task.result().",
+    "Offene Tasks laufen weiter, bis du sie mit cancel() abbrichst."
+   ],
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "asyncio-gather",
+     "art": "geschwister"
+    },
+    {
+     "id": "asyncio-as-completed",
+     "art": "geschwister"
+    },
+    {
+     "id": "asyncio-create-task",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-to-thread",
+   "wort": "to_thread()",
+   "alias": [
+    "asyncio.to_thread()",
+    "asyncio.to_thread",
+    "to_thread"
+   ],
+   "art": "funktion",
+   "name": "Führt blockierenden Code in einem Thread aus",
+   "signatur": "await asyncio.to_thread(func, *args, **kwargs)",
+   "parameter": [
+    {
+     "name": "func",
+     "text": "eine normale (blockierende) Funktion"
+    },
+    {
+     "name": "*args, **kwargs",
+     "text": "ihre Argumente"
+    }
+   ],
+   "rueckgabe": "das Ergebnis von func",
+   "kurz": "Brücke zwischen alter, blockierender Welt und asyncio.",
+   "warum": "Manche Bibliotheken kennen kein async (z. B. requests, Dateizugriffe, serielle Schnittstellen). Würdest du sie direkt aufrufen, stünde die ganze Event Loop still.",
+   "vorstellen": "Ein Helfer übernimmt den langsamen Behördengang, damit du nicht selbst in der Schlange stehen musst.",
+   "beispiel": {
+    "code": "import time\n\ndef blockiert():\n    time.sleep(1)\n    return \"Datei gelesen\"\n\nasync def main():\n    erg, _ = await asyncio.gather(asyncio.to_thread(blockiert), asyncio.sleep(1))\n    print(erg)   # nach 1 s, nicht nach 2 s",
+    "ausgabe": "Datei gelesen"
+   },
+   "fallstricke": [
+    "Hilft bei Warten, nicht bei schwerem Rechnen (GIL). Dafür Prozesse nehmen."
+   ],
+   "robotik": "Eine serielle Verbindung zum Arduino mit pyserial blockiert. Mit to_thread bleibt das Dashboard trotzdem flüssig.",
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "threading",
+     "art": "braucht"
+    },
+    {
+     "id": "asyncio-sleep",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "asyncio-lock",
+   "wort": "asyncio.Lock",
+   "alias": [
+    "asyncio.Lock()"
+   ],
+   "art": "klasse",
+   "name": "Lock für Tasks in asyncio",
+   "signatur": "lock = asyncio.Lock()\nasync with lock:\n    ...",
+   "kurz": "Sorgt dafür, dass nur ein Task gleichzeitig den kritischen Bereich betritt.",
+   "warum": "Auch Koroutinen können sich in die Quere kommen: Zwischen Lesen und Schreiben steht ein `await`, und schon ist ein anderer Task dran.",
+   "vorstellen": "Ein Schlüssel für die Umkleide. Wer drin ist, hat ihn. Die anderen warten, ohne die Halle zu blockieren.",
+   "beispiel": {
+    "code": "lock = asyncio.Lock()\nkonto = 0\n\nasync def einzahlen():\n    global konto\n    async with lock:\n        alt = konto\n        await asyncio.sleep(0)\n        konto = alt + 1\n\nasync def main():\n    await asyncio.gather(*(einzahlen() for _ in range(100)))\n    print(konto)",
+    "ausgabe": "100   (ohne Lock: 1)"
+   },
+   "fallstricke": [
+    "Nicht mit `threading.Lock` verwechseln: Der blockiert den ganzen Thread und damit die Event Loop.",
+    "Wird mit `async with` genutzt, nicht mit `with`."
+   ],
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "threading-lock",
+     "art": "geschwister"
+    },
+    {
+     "id": "async-with",
+     "art": "braucht"
+    },
+    {
+     "id": "race-condition",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "await",
+   "wort": "await",
+   "art": "syntax",
+   "name": "Warte hier, und lass solange andere arbeiten",
+   "signatur": "ergebnis = await koroutine_oder_task",
+   "kurz": "Gibt die Kontrolle an die Event Loop ab, bis das Ergebnis da ist.",
+   "warum": "Das ist der Moment, in dem kooperatives Multitasking passiert. Ohne await gibt eine Koroutine die Kontrolle nie ab.",
+   "vorstellen": "Beim Staffellauf den Stab abgeben: Du ruhst dich aus, ein anderer läuft.",
+   "beispiel": {
+    "code": "async def main():\n    daten = await laden(\"A\", 1)\n    print(daten)",
+    "ausgabe": "A fertig\nA"
+   },
+   "fallstricke": [
+    "Nur innerhalb von `async def` erlaubt.",
+    "`laden()` ohne await erzeugt nur ein Koroutinen-Objekt und tut nichts."
+   ],
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "koroutine",
+     "art": "teil-von"
+    },
+    {
+     "id": "event-loop",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "async-with",
+   "wort": "async with",
+   "art": "syntax",
+   "name": "Kontextmanager, der beim Betreten und Verlassen warten darf",
+   "signatur": "async with ressource as r:\n    ...",
+   "kurz": "Wie `with`, nur dass Öffnen und Schließen selbst asynchron sind.",
+   "warum": "Einen asyncio-Lock zu bekommen, eine Netzwerkverbindung aufzubauen oder eine TaskGroup abzuschließen kann dauern. Dabei sollen andere Tasks weiterlaufen.",
+   "beispiel": {
+    "code": "async with lock:\n    konto += 1",
+    "ausgabe": ""
+   },
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "with",
+     "art": "geschwister"
+    },
+    {
+     "id": "asyncio-taskgroup",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "asyncio-lock",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "with",
+   "wort": "with",
+   "alias": [
+    "with lock:",
+    "with-Statement"
+   ],
+   "art": "syntax",
+   "name": "Kontextmanager: Aufräumen garantiert",
+   "signatur": "with lock:\n    kritischer_bereich()",
+   "kurz": "Holt eine Ressource und gibt sie am Ende sicher wieder frei, auch bei einem Fehler.",
+   "warum": "`lock.acquire()` und `lock.release()` von Hand vergisst man leicht, vor allem wenn dazwischen ein Fehler fliegt. Dann bleibt der Lock für immer zu, und alles hängt.",
+   "vorstellen": "Eine Tür mit automatischem Schließer: Du kannst nicht vergessen, sie zuzumachen.",
+   "beispiel": {
+    "code": "with lock:\n    zaehler += 1\n# hier ist der Lock wieder frei",
+    "ausgabe": ""
+   },
+   "fallstricke": [
+    "`with lock:` kennt keinen Timeout. Für Timeout `lock.acquire(timeout=t)` nehmen."
+   ],
+   "quelle": "VSoft 02, Locks",
+   "verwandt": [
+    {
+     "id": "threading-lock",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "lock-acquire",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "threading-thread",
+   "wort": "threading.Thread",
+   "alias": [
+    "Thread()",
+    "threading.Thread()"
+   ],
+   "art": "klasse",
+   "name": "Ein eigener Ausführungsstrang im selben Prozess",
+   "signatur": "t = threading.Thread(target=funktion, args=(…,))\nt.start()\nt.join()",
+   "parameter": [
+    {
+     "name": "target",
+     "text": "die Funktion, die der Thread ausführt"
+    },
+    {
+     "name": "args",
+     "text": "ihre Argumente als Tupel"
+    },
+    {
+     "name": "start()",
+     "text": "startet den Thread"
+    },
+    {
+     "name": "join()",
+     "text": "wartet, bis er fertig ist"
+    }
+   ],
+   "kurz": "Lässt eine Funktion neben dem Hauptprogramm laufen.",
+   "warum": "Klassische Nebenläufigkeit. Threads teilen sich den Speicher, das macht den Austausch einfach, aber gefährlich.",
+   "beispiel": {
+    "code": "t = threading.Thread(target=print, args=(\"hallo\",))\nt.start()\nt.join()",
+    "ausgabe": "hallo"
+   },
+   "fallstricke": [
+    "`args=(\"x\")` ist kein Tupel. Richtig ist `args=(\"x\",)` mit Komma."
+   ],
+   "quelle": "VSoft 02, Nebenläufigkeit",
+   "verwandt": [
+    {
+     "id": "threading",
+     "art": "teil-von"
+    },
+    {
+     "id": "thread",
+     "art": "geschwister"
+    },
+    {
+     "id": "threading-lock",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "threading-lock",
+   "wort": "Lock",
+   "alias": [
+    "threading.Lock",
+    "threading.Lock()",
+    "Locks (Mutex)",
+    "Mutex",
+    "Lock()"
+   ],
+   "art": "klasse",
+   "name": "Schloss für einen kritischen Bereich (Mutex)",
+   "signatur": "lock = threading.Lock()\nwith lock:\n    ...",
+   "kurz": "Nur wer den Lock hält, darf den geschützten Code ausführen. Alle anderen warten.",
+   "warum": "Wenn zwei Threads gleichzeitig `zaehler += 1` machen, kann eine Erhöhung verloren gehen (Wettlaufsituation). Der Lock macht daraus einen Schritt, den niemand unterbrechen kann.",
+   "vorstellen": "Der Redestab in einer Runde: Sprechen darf nur, wer ihn hält.",
+   "beispiel": {
+    "code": "import threading\nlock = threading.Lock()\nzaehler = 0\n\ndef arbeit():\n    global zaehler\n    for _ in range(100_000):\n        with lock:\n            zaehler += 1\n\nts = [threading.Thread(target=arbeit) for _ in range(4)]\nfor t in ts: t.start()\nfor t in ts: t.join()\nprint(zaehler)",
+    "ausgabe": "400000"
+   },
+   "fallstricke": [
+    "Zwei Locks in unterschiedlicher Reihenfolge holen führt zum Deadlock.",
+    "Lock so kurz wie möglich halten, sonst wird alles langsam."
+   ],
+   "robotik": "Ein Thread liest den Lidar, ein anderer plant den Weg. Die gemeinsame Karte wird mit einem Lock geschützt.",
+   "quelle": "VSoft 02, Locks",
+   "verwandt": [
+    {
+     "id": "lock-acquire",
+     "art": "enthaelt"
+    },
+    {
+     "id": "lock-release",
+     "art": "enthaelt"
+    },
+    {
+     "id": "race-condition",
+     "art": "gegenteil"
+    },
+    {
+     "id": "deadlock",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "asyncio-lock",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "lock-acquire",
+   "wort": "lock.acquire()",
+   "alias": [
+    "lock.acquire(timeout=t)",
+    "lock.acquire(timeout=1)",
+    "acquire()"
+   ],
+   "art": "funktion",
+   "name": "Lock holen, auf Wunsch mit Zeitlimit",
+   "signatur": "lock.acquire(blocking=True, timeout=-1)",
+   "parameter": [
+    {
+     "name": "blocking",
+     "text": "False: sofort zurück, wenn der Lock belegt ist"
+    },
+    {
+     "name": "timeout",
+     "text": "maximal so viele Sekunden warten, -1 heißt ewig"
+    }
+   ],
+   "rueckgabe": "True, wenn der Lock geholt wurde, sonst False",
+   "kurz": "Mit timeout das Mittel gegen Deadlocks: Wer nicht rechtzeitig drankommt, gibt auf.",
+   "warum": "`with lock:` wartet unbegrenzt. Bei einem Deadlock warten dann beide für immer. Mit timeout merkt ein Thread, dass etwas klemmt, gibt seine Locks frei und versucht es später neu.",
+   "vorstellen": "Am Telefon in der Warteschleife: Nach einer Minute legst du auf und rufst später wieder an.",
+   "beispiel": {
+    "code": "if lock.acquire(timeout=1):\n    try:\n        arbeiten()\n    finally:\n        lock.release()\nelse:\n    print(\"Lock nach 1 s nicht frei, versuche es später\")",
+    "ausgabe": "Lock nach 1 s nicht frei, versuche es später   (wenn ein anderer ihn hält)"
+   },
+   "fallstricke": [
+    "Rückgabewert prüfen! Bei False darfst du den Bereich nicht betreten und nicht release() aufrufen.",
+    "release() immer in finally, sonst bleibt der Lock bei einem Fehler zu."
+   ],
+   "quelle": "VSoft 02, Deadlock",
+   "verwandt": [
+    {
+     "id": "lock-release",
+     "art": "gegenteil"
+    },
+    {
+     "id": "deadlock",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "with",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "lock-release",
+   "wort": "lock.release()",
+   "alias": [
+    "release()"
+   ],
+   "art": "funktion",
+   "name": "Lock wieder freigeben",
+   "signatur": "lock.release()",
+   "rueckgabe": "nichts",
+   "kurz": "Gibt den Lock frei, damit der nächste wartende Thread ihn bekommt.",
+   "warum": "Gehört zu jedem erfolgreichen acquire(). Vergisst man es, warten alle anderen ewig.",
+   "beispiel": {
+    "code": "lock.acquire()\ntry:\n    zaehler += 1\nfinally:\n    lock.release()",
+    "ausgabe": ""
+   },
+   "fallstricke": [
+    "Einen freien Lock freigeben wirft RuntimeError.",
+    "Bequemer und sicherer: `with lock:`."
+   ],
+   "quelle": "VSoft 02, Locks",
+   "verwandt": [
+    {
+     "id": "lock-acquire",
+     "art": "gegenteil"
+    },
+    {
+     "id": "with",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "socket",
+   "wort": "socket.socket()",
+   "alias": [
+    "Socket",
+    "Sockets",
+    "socket"
+   ],
+   "art": "klasse",
+   "name": "Programmierschnittstelle zu TCP und UDP",
+   "signatur": "s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)   # TCP\nu = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)    # UDP",
+   "parameter": [
+    {
+     "name": "AF_INET",
+     "text": "IPv4-Adressen (AF_INET6 für IPv6)"
+    },
+    {
+     "name": "SOCK_STREAM",
+     "text": "TCP, ein zuverlässiger Datenstrom"
+    },
+    {
+     "name": "SOCK_DGRAM",
+     "text": "UDP, einzelne Pakete"
+    }
+   ],
+   "kurz": "Die Steckdose ins Netz: Über einen Socket sendet und empfängt ein Programm Bytes.",
+   "warum": "Alles im Netz (HTTP, gRPC, WebSockets) baut darauf auf. Wer Sockets versteht, versteht, was darunter passiert.",
+   "vorstellen": "TCP-Socket = Telefonat (erst verbinden, dann reden). UDP-Socket = Postkarte (einfach abschicken).",
+   "beispiel": {
+    "code": "import socket\n# Server\ns = socket.socket(socket.AF_INET, socket.SOCK_STREAM)\ns.bind((\"localhost\", 5000))\ns.listen()\nconn, addr = s.accept()\nprint(\"Verbunden mit\", addr)\nconn.sendall(b\"Hallo\")\n\n# Client (anderes Programm)\nc = socket.create_connection((\"localhost\", 5000))\nprint(c.recv(1024))",
+    "ausgabe": "Verbunden mit ('127.0.0.1', 53122)\nb'Hallo'"
+   },
+   "fallstricke": [
+    "TCP ist ein Strom ohne Nachrichtengrenzen: recv(1024) kann weniger oder mehrere Nachrichten auf einmal liefern.",
+    "Gesendet werden Bytes, kein Text. Text mit .encode() umwandeln."
+   ],
+   "quelle": "VSoft 03, Netzwerkkommunikation",
+   "verwandt": [
+    {
+     "id": "tcp",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "udp",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "tcp",
+   "wort": "TCP",
+   "alias": [
+    "Transmission Control Protocol"
+   ],
+   "art": "protokoll",
+   "name": "Transmission Control Protocol",
+   "kurz": "Verbindungsorientiert und zuverlässig: Alles kommt an, in der richtigen Reihenfolge.",
+   "warum": "Für alles, wo kein Byte fehlen darf: Webseiten, Dateien, Befehle. Bezahlt wird mit Verbindungsaufbau (Handshake) und Wartezeit bei Verlust.",
+   "vorstellen": "Ein Telefonat: Erst verbinden, dann reden, und wer etwas nicht verstanden hat, fragt nach.",
+   "robotik": "Befehle an den Roboter und Parameter übertragen.",
+   "quelle": "VSoft 03",
+   "verwandt": [
+    {
+     "id": "udp",
+     "art": "gegenteil"
+    },
+    {
+     "id": "socket",
+     "art": "braucht"
+    },
+    {
+     "id": "quic",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "udp",
+   "wort": "UDP",
+   "alias": [
+    "User Datagram Protocol"
+   ],
+   "art": "protokoll",
+   "name": "User Datagram Protocol",
+   "kurz": "Verbindungslos, keine Garantien, „fire and forget“, dafür schnell und schlank.",
+   "warum": "Wenn Aktualität wichtiger ist als Vollständigkeit: Videostreams, Spiele, Sensordaten. Ein verlorenes Paket ist egal, das nächste kommt gleich.",
+   "vorstellen": "Postkarten: einfach einwerfen. Manche kommen nicht an, manche in anderer Reihenfolge.",
+   "robotik": "ROS 2 (DDS) nutzt standardmäßig UDP, weil Sensordaten schnell und oft kommen.",
+   "quelle": "VSoft 03",
+   "verwandt": [
+    {
+     "id": "tcp",
+     "art": "gegenteil"
+    },
+    {
+     "id": "socket",
+     "art": "braucht"
+    },
+    {
+     "id": "quic",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "quic",
+   "wort": "QUIC",
+   "art": "protokoll",
+   "name": "Schnelles Transportprotokoll auf UDP",
+   "kurz": "Nutzt UDP, ist aber verbindungsorientiert und verschlüsselt. Grundlage von HTTP/3.",
+   "warum": "TCP plus TLS braucht mehrere Hin- und Rückwege, bis Daten fließen. QUIC erledigt beides in einem Schritt und blockiert nicht, wenn ein einzelnes Paket fehlt.",
+   "quelle": "VSoft 03",
+   "verwandt": [
+    {
+     "id": "udp",
+     "art": "braucht"
+    },
+    {
+     "id": "tcp",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "port-80-443",
+   "wort": "Port 80 / 443",
+   "alias": [
+    "80",
+    "443",
+    "Ports 80 und 443"
+   ],
+   "art": "adresse",
+   "name": "Standard-Ports für HTTP und HTTPS",
+   "kurz": "Port 80 = HTTP, Port 443 = HTTPS. Firewalls lassen oft nur diese beiden durch.",
+   "warum": "Eine IP-Adresse ist das Haus, der Port die Wohnungstür. Weil 80 und 443 fast überall offen sind, laufen viele Dienste über HTTP, auch wenn ein eigenes Protokoll technisch besser wäre.",
+   "beispiel": {
+    "text": "`http://beispiel.de` ist eigentlich `http://beispiel.de:80`, und `https://…` ist Port 443. Ein eigener Entwicklungsserver läuft oft auf 8000."
+   },
+   "quelle": "VSoft 03, Firewalls",
+   "verwandt": [
+    {
+     "id": "localhost-8000",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "rpc",
+   "wort": "RPC",
+   "alias": [
+    "RPC (Remote Procedure Call)",
+    "Remote Procedure Call"
+   ],
+   "art": "begriff",
+   "name": "Remote Procedure Call, entfernter Funktionsaufruf",
+   "kurz": "Eine Funktion auf einem anderen Rechner aufrufen, als wäre sie lokal.",
+   "warum": "Man muss kein Protokoll von Hand bauen: `kurs = umrechnen(\"EUR\", \"USD\")` und die Bibliothek erledigt Verpacken, Senden und Auspacken.",
+   "vorstellen": "Du rufst beim Lieferdienst an und bestellst, als würdest du in deiner eigenen Küche kochen lassen.",
+   "fallstricke": [
+    "Netzwerkfehler sehen aus wie normale Funktionsfehler, obwohl sie ganz andere Ursachen haben (Timeout, Server weg).",
+    "Client und Server sind eng gekoppelt: Ändert sich die Schnittstelle, müssen beide angepasst werden."
+   ],
+   "quelle": "VSoft 04, RPC",
+   "verwandt": [
+    {
+     "id": "grpc",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "message-passing",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "grpc",
+   "wort": "gRPC",
+   "art": "begriff",
+   "name": "Googles RPC-Framework",
+   "kurz": "Schnelles RPC über HTTP/2 mit Protocol Buffers. Die Schnittstelle steht in einer `.proto`-Datei.",
+   "warum": "Aus der `.proto`-Datei erzeugt gRPC Code für Client und Server in vielen Sprachen. Das ist schnell, typsicher und kann auch streamen.",
+   "beispiel": {
+    "code": "service Currency {\n  rpc Convert (ConvertRequest) returns (ConvertReply);\n}",
+    "text": "Ausschnitt aus einer `.proto`-Datei."
+   },
+   "robotik": "Viele Roboter-Clouddienste und Simulationen sprechen gRPC.",
+   "quelle": "VSoft 04, Übung 4",
+   "verwandt": [
+    {
+     "id": "rpc",
+     "art": "braucht"
+    },
+    {
+     "id": "currency-proto",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "currency-proto",
+   "wort": "currency.proto",
+   "art": "datei",
+   "name": "Schnittstellenbeschreibung für gRPC aus Übung 4",
+   "kurz": "Beschreibt Dienst, Methoden und Nachrichten des Währungsrechners in Protocol-Buffers-Syntax.",
+   "warum": "Aus dieser Datei erzeugt `grpcio-tools` die Python-Klassen für Client und Server.",
+   "beispiel": {
+    "code": "python -m grpc_tools.protoc -I. --python_out=. --grpc_python_out=. currency.proto",
+    "ausgabe": "currency_pb2.py\ncurrency_pb2_grpc.py"
+   },
+   "quelle": "Übung 4",
+   "verwandt": [
+    {
+     "id": "grpc",
+     "art": "teil-von"
+    }
+   ]
+  },
+  {
+   "id": "message-passing",
+   "wort": "Message Passing",
+   "art": "begriff",
+   "name": "Kommunikation über Nachrichten",
+   "kurz": "Statt Funktionen aufzurufen, schickt man Nachrichten (send, receive).",
+   "warum": "Lose Kopplung: Sender und Empfänger müssen nur das Nachrichtenformat kennen, nicht die Funktionen des anderen.",
+   "robotik": "ROS-2-Topics sind Message Passing.",
+   "quelle": "VSoft 04",
+   "verwandt": [
+    {
+     "id": "rpc",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "http-get",
+   "wort": "GET",
+   "art": "protokoll",
+   "name": "Ressource lesen",
+   "kurz": "Holt eine Ressource, ändert nichts.",
+   "warum": "Sicher und idempotent: beliebig oft wiederholbar, darf gecacht werden.",
+   "beispiel": {
+    "code": "GET /users/12345 HTTP/1.1\nHost: api.beispiel.de",
+    "ausgabe": "HTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"id\": 12345, \"name\": \"Robo\"}"
+   },
+   "quelle": "VSoft 07, HTTP",
+   "verwandt": [
+    {
+     "id": "http-head",
+     "art": "geschwister"
+    },
+    {
+     "id": "http-post",
+     "art": "gegenteil"
+    },
+    {
+     "id": "pfad-users",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "http-post",
+   "wort": "POST",
+   "art": "protokoll",
+   "name": "Daten senden, oft etwas Neues anlegen",
+   "kurz": "Schickt Daten im Body, meist wird dabei etwas erzeugt oder ausgelöst.",
+   "warum": "Nicht idempotent: Zweimal senden kann zwei Bestellungen anlegen.",
+   "beispiel": {
+    "code": "POST /users HTTP/1.1\nContent-Type: application/json\n\n{\"name\": \"Robo\"}",
+    "ausgabe": "HTTP/1.1 201 Created\nLocation: /users/12346"
+   },
+   "quelle": "VSoft 07, HTTP",
+   "verwandt": [
+    {
+     "id": "http-put",
+     "art": "geschwister"
+    },
+    {
+     "id": "http-get",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "http-put",
+   "wort": "PUT",
+   "art": "protokoll",
+   "name": "Ressource komplett ersetzen",
+   "kurz": "Ersetzt die Ressource unter dieser Adresse vollständig.",
+   "warum": "Idempotent: Zweimal dasselbe PUT ergibt denselben Zustand.",
+   "beispiel": {
+    "code": "PUT /users/12345\n\n{\"name\": \"Robo\", \"alter\": 3}",
+    "ausgabe": "HTTP/1.1 200 OK"
+   },
+   "quelle": "VSoft 07, HTTP",
+   "verwandt": [
+    {
+     "id": "http-patch",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "http-patch",
+   "wort": "PATCH",
+   "art": "protokoll",
+   "name": "Ressource teilweise ändern",
+   "kurz": "Ändert nur die mitgeschickten Felder.",
+   "warum": "Spart Daten, wenn nur ein Feld anders ist.",
+   "beispiel": {
+    "code": "PATCH /users/12345\n\n{\"alter\": 4}",
+    "ausgabe": "HTTP/1.1 200 OK"
+   },
+   "quelle": "VSoft 07, HTTP",
+   "verwandt": [
+    {
+     "id": "http-put",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "http-delete",
+   "wort": "DELETE",
+   "art": "protokoll",
+   "name": "Ressource löschen",
+   "kurz": "Löscht die Ressource unter dieser Adresse.",
+   "warum": "Idempotent: Nach dem ersten Mal ist sie weg, weitere DELETEs ändern nichts (Antwort dann oft 404).",
+   "beispiel": {
+    "code": "DELETE /users/12345",
+    "ausgabe": "HTTP/1.1 204 No Content"
+   },
+   "quelle": "VSoft 07, HTTP",
+   "verwandt": [
+    {
+     "id": "http-post",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "http-head",
+   "wort": "HEAD",
+   "art": "protokoll",
+   "name": "Wie GET, aber ohne Body",
+   "kurz": "Liefert nur die Header, also z. B. Größe und Typ, ohne den Inhalt.",
+   "warum": "Prüfen, ob etwas existiert oder sich geändert hat, ohne es herunterzuladen.",
+   "beispiel": {
+    "code": "HEAD /video.mp4",
+    "ausgabe": "HTTP/1.1 200 OK\nContent-Length: 104857600"
+   },
+   "quelle": "VSoft 07, HTTP",
+   "verwandt": [
+    {
+     "id": "http-get",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "statuscodes",
+   "wort": "Statuscodes",
+   "alias": [
+    "Statuscode",
+    "HTTP-Statuscodes"
+   ],
+   "art": "protokoll",
+   "name": "Die dreistellige Antwortnummer bei HTTP",
+   "kurz": "Die erste Ziffer sagt alles: 2 = geklappt, 3 = woanders, 4 = du hast etwas falsch gemacht, 5 = der Server.",
+   "beispiel": {
+    "text": "- **200** OK, **201** Created, **204** No Content\n- **301** dauerhaft umgezogen, **304** nicht verändert\n- **400** falsche Anfrage, **401** nicht angemeldet, **403** verboten, **404** nicht gefunden\n- **500** Serverfehler, **503** gerade nicht verfügbar"
+   },
+   "merke": "4xx: Fehler vor dem Bildschirm. 5xx: Fehler im Serverraum.",
+   "quelle": "VSoft 07, HTTP",
+   "verwandt": [
+    {
+     "id": "http-get",
+     "art": "teil-von"
+    }
+   ]
+  },
+  {
+   "id": "text-event-stream",
+   "wort": "text/event-stream",
+   "alias": [
+    "Content-Type text/event-stream"
+   ],
+   "art": "protokoll",
+   "name": "Content-Type für Server-Sent Events",
+   "kurz": "Sagt dem Browser: Diese Antwort hört nicht auf, hier kommen laufend Ereignisse.",
+   "warum": "Normalerweise ist eine HTTP-Antwort irgendwann fertig. Mit diesem Typ hält der Server die Verbindung offen und schickt Zeile für Zeile neue Events.",
+   "beispiel": {
+    "code": "HTTP/1.1 200 OK\nContent-Type: text/event-stream\n\ndata: Temperatur 21.5\n\ndata: Temperatur 21.7\n\n",
+    "text": "Jedes Event endet mit einer Leerzeile."
+   },
+   "quelle": "VSoft 08, Server-Push",
+   "verwandt": [
+    {
+     "id": "sse",
+     "art": "teil-von"
+    },
+    {
+     "id": "sse-felder",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "sse-felder",
+   "wort": "data",
+   "alias": [
+    "event:",
+    "retry:",
+    "data:"
+   ],
+   "art": "protokoll",
+   "name": "Felder eines Server-Sent Events",
+   "kurz": "`data` (Pflicht, der Inhalt), `event` (eigener Name), `id` (zum Wiederaufnehmen), `retry` (Wartezeit in ms vor dem Neuverbinden).",
+   "beispiel": {
+    "code": "event: messwert\nid: 42\nretry: 3000\ndata: {\"temp\": 21.5}\n\n",
+    "text": "Im Browser: `quelle.addEventListener(\"messwert\", …)`. Nach einem Abbruch schickt der Browser `Last-Event-ID: 42` und der Server macht dort weiter."
+   },
+   "quelle": "VSoft 08, Server-Push",
+   "verwandt": [
+    {
+     "id": "text-event-stream",
+     "art": "teil-von"
+    }
+   ]
+  },
+  {
+   "id": "sse",
+   "wort": "Server-Sent Events",
+   "alias": [
+    "SSE",
+    "Server-Sent Events (SSE)"
+   ],
+   "art": "begriff",
+   "name": "Server schickt von sich aus, über normales HTTP",
+   "kurz": "Eine offene HTTP-Antwort, über die der Server laufend Nachrichten schickt. Nur Server zu Client.",
+   "warum": "Spart das ständige Nachfragen (Polling). Einfacher als WebSockets, läuft über normale HTTP-Infrastruktur und verbindet sich nach Abbruch selbst neu.",
+   "vorstellen": "Ein Liveticker im Radio: Du schaltest einmal ein und hörst jede neue Meldung.",
+   "beispiel": {
+    "code": "const quelle = new EventSource(\"/stream\");\nquelle.onmessage = e => console.log(e.data);",
+    "ausgabe": "Temperatur 21.5\nTemperatur 21.7"
+   },
+   "robotik": "Ein Roboter-Dashboard, das Akkustand und Position live anzeigt.",
+   "quelle": "VSoft 08",
+   "verwandt": [
+    {
+     "id": "polling",
+     "art": "gegenteil"
+    },
+    {
+     "id": "websocket",
+     "art": "geschwister"
+    },
+    {
+     "id": "text-event-stream",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "websocket",
+   "wort": "WebSockets",
+   "alias": [
+    "WebSocket"
+   ],
+   "art": "begriff",
+   "name": "Vollduplex-Verbindung zwischen Browser und Server",
+   "kurz": "Beide Seiten können jederzeit gleichzeitig senden.",
+   "warum": "Für Chats, Multiplayer und Fernsteuerung, wo auch der Client ständig sendet. Startet als HTTP-Anfrage und wechselt dann das Protokoll (Upgrade).",
+   "vorstellen": "SSE ist Radio, WebSocket ist Telefon.",
+   "robotik": "Roboter per Browser fernsteuern: Joystick-Befehle hin, Kamerabild zurück (z. B. rosbridge).",
+   "quelle": "VSoft 08",
+   "verwandt": [
+    {
+     "id": "sse",
+     "art": "geschwister"
+    },
+    {
+     "id": "polling",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "polling",
+   "wort": "Polling",
+   "art": "begriff",
+   "name": "Ständiges Nachfragen",
+   "kurz": "Der Client fragt immer wieder: Gibt es etwas Neues?",
+   "warum": "Bei Standard-HTTP kann der Server nicht von sich aus senden. Polling ist die einfachste Lösung, kostet aber Bandbreite und CPU, und Neues kommt erst beim nächsten Nachfragen an.",
+   "vorstellen": "Das Kind auf der Rückbank: Sind wir schon da? Sind wir schon da?",
+   "quelle": "VSoft 08",
+   "verwandt": [
+    {
+     "id": "sse",
+     "art": "gegenteil"
+    },
+    {
+     "id": "websocket",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "pfad-users",
+   "wort": "/users/12345",
+   "art": "adresse",
+   "name": "Gute REST-Adresse: Sammlung und Kennung",
+   "kurz": "Plural-Substantiv für die Sammlung, dahinter die Kennung im Pfad.",
+   "warum": "Die Adresse beschreibt **was** (die Ressource), die HTTP-Methode **was damit passieren soll**. So reicht eine Adresse für Lesen, Ändern und Löschen.",
+   "beispiel": {
+    "text": "- `GET /users/12345` liest Nutzer 12345\n- `PATCH /users/12345` ändert ihn\n- `DELETE /users/12345` löscht ihn\n- `GET /users` listet alle, `POST /users` legt einen an"
+   },
+   "quelle": "VSoft 07, REST",
+   "verwandt": [
+    {
+     "id": "pfad-get-user",
+     "art": "gegenteil"
+    },
+    {
+     "id": "pfad-query",
+     "art": "gegenteil"
+    },
+    {
+     "id": "pfad-verschachtelt",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "pfad-verschachtelt",
+   "wort": "/customers/33245/orders/8769",
+   "art": "adresse",
+   "name": "Verschachtelte REST-Adresse",
+   "kurz": "Bestellung 8769 von Kunde 33245. Die Hierarchie steht im Pfad.",
+   "warum": "Zeigt, wem etwas gehört. Lies es von links nach rechts: Kunden → Kunde 33245 → seine Bestellungen → Bestellung 8769.",
+   "fallstricke": [
+    "Nicht zu tief verschachteln, zwei Ebenen reichen meist."
+   ],
+   "quelle": "VSoft 07, REST",
+   "verwandt": [
+    {
+     "id": "pfad-users",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "pfad-get-user",
+   "wort": "/getUser",
+   "art": "adresse",
+   "name": "Schlechte REST-Adresse: Verb im Pfad",
+   "kurz": "So nicht: Das Verb gehört in die HTTP-Methode, nicht in die Adresse.",
+   "warum": "Mit Verben im Pfad bräuchte man `/getUser`, `/deleteUser`, `/updateUser` … Bei REST gibt es eine Adresse `/users/12345` und die Methoden GET, DELETE, PATCH.",
+   "beispiel": {
+    "text": "Schlecht: `GET /getUser?id=12345`. Gut: `GET /users/12345`."
+   },
+   "quelle": "VSoft 07, REST",
+   "verwandt": [
+    {
+     "id": "pfad-users",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "pfad-query",
+   "wort": "/api?type=user&id=12345",
+   "art": "adresse",
+   "name": "Schlechte REST-Adresse: Kennung im Query-String",
+   "kurz": "So nicht: Die Kennung gehört in den Pfad. Der Query-String (nach dem ?) ist für Filter und Sortierung.",
+   "beispiel": {
+    "text": "Gut für Filter: `GET /users?land=de&sort=name`. Gut für eine Ressource: `GET /users/12345`."
+   },
+   "quelle": "VSoft 07, REST",
+   "verwandt": [
+    {
+     "id": "pfad-users",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "localhost-8000",
+   "wort": "http://localhost:8000",
+   "alias": [
+    "http://localhost:8000/docs",
+    "localhost:8000",
+    "/docs"
+   ],
+   "art": "adresse",
+   "name": "Dein eigener Entwicklungsserver",
+   "kurz": "`localhost` ist der eigene Rechner, 8000 der Standard-Port von uvicorn. Unter `/docs` zeigt FastAPI die Dokumentation zum Ausprobieren.",
+   "warum": "Während der Entwicklung läuft der Server nur bei dir. Andere Geräte erreichen ihn nicht, außer du startest mit `--host 0.0.0.0`.",
+   "beispiel": {
+    "text": "- `http://localhost:8000/users/1` ruft deinen Endpunkt auf\n- `http://localhost:8000/docs` öffnet die interaktive Doku (Swagger UI)\n- `http://localhost:8000/redoc` ist die zweite Doku-Ansicht"
+   },
+   "robotik": "Läuft der Server auf dem Raspberry Pi des Roboters, erreichst du ihn vom Laptop über dessen IP, z. B. `http://192.168.0.42:8000`.",
+   "quelle": "VSoft 07, Übung 7",
+   "verwandt": [
+    {
+     "id": "uvicorn",
+     "art": "teil-von"
+    },
+    {
+     "id": "port-80-443",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "uvicorn",
+   "wort": "uvicorn main:app --reload",
+   "alias": [
+    "uvicorn"
+   ],
+   "art": "befehl",
+   "name": "Startet einen FastAPI-Server",
+   "signatur": "uvicorn <datei>:<variable> [--reload] [--host 0.0.0.0] [--port 8000]",
+   "parameter": [
+    {
+     "name": "main:app",
+     "text": "in der Datei main.py die Variable app (deine FastAPI-App)"
+    },
+    {
+     "name": "--reload",
+     "text": "startet bei jeder Codeänderung neu, nur zum Entwickeln"
+    },
+    {
+     "name": "--host 0.0.0.0",
+     "text": "auch von anderen Geräten erreichbar"
+    },
+    {
+     "name": "--port",
+     "text": "anderer Port als 8000"
+    }
+   ],
+   "kurz": "uvicorn ist der eigentliche Webserver (ASGI), FastAPI liefert nur die App.",
+   "beispiel": {
+    "code": "$ uvicorn main:app --reload",
+    "ausgabe": "INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)\nINFO:     Started reloader process"
+   },
+   "merke": "Uvicorn: der Server mit dem Einhorn.",
+   "quelle": "VSoft 07, Übung 7",
+   "verwandt": [
+    {
+     "id": "fastapi",
+     "art": "braucht"
+    },
+    {
+     "id": "localhost-8000",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "fastapi",
+   "wort": "FastAPI",
+   "art": "modul",
+   "name": "Python-Framework für Web-APIs",
+   "kurz": "Endpunkte als normale Python-Funktionen mit Dekorator. Type Hints prüfen die Daten (Pydantic), die Doku entsteht automatisch.",
+   "signatur": "@app.get(\"/users/{user_id}\")\ndef lesen(user_id: int): ...",
+   "beispiel": {
+    "code": "from fastapi import FastAPI\napp = FastAPI()\n\n@app.get(\"/users/{user_id}\")\ndef lesen(user_id: int):\n    return {\"id\": user_id, \"name\": \"Robo\"}",
+    "ausgabe": "GET /users/12345  →  200 {\"id\": 12345, \"name\": \"Robo\"}\nGET /users/abc    →  422 (keine Zahl)"
+   },
+   "fallstricke": [
+    "Ohne uvicorn läuft nichts, FastAPI ist kein Server."
+   ],
+   "quelle": "VSoft 07, Übung 7",
+   "verwandt": [
+    {
+     "id": "uvicorn",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "openapi",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "openapi",
+   "wort": "OpenAPI",
+   "art": "begriff",
+   "name": "Sprachunabhängige Beschreibung einer Web-API",
+   "kurz": "Eine JSON- oder YAML-Datei, die alle Endpunkte, Parameter und Antworten beschreibt.",
+   "warum": "Daraus entstehen Doku, Testoberflächen und Client-Code. FastAPI erzeugt sie automatisch unter `/openapi.json`.",
+   "quelle": "VSoft 07",
+   "verwandt": [
+    {
+     "id": "fastapi",
+     "art": "teil-von"
+    }
+   ]
+  },
+  {
+   "id": "event-loop",
+   "wort": "Event Loop",
+   "alias": [
+    "Ereignisschleife"
+   ],
+   "art": "begriff",
+   "name": "Das Herz von asyncio",
+   "kurz": "Eine Schleife, die immer die Koroutine weiterlaufen lässt, die gerade nicht warten muss.",
+   "vorstellen": "Ein Jongleur: Immer nur ein Ball in der Hand, aber alle bleiben in der Luft.",
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "asyncio-run",
+     "art": "teil-von"
+    },
+    {
+     "id": "koroutine",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "koroutine",
+   "wort": "Koroutine",
+   "alias": [
+    "Koroutinen",
+    "Coroutine"
+   ],
+   "art": "begriff",
+   "name": "Funktion, die pausieren kann",
+   "kurz": "Mit `async def` definiert. Sie kann an jedem `await` pausieren und später weitermachen.",
+   "warum": "Kooperatives Multitasking: Statt dass das Betriebssystem Threads unterbricht, geben Koroutinen die Kontrolle freiwillig ab. Das ist billiger und vorhersehbarer.",
+   "beispiel": {
+    "code": "async def hallo():\n    return \"hi\"\n\nhallo()          # nur ein Koroutinen-Objekt\nawait hallo()    # \"hi\"",
+    "ausgabe": ""
+   },
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "await",
+     "art": "enthaelt"
+    },
+    {
+     "id": "task",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "thread",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "task",
+   "wort": "Task",
+   "alias": [
+    "Tasks",
+    "asyncio.Task"
+   ],
+   "art": "begriff",
+   "name": "Eine nebenläufig laufende Koroutine",
+   "kurz": "Eine eingeplante Koroutine, die die Event Loop antreibt, ohne dass jemand darauf wartet.",
+   "quelle": "VSoft 06, Koroutinen und asyncio",
+   "verwandt": [
+    {
+     "id": "asyncio-create-task",
+     "art": "braucht"
+    },
+    {
+     "id": "koroutine",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "thread",
+   "wort": "Thread",
+   "alias": [
+    "Threads"
+   ],
+   "art": "begriff",
+   "name": "Leichtgewichtiger Ausführungsstrang",
+   "kurz": "Läuft im Speicher seines Prozesses. Austausch ist einfach, aber gefährlich.",
+   "quelle": "VSoft 02",
+   "verwandt": [
+    {
+     "id": "prozess",
+     "art": "teil-von"
+    },
+    {
+     "id": "threading-thread",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "race-condition",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "prozess",
+   "wort": "Prozess",
+   "alias": [
+    "Prozesse"
+   ],
+   "art": "begriff",
+   "name": "Laufendes Programm mit eigenem Speicher",
+   "kurz": "Eigener Adressraum, unabhängig von anderen. Daten tauscht man über Kanäle aus (Pipes, Sockets, Queues).",
+   "warum": "Sicherer als Threads, weil keiner den Speicher des anderen kaputt machen kann. Und Prozesse rechnen wirklich parallel auf mehreren Kernen.",
+   "quelle": "VSoft 02",
+   "verwandt": [
+    {
+     "id": "thread",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "race-condition",
+   "wort": "Wettlaufsituation",
+   "alias": [
+    "Race Condition"
+   ],
+   "art": "begriff",
+   "name": "Race Condition",
+   "kurz": "Das Ergebnis hängt davon ab, welcher Thread zufällig zuerst dran ist.",
+   "warum": "`zaehler += 1` sind eigentlich drei Schritte: lesen, plus 1, schreiben. Kommt ein anderer Thread dazwischen, geht eine Erhöhung verloren.",
+   "vorstellen": "Zwei Leute buchen gleichzeitig den letzten Sitzplatz. Beide sehen „frei“, beide buchen.",
+   "beispiel": {
+    "code": "# ohne Lock, 4 Threads × 100 000 Erhöhungen\nprint(zaehler)",
+    "ausgabe": "317482   (jedes Mal anders, selten 400000)"
+   },
+   "quelle": "VSoft 02",
+   "verwandt": [
+    {
+     "id": "threading-lock",
+     "art": "gegenteil"
+    }
+   ]
+  },
+  {
+   "id": "deadlock",
+   "wort": "Deadlock",
+   "alias": [
+    "Verklemmung"
+   ],
+   "art": "begriff",
+   "name": "Gegenseitiges Warten für immer",
+   "kurz": "Zwei Threads warten jeweils auf den Lock, den der andere hält. Keiner kommt weiter.",
+   "warum": "Entsteht, wenn Locks in unterschiedlicher Reihenfolge geholt werden. Lösungen: Locks immer in **globaler Reihenfolge** holen oder mit **Timeout** (`lock.acquire(timeout=t)`).",
+   "vorstellen": "Zwei Autos an einer engen Brücke, jedes wartet, dass das andere zurücksetzt.",
+   "beispiel": {
+    "code": "# Thread 1          # Thread 2\nwith a:              with b:\n    with b: ...          with a: ...",
+    "ausgabe": "(hängt für immer)"
+   },
+   "quelle": "VSoft 02, Deadlock",
+   "verwandt": [
+    {
+     "id": "lock-acquire",
+     "art": "gegenteil"
+    },
+    {
+     "id": "philosophenproblem",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "philosophenproblem",
+   "wort": "Philosophenproblem",
+   "alias": [
+    "Philosophen-Problem",
+    "Dining Philosophers"
+   ],
+   "art": "begriff",
+   "name": "Klassisches Deadlock-Beispiel",
+   "kurz": "Fünf Philosophen, fünf Gabeln, jeder braucht zwei. Nehmen alle zuerst die linke, verhungern alle.",
+   "warum": "Zeigt Deadlock und seine Lösungen: feste Reihenfolge (einer nimmt zuerst rechts), Timeout oder ein Kellner, der höchstens vier an den Tisch lässt.",
+   "quelle": "VSoft 03, Übung 5",
+   "verwandt": [
+    {
+     "id": "deadlock",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "erzeuger-verbraucher",
+   "wort": "Erzeuger-Verbraucher-Problem",
+   "alias": [
+    "Producer-Consumer"
+   ],
+   "art": "begriff",
+   "name": "Producer-Consumer",
+   "kurz": "Einer legt Daten in einen Puffer, ein anderer holt sie. Der Puffer darf weder überlaufen noch leer gelesen werden.",
+   "warum": "In Python löst `queue.Queue` (Threads) bzw. `asyncio.Queue` das Problem: `put()` wartet bei vollem, `get()` bei leerem Puffer.",
+   "robotik": "Kamera-Thread erzeugt Bilder, Erkennungs-Thread verarbeitet sie.",
+   "quelle": "VSoft 03",
+   "verwandt": [
+    {
+     "id": "thread-pool",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "thread-pool",
+   "wort": "Thread Pool",
+   "alias": [
+    "Threadpool",
+    "ThreadPoolExecutor"
+   ],
+   "art": "begriff",
+   "name": "Feste Zahl Worker-Threads",
+   "kurz": "Eine feste Gruppe von Threads arbeitet Aufgaben aus einer Warteschlange ab.",
+   "warum": "Threads zu erzeugen kostet Zeit. Ein Pool hält sie bereit und begrenzt, wie viele gleichzeitig laufen. In Python: `concurrent.futures.ThreadPoolExecutor`.",
+   "quelle": "VSoft 03",
+   "verwandt": [
+    {
+     "id": "erzeuger-verbraucher",
+     "art": "geschwister"
+    },
+    {
+     "id": "threading-thread",
+     "art": "braucht"
+    }
+   ]
+  }
+ ]
 }
