@@ -7,7 +7,7 @@
  "guide": [
   {
    "title": "Ladung, Strom, Spannung: das Wasser-Bild",
-   "body": "- **Ladung Q** (Coulomb, C): die „Menge Wasser“. Elektronen tragen negative Ladung.\n- **Strom I** (Ampere, A): wie viel Ladung pro Sekunde vorbeifließt, `I = Q / t`. Wasser: Liter pro Sekunde.\n- **Spannung U** (Volt, V): der Druckunterschied zwischen zwei Punkten. Ohne Unterschied kein Fluss. Wasser: Höhenunterschied.\n\nWichtig: Spannung misst man immer **zwischen zwei Punkten** (meist gegen GND, die Masse mit 0 V). Strom misst man **durch** eine Leitung.\n\nDie technische Stromrichtung geht von + nach −. Die Elektronen laufen eigentlich andersherum, das ist eine historische Festlegung, die man beibehalten hat.",
+   "body": "- **Ladung Q** (Coulomb, C): die „Menge Wasser“. Elektronen tragen negative Ladung.\n- **Strom I** (Ampere, A): wie viel Ladung pro Sekunde vorbeifließt, {f:strom}. Wasser: Liter pro Sekunde.\n- **Spannung U** (Volt, V): der Druckunterschied zwischen zwei Punkten. Ohne Unterschied kein Fluss. Wasser: Höhenunterschied.\n\nWichtig: Spannung misst man immer **zwischen zwei Punkten** (meist gegen GND, die Masse mit 0 V). Strom misst man **durch** eine Leitung.\n\nDie technische Stromrichtung geht von + nach −. Die Elektronen laufen eigentlich andersherum, das ist eine historische Festlegung, die man beibehalten hat.",
    "figur": {
     "typ": "wasser",
     "text": "Hebe den Wasserstand (Spannung) und weite das Rohr (kleinerer Widerstand): Beides erhöht den Durchfluss (Strom)."
@@ -16,7 +16,7 @@
   },
   {
    "title": "Widerstand und Ohmsches Gesetz",
-   "body": "`U = R · I`: Der Widerstand sagt, wie viel Spannung man braucht, um 1 A durchzudrücken.\n\n- doppelte Spannung → doppelter Strom\n- doppelter Widerstand → halber Strom\n\nWiderstand eines Drahts: `R = ρ · l / A`. Länger = mehr Widerstand, dicker = weniger. Wie beim Gartenschlauch.\n\nLeistung `P = U · I = I² · R`: Diese Leistung wird im Widerstand zu Wärme.",
+   "body": "{f:ohm} Der Widerstand sagt, wie viel Spannung man braucht, um 1 A durchzudrücken.\n\n- doppelte Spannung → doppelter Strom\n- doppelter Widerstand → halber Strom\n\nWiderstand eines Drahts: {f:drahtwiderstand}. Länger = mehr Widerstand, dicker = weniger. Wie beim Gartenschlauch.\n\nLeistung: allgemein {f:leistung}. Am Widerstand wird sie zu Wärme, eingesetzt mit Ohm ergibt das {f:leistung-widerstand} oder {f:leistung-spannung}. Tippe auf ❗, um zu sehen, warum der Strom im Quadrat steht.",
    "figur": {
     "typ": "ohm",
     "text": "Die Pfeildicke zeigt den Strom. Schau, wann ein kleiner ¼-W-Widerstand zu heiß würde."
@@ -25,12 +25,12 @@
   },
   {
    "title": "Leistung und Energie: Wie lange hält der Akku?",
-   "body": "- **Leistung P** (Watt, W): wie schnell Energie umgesetzt wird, `P = U · I`.\n- **Energie E** (Wattstunden, Wh): Leistung mal Zeit, `E = P · t`.\n- **Akkukapazität** in Amperestunden (Ah): wie viel Ladung drin steckt. Energie = Spannung mal Kapazität: 11,1 V · 5 Ah = 55,5 Wh.\n\nLaufzeit grob: `t = E / P`. Ein Roboter mit 55,5-Wh-Akku, der im Mittel 25 W braucht, fährt etwa 2,2 Stunden. In der Praxis weniger, weil man LiPos nie ganz leer fährt.\n\nWasser-Bild: Die Kapazität ist die Größe des Tanks, die Leistung ist, wie weit der Hahn offen ist.",
+   "body": "- **Leistung P** (Watt, W): wie schnell Energie umgesetzt wird, {f:leistung}.\n- **Energie E** (Wattstunden, Wh): Leistung mal Zeit, {f:energie}.\n- **Akkukapazität** in Amperestunden (Ah): wie viel Ladung drin steckt. Energie = Spannung mal Kapazität {f:akku-energie}: 11,1 V · 5 Ah = 55,5 Wh.\n\nLaufzeit grob: `t = E / P`. Ein Roboter mit 55,5-Wh-Akku, der im Mittel 25 W braucht, fährt etwa 2,2 Stunden. In der Praxis weniger, weil man LiPos nie ganz leer fährt.\n\nWasser-Bild: Die Kapazität ist die Größe des Tanks, die Leistung ist, wie weit der Hahn offen ist.",
    "bezug": "Das Energiebudget ist eine der ersten Fragen beim Roboterentwurf: Motoren, Rechner (Pi, Jetson) und Sensoren aufsummieren, dann den Akku wählen. Für Flugreisen gilt: Akkus über 100 Wh brauchen eine Genehmigung der Airline."
   },
   {
    "title": "Kirchhoff: Knoten und Maschen",
-   "body": "Zwei Regeln reichen, um jede Widerstandsschaltung zu berechnen:\n\n- **Knotenregel**: Was in einen Knoten hineinfließt, fließt auch heraus, `Σ I = 0`. Wasser: An einer Rohrverzweigung geht nichts verloren.\n- **Maschenregel**: Läuft man einmal im Kreis (eine Masche), summieren sich alle Spannungen zu null, `Σ U = 0`. Wasser: Wer bergauf und bergab läuft und wieder am Start steht, hat insgesamt keine Höhe gewonnen.\n\nFolgen:\n- **Reihe**: gleicher Strom, die Spannung teilt sich auf. `R = R1 + R2`\n- **Parallel**: gleiche Spannung, der Strom teilt sich auf. `1/R = 1/R1 + 1/R2`",
+   "body": "Zwei Regeln reichen, um jede Widerstandsschaltung zu berechnen:\n\n- **Knotenregel**: Was in einen Knoten hineinfließt, fließt auch heraus, {f:knotenregel}. Wasser: An einer Rohrverzweigung geht nichts verloren.\n- **Maschenregel**: Läuft man einmal im Kreis (eine Masche), summieren sich alle Spannungen zu null, {f:maschenregel}. Wasser: Wer bergauf und bergab läuft und wieder am Start steht, hat insgesamt keine Höhe gewonnen.\n\nFolgen:\n- **Reihe**: gleicher Strom, die Spannung teilt sich auf. {f:reihenschaltung}\n- **Parallel**: gleiche Spannung, der Strom teilt sich auf. {f:parallelschaltung}",
    "figur": {
     "typ": "kirchhoff",
     "text": "Ändere R1 und R2: Die Teilströme ändern sich, ihre Summe fließt immer durch die Hauptleitung."
@@ -39,7 +39,7 @@
   },
   {
    "title": "Kondensator: der kleine Zwischenspeicher",
-   "body": "Ein Kondensator (Kapazität C in Farad) speichert Ladung zwischen zwei Platten: `Q = C · U`. Wasser: ein Eimer, der sich füllt.\n\nLädt man ihn über einen Widerstand, steigt die Spannung nicht gleichmäßig, sondern immer langsamer (e-Funktion), weil der Druckunterschied kleiner wird. Die **Zeitkonstante** `τ = R · C` sagt, wie schnell: nach τ 63 %, nach 5τ praktisch voll.\n\n- Gleichspannung: Ist er voll, fließt nichts mehr. Er sperrt.\n- Wechselspannung: lässt er umso besser durch, je schneller sie wechselt.",
+   "body": "Ein Kondensator (Kapazität C in Farad) speichert Ladung zwischen zwei Platten: {f:kondensator}. Wasser: ein Eimer, der sich füllt.\n\nLädt man ihn über einen Widerstand, steigt die Spannung nicht gleichmäßig, sondern immer langsamer (e-Funktion), weil der Druckunterschied kleiner wird. Die **Zeitkonstante** {f:zeitkonstante} sagt, wie schnell: nach τ 63 %, nach 5τ praktisch voll.\n\n- Gleichspannung: Ist er voll, fließt nichts mehr. Er sperrt.\n- Wechselspannung: lässt er umso besser durch, je schneller sie wechselt.",
    "figur": {
     "typ": "rc",
     "text": "Großes R = dünner Zulauf, großes C = großer Eimer. Beides macht das Laden langsamer."
@@ -71,7 +71,7 @@
   },
   {
    "title": "Wechselstrom und Zeiger",
-   "body": "Wechselspannung ist ein Sinus: `u(t) = Û · sin(ω t)` mit `ω = 2π · f`. Im deutschen Netz: f = 50 Hz, Effektivwert 230 V.\n\n**Effektivwert**: die Gleichspannung, die in einem Widerstand gleich viel Wärme erzeugt. Beim Sinus gilt `U_eff = Û / √2`. Die Steckdose hat also Spitzen von etwa 325 V.\n\nRechentrick: Den Sinus als **rotierenden Zeiger** sehen (komplexe Zahl, siehe Höhere Mathematik). Die Höhe der Zeigerspitze ist der Momentanwert, eine Phasenverschiebung ist der Winkel zwischen zwei Zeigern. So werden aus Differentialgleichungen einfache Multiplikationen.",
+   "body": "Wechselspannung ist ein Sinus: `u(t) = Û · sin(ω t)` mit `ω = 2π · f`. Im deutschen Netz: f = 50 Hz, Effektivwert 230 V.\n\n**Effektivwert**: die Gleichspannung, die in einem Widerstand gleich viel Wärme erzeugt. Beim Sinus gilt {f:effektivwert}. Die Steckdose hat also Spitzen von etwa 325 V.\n\nRechentrick: Den Sinus als **rotierenden Zeiger** sehen (komplexe Zahl, siehe Höhere Mathematik). Die Höhe der Zeigerspitze ist der Momentanwert, eine Phasenverschiebung ist der Winkel zwischen zwei Zeigern. So werden aus Differentialgleichungen einfache Multiplikationen.",
    "figur": {
     "typ": "zeiger",
     "text": "Drück auf Abspielen: Ein gleichmäßig drehender Zeiger erzeugt die Sinusspannung."
@@ -111,7 +111,8 @@
    "id": "e2",
    "front": "Wie lautet das Ohmsche Gesetz?",
    "back": "`U = R · I`, umgestellt `I = U / R` und `R = U / I`.",
-   "mnemonic": "URI: U oben, R und I unten im Dreieck."
+   "mnemonic": "URI: U oben, R und I unten im Dreieck.",
+   "formel": "ohm"
   },
   {
    "id": "e3",
@@ -122,29 +123,37 @@
    "id": "e4",
    "front": "Was sagt die Knotenregel?",
    "back": "Die Summe aller Ströme in einen Knoten ist null: Was hineinfließt, fließt hinaus.",
-   "mnemonic": "Kreuzung: Es verschwinden keine Autos."
+   "mnemonic": "Kreuzung: Es verschwinden keine Autos.",
+   "formel": "knotenregel"
   },
   {
    "id": "e5",
    "front": "Was sagt die Maschenregel?",
    "back": "Die Summe aller Spannungen auf einem geschlossenen Umlauf ist null.",
-   "mnemonic": "Rundwanderung: zurück am Start, Höhe gewonnen = 0."
+   "mnemonic": "Rundwanderung: zurück am Start, Höhe gewonnen = 0.",
+   "formel": "maschenregel"
   },
   {
    "id": "e6",
    "front": "Gesamtwiderstand in Reihe und parallel?",
    "back": "Reihe: `R1 + R2` (wird größer). Parallel: `1/R = 1/R1 + 1/R2` (wird kleiner als der kleinste).",
-   "mnemonic": "Parallel = mehr Rohre = mehr Durchfluss."
+   "mnemonic": "Parallel = mehr Rohre = mehr Durchfluss.",
+   "formel": [
+    "reihenschaltung",
+    "parallelschaltung"
+   ]
   },
   {
    "id": "e7",
    "front": "Wie viel Energie hat ein Akku mit 11,1 V und 5 Ah?",
-   "back": "`11,1 V · 5 Ah = 55,5 Wh`."
+   "back": "`11,1 V · 5 Ah = 55,5 Wh`.",
+   "formel": "akku-energie"
   },
   {
    "id": "e8",
    "front": "Was ist die Zeitkonstante τ eines RC-Glieds?",
-   "back": "`τ = R · C`. Nach τ ist der Kondensator zu 63 % geladen, nach 5τ praktisch voll."
+   "back": "`τ = R · C`. Nach τ ist der Kondensator zu 63 % geladen, nach 5τ praktisch voll.",
+   "formel": "zeitkonstante"
   },
   {
    "id": "e9",
@@ -165,7 +174,8 @@
   {
    "id": "e12",
    "front": "Wie hängen Spitzenwert und Effektivwert beim Sinus zusammen?",
-   "back": "`U_eff = Û / √2`. 230 V effektiv entsprechen etwa 325 V Spitze."
+   "back": "`U_eff = Û / √2`. 230 V effektiv entsprechen etwa 325 V Spitze.",
+   "formel": "effektivwert"
   },
   {
    "id": "e13",
@@ -195,7 +205,8 @@
     "20 A"
    ],
    "answer": 1,
-   "explain": "`I = 12 V / 240 Ω = 0,05 A = 50 mA`."
+   "explain": "`I = 12 V / 240 Ω = 0,05 A = 50 mA`.",
+   "formel": "ohm"
   },
   {
    "id": "q2",
@@ -207,7 +218,8 @@
     "0 Ω"
    ],
    "answer": 2,
-   "explain": "Zwei gleiche parallel = halber Wert."
+   "explain": "Zwei gleiche parallel = halber Wert.",
+   "formel": "parallelschaltung"
   },
   {
    "id": "q3",
@@ -255,7 +267,8 @@
     "115 V"
    ],
    "answer": 1,
-   "explain": "`230 V · √2 ≈ 325 V`."
+   "explain": "`230 V · √2 ≈ 325 V`.",
+   "formel": "effektivwert"
   },
   {
    "id": "q7",
@@ -291,7 +304,8 @@
     "200 W"
    ],
    "answer": 2,
-   "explain": "`P = I² · R = 4 · 10 = 40 W`."
+   "explain": "`P = I² · R = 4 · 10 = 40 W`.",
+   "formel": "leistung-widerstand"
   },
   {
    "id": "q10",
@@ -325,52 +339,73 @@
    "what": "Ohmsches Gesetz.",
    "name": "Nach Georg Simon Ohm, der es 1827 veröffentlichte. Volt nach Alessandro Volta (erste Batterie), Ampere nach André-Marie Ampère.",
    "example": "5 V / 220 Ω ≈ 23 mA",
-   "mnemonic": "URI-Dreieck."
+   "mnemonic": "URI-Dreieck.",
+   "formel": "ohm"
   },
   {
    "id": "f2",
    "cmd": "P = U · I = I² · R = U² / R",
    "what": "Elektrische Leistung.",
    "name": "Watt nach James Watt, dem Dampfmaschinen-Erfinder.",
-   "example": "12 V · 2 A = 24 W"
+   "example": "12 V · 2 A = 24 W",
+   "formel": [
+    "leistung",
+    "leistung-widerstand",
+    "leistung-spannung"
+   ]
   },
   {
    "id": "f3",
    "cmd": "E = P · t, E = U · Q",
    "what": "Energie in Wattstunden; Akku: Spannung mal Kapazität.",
-   "example": "11,1 V · 5 Ah = 55,5 Wh"
+   "example": "11,1 V · 5 Ah = 55,5 Wh",
+   "formel": [
+    "energie",
+    "akku-energie"
+   ]
   },
   {
    "id": "f4",
    "cmd": "Σ I = 0",
    "what": "Knotenregel: Ströme in einen Knoten summieren sich zu null.",
    "name": "Nach Gustav Robert Kirchhoff (1845).",
-   "example": "2 A rein = 0,5 A + 1,5 A raus"
+   "example": "2 A rein = 0,5 A + 1,5 A raus",
+   "formel": "knotenregel"
   },
   {
    "id": "f5",
    "cmd": "Σ U = 0",
    "what": "Maschenregel: Spannungen auf einem Umlauf summieren sich zu null.",
-   "name": "Masche wie beim Netz: ein geschlossener Kreis."
+   "name": "Masche wie beim Netz: ein geschlossener Kreis.",
+   "formel": "maschenregel"
   },
   {
    "id": "f6",
    "cmd": "R = R1 + R2 | 1/R = 1/R1 + 1/R2",
    "what": "Reihe | parallel.",
-   "example": "100 Ω ∥ 100 Ω = 50 Ω"
+   "example": "100 Ω ∥ 100 Ω = 50 Ω",
+   "formel": [
+    "reihenschaltung",
+    "parallelschaltung"
+   ]
   },
   {
    "id": "f7",
    "cmd": "U_aus = U_ein · R2 / (R1 + R2)",
    "what": "Spannungsteiler.",
-   "example": "5 V mit 1 kΩ / 2 kΩ → 3,33 V"
+   "example": "5 V mit 1 kΩ / 2 kΩ → 3,33 V",
+   "formel": "spannungsteiler"
   },
   {
    "id": "f8",
    "cmd": "Q = C · U, τ = R · C",
    "what": "Kondensator: Ladung und Zeitkonstante.",
    "name": "Farad nach Michael Faraday. Kondensator von lateinisch condensare, verdichten: Er verdichtet Ladung.",
-   "example": "10 kΩ · 100 µF = 1 s"
+   "example": "10 kΩ · 100 µF = 1 s",
+   "formel": [
+    "kondensator",
+    "zeitkonstante"
+   ]
   },
   {
    "id": "f9",
@@ -396,7 +431,8 @@
    "cmd": "U_eff = Û / √2, ω = 2π f",
    "what": "Sinus: Effektivwert und Kreisfrequenz.",
    "name": "Û gesprochen „U Dach“: das Dach ist die Spitze.",
-   "example": "230 V eff → 325 V Spitze"
+   "example": "230 V eff → 325 V Spitze",
+   "formel": "effektivwert"
   },
   {
    "id": "f13",

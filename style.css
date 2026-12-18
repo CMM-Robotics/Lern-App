@@ -250,3 +250,40 @@ body.kp-picking main { outline: 3px dashed var(--warn); outline-offset: -3px; }
 .kp-meta { display: flex; justify-content: space-between; margin-bottom: 4px; }
 .kp-item.done-k { opacity: .5; }
 main { padding-bottom: 80px; }
+
+/* ---------- Formel-Erklärungen (❗) ---------- */
+.fchip { position: relative; display: inline-flex; align-items: center; margin: 4px 6px 4px 0; padding: 2px 18px 2px 8px; vertical-align: middle;
+  background: #0b1220; color: #a5f3fc; border: 1px solid #1e4a63; border-radius: 8px; font: inherit; font-size: .92em; cursor: pointer; }
+.fchip-f { font-family: ui-monospace, "Cascadia Code", "Roboto Mono", monospace; }
+.fchip-x { position: absolute; top: -9px; right: -7px; width: 20px; height: 20px; border-radius: 50%; background: var(--warn); color: #1c1402;
+  font-size: .7rem; line-height: 20px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+.fchip:active { background: #12304a; }
+.fchip, .fx-x, .fx-back { -webkit-tap-highlight-color: transparent; }
+.frow { margin-top: 8px; }
+.frow .label { display: block; margin: 6px 0 2px; }
+#fx-bg { position: fixed; inset: 0; z-index: 40; background: rgba(2,6,23,.6); }
+#fx-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 620px; margin: 0 auto; max-height: 86vh; overflow-y: auto;
+  background: #111a2c; border: 1px solid #1e4a63; border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.6);
+  padding: 0 14px calc(90px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+body.fx-open { overflow: hidden; }
+body.fx-open #kp-fab { z-index: 42; }
+.fx-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 12px 0 10px; background: #111a2c; border-bottom: 1px solid #1f2b40; }
+.fx-titel { flex: 1; min-width: 0; }
+.fx-formel { font-size: 1.35rem; font-weight: 700; color: #a5f3fc; overflow-wrap: anywhere; }
+.fx-x, .fx-back { background: var(--panel-2); border: 0; color: var(--text); width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex: none; }
+.fx-back { font-size: 1.5rem; line-height: 1; }
+.fx-kurz { font-size: 1.05rem; margin: 12px 0 4px; }
+.fx-sec { margin-top: 14px; }
+.fx-sec h4 { margin: 0 0 6px; font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+.fx-sec p { margin: 6px 0; }
+.fx-gr { width: 100%; border-collapse: collapse; }
+.fx-gr td { padding: 4px 6px; border-bottom: 1px solid #1f2b40; vertical-align: top; }
+.fx-gr td:first-child { color: #a5f3fc; font-weight: 700; white-space: nowrap; width: 1%; }
+.fx-gr td:last-child { white-space: nowrap; text-align: right; }
+.fx-steps { margin: 0; padding-left: 22px; }
+.fx-steps li { margin: 4px 0; }
+.fx-steps li p { margin: 0; }
+.fx-gilt { background: #1f2937; border-left: 4px solid var(--muted); padding: 8px 10px; border-radius: 8px; margin-top: 12px; }
+.fx-gilt p { display: inline; margin: 0; }
+.fx-link { margin-bottom: 6px; }
+.fx-link .label { margin: 6px 0 2px; }

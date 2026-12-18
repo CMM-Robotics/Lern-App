@@ -1,0 +1,807 @@
+{
+ "stand": "2026-12-18",
+ "hinweis": "Formelsammlung. Verweis im Text mit {f:<id>}, an Karten und Spicklisten-Einträgen mit dem Feld formel. verwandt.art: folgt-aus, geschwister, fuehrt-zu, spezialfall, analog. Die Gegenrichtung ergänzt die App selbst. Format siehe MODULFORMAT.md.",
+ "formeln": [
+  {
+   "id": "strom",
+   "formel": "I = Q / t",
+   "name": "Strom ist Ladung pro Zeit",
+   "themen": [
+    "elektrotechnik"
+   ],
+   "groessen": [
+    {
+     "sym": "I",
+     "name": "Strom",
+     "einheit": "A"
+    },
+    {
+     "sym": "Q",
+     "name": "Ladung",
+     "einheit": "C = A·s"
+    },
+    {
+     "sym": "t",
+     "name": "Zeit",
+     "einheit": "s"
+    }
+   ],
+   "kurz": "Strom sagt, wie viel Ladung pro Sekunde durch eine Leitung fließt.",
+   "herleitung": [
+    "Das ist eine Definition: 1 Ampere heißt, 1 Coulomb Ladung fließt pro Sekunde vorbei.",
+    "Umgestellt: `Q = I · t`. Daher die Einheit Amperestunden (Ah) für Akkus: Sie zählt Ladung."
+   ],
+   "warum": "Strom ist eine **Rate**, wie Liter pro Sekunde. Er sagt nichts darüber, wie viel Energie jede Ladung trägt. Das macht erst die Spannung.",
+   "vorstellen": "Wasser-Bild: Q ist die Wassermenge, I der Durchfluss am Wasserzähler. Ein dünner, schneller Strahl und ein dicker, langsamer Fluss können denselben Durchfluss haben.",
+   "figur": {
+    "typ": "wasser"
+   },
+   "beispiel": "Ein 5-Ah-Akku liefert 1 h lang 5 A oder 10 h lang 0,5 A.",
+   "robotik": "Akkulaufzeit grob: `t = Q / I`. Ein Roboter, der im Mittel 2,5 A zieht, leert einen 5-Ah-Akku in etwa 2 Stunden.",
+   "verwandt": [
+    {
+     "id": "akku-energie",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "ohm",
+   "formel": "U = R · I",
+   "name": "Ohmsches Gesetz",
+   "themen": [
+    "elektrotechnik",
+    "elektronik",
+    "hardware"
+   ],
+   "groessen": [
+    {
+     "sym": "U",
+     "name": "Spannung",
+     "einheit": "V"
+    },
+    {
+     "sym": "R",
+     "name": "Widerstand",
+     "einheit": "Ω"
+    },
+    {
+     "sym": "I",
+     "name": "Strom",
+     "einheit": "A"
+    }
+   ],
+   "kurz": "Am Widerstand sind Spannung und Strom proportional. R ist der Umrechnungsfaktor.",
+   "herleitung": [
+    "Ohm hat gemessen: Verdoppelt man die Spannung an einem Draht, verdoppelt sich der Strom.",
+    "Das Verhältnis `R = U / I` bleibt gleich und heißt Widerstand.",
+    "Umgestellt: `I = U / R` (wie viel fließt) und `U = R · I` (wie viel Spannung fällt ab)."
+   ],
+   "warum": "Ein Widerstand **bremst**. Je mehr Ladung pro Sekunde du durchschickst, desto mehr Druck geht beim Durchdrücken verloren. Dieser Druckverlust ist der **Spannungsabfall** `U = R · I`.",
+   "vorstellen": "Wasser-Bild: Ein enges Rohr. Mehr Druck = mehr Durchfluss. Ein engeres Rohr (größeres R) braucht für den gleichen Durchfluss mehr Druck.",
+   "figur": {
+    "typ": "ohm"
+   },
+   "beispiel": "5 V an 220 Ω → `I = 5 / 220 ≈ 23 mA`. Gerade richtig für eine LED mit Vorwiderstand.",
+   "robotik": "Vorwiderstände für LEDs, Strombegrenzung, Spannungsabfall auf langen Kabeln zum Motor.",
+   "gilt": "Bei ohmschen Bauteilen (Draht, Widerstand). Eine Diode oder LED ist nicht ohmsch, dort steigt der Strom nicht linear.",
+   "merke": "URI-Dreieck: U oben, R und I unten. Zuhalten, was du suchst.",
+   "verwandt": [
+    {
+     "id": "drahtwiderstand",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "leistung",
+   "formel": "P = U · I",
+   "name": "Elektrische Leistung (allgemein)",
+   "themen": [
+    "elektrotechnik",
+    "elektronik",
+    "hardware"
+   ],
+   "groessen": [
+    {
+     "sym": "P",
+     "name": "Leistung",
+     "einheit": "W"
+    },
+    {
+     "sym": "U",
+     "name": "Spannung",
+     "einheit": "V"
+    },
+    {
+     "sym": "I",
+     "name": "Strom",
+     "einheit": "A"
+    }
+   ],
+   "kurz": "Leistung ist umgesetzte Energie pro Sekunde. Sie gilt für jedes Bauteil: Widerstand, Motor, LED, Akku.",
+   "herleitung": [
+    "Spannung ist Energie pro Ladung: `U = E / Q` (1 V = 1 J pro Coulomb).",
+    "Strom ist Ladung pro Zeit: `I = Q / t`.",
+    "Malnehmen: `U · I = (E / Q) · (Q / t) = E / t`. Die Ladung kürzt sich weg.",
+    "Energie pro Zeit ist genau die Leistung: `P = U · I`."
+   ],
+   "warum": "Zwei Fragen ergeben die Leistung: **Wie viel Energie trägt jede Ladung?** (Spannung) und **Wie viele Ladungen kommen pro Sekunde?** (Strom). Das Produkt ist die Energie pro Sekunde.",
+   "vorstellen": "Wasser-Bild: Ein Wasserrad unter einem Wasserfall. Die Fallhöhe (Spannung) mal die Wassermenge pro Sekunde (Strom) ergibt, wie viel Arbeit das Rad pro Sekunde leisten kann. Hoher Fall mit wenig Wasser kann gleich viel leisten wie niedriger Fall mit viel Wasser.",
+   "figur": {
+    "typ": "wasser"
+   },
+   "beispiel": "Motor mit 12 V und 2 A → 24 W.",
+   "robotik": "Netzteil und Akku auswählen: Alle Verbraucher zusammenzählen. Ein Raspberry Pi 5 braucht bis zu 5 V · 5 A = 25 W.",
+   "gilt": "Immer, für jedes Bauteil. Wo die Leistung hingeht (Wärme, Bewegung, Licht), sagt die Formel nicht.",
+   "verwandt": [
+    {
+     "id": "strom",
+     "art": "folgt-aus"
+    }
+   ]
+  },
+  {
+   "id": "leistung-widerstand",
+   "formel": "P = R · I²",
+   "name": "Leistung am Widerstand (Wärmeverlust)",
+   "themen": [
+    "elektrotechnik",
+    "elektronik"
+   ],
+   "groessen": [
+    {
+     "sym": "P",
+     "name": "Leistung, hier Wärme",
+     "einheit": "W"
+    },
+    {
+     "sym": "R",
+     "name": "Widerstand",
+     "einheit": "Ω"
+    },
+    {
+     "sym": "I",
+     "name": "Strom",
+     "einheit": "A"
+    }
+   ],
+   "kurz": "So viel Leistung wird in einem Widerstand zu Wärme. Der Strom zählt doppelt.",
+   "herleitung": [
+    "Allgemein gilt `P = U · I`.",
+    "Am Widerstand gilt Ohm: `U = R · I`.",
+    "Für U einsetzen: `P = (R · I) · I = R · I²`."
+   ],
+   "warum": "Der Strom steckt **zweimal** drin. Erstens: Mehr Strom heißt mehr Ladungen pro Sekunde. Zweitens: Weil der Widerstand bei mehr Strom auch mehr Spannung „frisst“ (`U = R · I`), verliert **jede** dieser Ladungen mehr Energie. Doppelter Strom → doppelt so viele Ladungen, die je doppelt so viel abgeben → **vierfache Wärme**.",
+   "vorstellen": "Wasser-Bild: Durch ein enges Rohr willst du doppelt so viel Wasser drücken. Dafür brauchst du doppelten Druck, und das doppelte Wasser verliert diesen doppelten Druck an der Reibung. Die Reibungswärme wird vierfach.\n\nBild im Kopf: P ist die Fläche eines Rechtecks mit den Seiten U und I. Am Widerstand wächst U mit I mit. Verdoppelst du I, werden **beide** Seiten doppelt so lang, die Fläche vierfach.",
+   "figur": {
+    "typ": "ohm"
+   },
+   "beispiel": "10 Ω, 2 A → `10 · 2² = 40 W`. Bei 4 A schon 160 W.",
+   "robotik": "Darum dicke, kurze Kabel zwischen Akku und Motor: Der Verlust im Kabel wächst mit dem Quadrat des Stroms. Darum auch Hochspannung im Stromnetz: Gleiche Leistung mit 10-mal weniger Strom heißt 100-mal weniger Verlust in der Leitung. Auch der Innenwiderstand eines Akkus wird so warm.",
+   "gilt": "Nur am ohmschen Widerstand (Widerstand, Kabel, Heizdraht, Innenwiderstand). Allgemein gilt `P = U · I`.",
+   "merke": "Strom zählt doppelt: einmal als Menge, einmal als Verlust pro Ladung.",
+   "verwandt": [
+    {
+     "id": "leistung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "ohm",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "leistung-spannung",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "leistung-spannung",
+   "formel": "P = U² / R",
+   "name": "Leistung am Widerstand über die Spannung",
+   "themen": [
+    "elektrotechnik",
+    "elektronik"
+   ],
+   "groessen": [
+    {
+     "sym": "P",
+     "name": "Leistung, hier Wärme",
+     "einheit": "W"
+    },
+    {
+     "sym": "U",
+     "name": "Spannung am Widerstand",
+     "einheit": "V"
+    },
+    {
+     "sym": "R",
+     "name": "Widerstand",
+     "einheit": "Ω"
+    }
+   ],
+   "kurz": "Dieselbe Wärme wie `P = R · I²`, nur aus der Spannung berechnet.",
+   "herleitung": [
+    "Allgemein gilt `P = U · I`.",
+    "Ohm umgestellt: `I = U / R`.",
+    "Für I einsetzen: `P = U · (U / R) = U² / R`."
+   ],
+   "warum": "Auch hier zählt eine Größe doppelt: Mehr Spannung treibt mehr Strom durch den Widerstand, **und** jede Ladung trägt mehr Energie. Doppelte Spannung → vierfache Wärme.\n\nAuffällig: Hier steht R **unten**. Bei fester Spannung wird ein **kleiner** Widerstand heißer, weil viel mehr Strom fließt. Bei festem Strom (`R · I²`) wird ein **großer** Widerstand heißer. Welche Form du nimmst, hängt davon ab, was in der Schaltung fest ist.",
+   "vorstellen": "Steckdose: 230 V sind fest. Ein Wasserkocher hat einen kleinen Widerstand (etwa 26 Ω) und zieht darum viel Leistung (etwa 2 kW). Eine Glühlampe mit großem Widerstand bleibt bei wenigen Watt.",
+   "figur": {
+    "typ": "ohm"
+   },
+   "beispiel": "5 V an 100 Ω → `25 / 100 = 0,25 W`. Ein normaler 1/4-W-Widerstand ist damit am Limit.",
+   "robotik": "Belastbarkeit von Widerständen prüfen: Vorwiderstand, Shunt zur Strommessung, Bremswiderstand am Motor.",
+   "gilt": "Nur am ohmschen Widerstand, mit der Spannung, die direkt an ihm anliegt.",
+   "verwandt": [
+    {
+     "id": "leistung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "ohm",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "leistung-widerstand",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "energie",
+   "formel": "E = P · t",
+   "name": "Energie ist Leistung mal Zeit",
+   "themen": [
+    "elektrotechnik",
+    "hardware"
+   ],
+   "groessen": [
+    {
+     "sym": "E",
+     "name": "Energie",
+     "einheit": "J = W·s, oft Wh"
+    },
+    {
+     "sym": "P",
+     "name": "Leistung",
+     "einheit": "W"
+    },
+    {
+     "sym": "t",
+     "name": "Zeit",
+     "einheit": "s oder h"
+    }
+   ],
+   "kurz": "Wer eine Leistung eine Zeit lang zieht, verbraucht diese Energie.",
+   "herleitung": [
+    "Leistung ist Energie pro Zeit: `P = E / t`.",
+    "Umgestellt: `E = P · t`. Laufzeit: `t = E / P`."
+   ],
+   "warum": "Leistung ist das **Tempo**, Energie die **Strecke**. Wie beim Auto: Geschwindigkeit mal Zeit ergibt den Weg.",
+   "vorstellen": "Wasser-Bild: Die Leistung ist, wie weit der Hahn offen ist. Die Energie ist, wie viel Wasser insgesamt aus dem Tank gelaufen ist.",
+   "beispiel": "25 W eine Stunde lang = 25 Wh. 1 Wh = 3600 J.",
+   "robotik": "Laufzeit planen: 55,5-Wh-Akku bei 25 W mittlerer Leistung → etwa 2,2 h, praktisch weniger.",
+   "verwandt": [
+    {
+     "id": "leistung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "akku-energie",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "akku-energie",
+   "formel": "E = U · Q",
+   "name": "Energie im Akku",
+   "themen": [
+    "elektrotechnik",
+    "hardware"
+   ],
+   "groessen": [
+    {
+     "sym": "E",
+     "name": "Energie",
+     "einheit": "Wh"
+    },
+    {
+     "sym": "U",
+     "name": "Nennspannung",
+     "einheit": "V"
+    },
+    {
+     "sym": "Q",
+     "name": "Kapazität (Ladung)",
+     "einheit": "Ah"
+    }
+   ],
+   "kurz": "Die Energie im Akku ist Spannung mal gespeicherte Ladung.",
+   "herleitung": [
+    "Spannung ist Energie pro Ladung: `U = E / Q`.",
+    "Umgestellt: `E = U · Q`.",
+    "Mit `Q = I · t` passt das zu `E = U · I · t = P · t`."
+   ],
+   "warum": "Die Amperestunden (Ah) sagen nur, **wie viel Ladung** drin ist. Erst mit der Spannung weißt du, **wie viel Energie** jede Ladung mitbringt. Darum vergleicht man Akkus mit verschiedener Spannung in Wh, nicht in Ah.",
+   "vorstellen": "Wasser-Bild: Q ist die Wassermenge im Tank, U die Höhe, aus der es herunterfällt. Gleich viel Wasser von höher oben kann mehr Arbeit leisten.",
+   "beispiel": "3S-LiPo: 11,1 V · 5 Ah = 55,5 Wh. Ein 1S-Akku mit 5 Ah hat nur 18,5 Wh.",
+   "robotik": "Akkus vergleichen und Flugverbote beachten: Im Flugzeug gilt oft eine Grenze von 100 Wh.",
+   "verwandt": [
+    {
+     "id": "strom",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "energie",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "drahtwiderstand",
+   "formel": "R = ρ · l / A",
+   "name": "Widerstand eines Drahts",
+   "themen": [
+    "elektrotechnik",
+    "hardware"
+   ],
+   "groessen": [
+    {
+     "sym": "R",
+     "name": "Widerstand",
+     "einheit": "Ω"
+    },
+    {
+     "sym": "ρ",
+     "name": "spezifischer Widerstand (Material)",
+     "einheit": "Ω·mm²/m"
+    },
+    {
+     "sym": "l",
+     "name": "Länge",
+     "einheit": "m"
+    },
+    {
+     "sym": "A",
+     "name": "Querschnitt",
+     "einheit": "mm²"
+    }
+   ],
+   "kurz": "Lange, dünne Drähte haben mehr Widerstand als kurze, dicke.",
+   "herleitung": [
+    "Doppelte Länge: Die Ladung muss doppelt so weit durch das Material, also doppelter Widerstand → `R ∝ l`.",
+    "Doppelter Querschnitt: Es gibt doppelt so viele Wege nebeneinander (wie Parallelschaltung), also halber Widerstand → `R ∝ 1/A`.",
+    "Das Material steckt im Faktor ρ. Kupfer: etwa 0,0175 Ω·mm²/m."
+   ],
+   "warum": "Ein Draht ist wie viele kleine Widerstände hintereinander (Länge) und nebeneinander (Querschnitt). Die Formel ist Reihen- und Parallelschaltung in einem.",
+   "vorstellen": "Gartenschlauch: Ein langer, dünner Schlauch bremst das Wasser stärker als ein kurzer, dicker.",
+   "beispiel": "2 m Kupferkabel mit 0,5 mm² (hin und zurück 4 m): `0,0175 · 4 / 0,5 = 0,14 Ω`. Bei 10 A fallen 1,4 V ab und es entstehen 14 W Wärme.",
+   "robotik": "Kabelquerschnitt für Motoren wählen: zu dünn → Spannungseinbruch und warme Kabel.",
+   "verwandt": [
+    {
+     "id": "ohm",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "reihenschaltung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "parallelschaltung",
+     "art": "folgt-aus"
+    }
+   ]
+  },
+  {
+   "id": "knotenregel",
+   "formel": "Σ I = 0",
+   "name": "Knotenregel (1. Kirchhoffsches Gesetz)",
+   "themen": [
+    "elektrotechnik"
+   ],
+   "groessen": [
+    {
+     "sym": "I",
+     "name": "Ströme an einem Knoten (hinein positiv, hinaus negativ)",
+     "einheit": "A"
+    }
+   ],
+   "kurz": "Was in einen Knoten hineinfließt, fließt auch wieder heraus.",
+   "herleitung": [
+    "Ladung kann nicht verschwinden und nicht entstehen (Ladungserhaltung).",
+    "In einem Knoten kann sich keine Ladung stauen.",
+    "Also ist die Summe aller Ströme null: hinein = hinaus."
+   ],
+   "warum": "Es ist schlicht die **Erhaltung der Ladung**. Kein Elektron geht unterwegs verloren.",
+   "vorstellen": "Rohrverzweigung: 2 Liter pro Sekunde kommen an, 0,5 und 1,5 Liter gehen weiter. Oder eine Kreuzung, an der keine Autos verschwinden.",
+   "figur": {
+    "typ": "kirchhoff"
+   },
+   "beispiel": "2 A hinein = 0,5 A + 1,5 A hinaus.",
+   "robotik": "Gesamtstrom am Akku: Summe aller Verbraucher (Motoren, Rechner, Sensoren). Danach Sicherung und Kabel auslegen.",
+   "verwandt": [
+    {
+     "id": "strom",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "maschenregel",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "maschenregel",
+   "formel": "Σ U = 0",
+   "name": "Maschenregel (2. Kirchhoffsches Gesetz)",
+   "themen": [
+    "elektrotechnik"
+   ],
+   "groessen": [
+    {
+     "sym": "U",
+     "name": "Spannungen auf einem geschlossenen Umlauf, mit Richtung",
+     "einheit": "V"
+    }
+   ],
+   "kurz": "Läuft man einmal im Kreis, summieren sich alle Spannungen zu null.",
+   "herleitung": [
+    "Spannung ist ein Höhenunterschied (Potentialdifferenz) zwischen zwei Punkten.",
+    "Wer im Kreis läuft und wieder am Start ankommt, ist auf derselben Höhe.",
+    "Also heben sich alle Anstiege (Quellen) und Abstiege (Verbraucher) auf: `Σ U = 0`."
+   ],
+   "warum": "Es ist die **Erhaltung der Energie**: Eine Ladung, die einmal herumläuft, gibt genau die Energie ab, die sie in der Quelle bekommen hat.",
+   "vorstellen": "Wanderung im Gebirge: Bergauf (Batterie) und bergab (Widerstände) gleichen sich aus, wenn du wieder an der Hütte stehst.",
+   "figur": {
+    "typ": "kirchhoff"
+   },
+   "beispiel": "12 V Akku, Motor und Kabel: Fallen am Kabel 1 V ab, bleiben für den Motor 11 V.",
+   "robotik": "Spannungseinbruch erklären: Was am Kabel und am Innenwiderstand abfällt, fehlt dem Verbraucher.",
+   "verwandt": [
+    {
+     "id": "knotenregel",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "reihenschaltung",
+   "formel": "R = R1 + R2",
+   "name": "Reihenschaltung",
+   "themen": [
+    "elektrotechnik",
+    "elektronik"
+   ],
+   "groessen": [
+    {
+     "sym": "R",
+     "name": "Gesamtwiderstand",
+     "einheit": "Ω"
+    },
+    {
+     "sym": "R1, R2",
+     "name": "Einzelwiderstände",
+     "einheit": "Ω"
+    }
+   ],
+   "kurz": "Hintereinander geschaltete Widerstände addieren sich.",
+   "herleitung": [
+    "In Reihe fließt durch beide derselbe Strom I (Knotenregel, es gibt keine Abzweigung).",
+    "Die Spannungen addieren sich (Maschenregel): `U = U1 + U2 = R1 · I + R2 · I`.",
+    "Ausklammern: `U = (R1 + R2) · I`, also `R = R1 + R2`."
+   ],
+   "warum": "Zwei enge Stellen hintereinander bremsen stärker als eine.",
+   "vorstellen": "Zwei Engstellen im selben Rohr. Das Wasser muss durch beide.",
+   "figur": {
+    "typ": "kirchhoff"
+   },
+   "robotik": "Vorwiderstand plus LED, Spannungsteiler, Akkuzellen in Reihe (dort addieren sich die Spannungen).",
+   "merke": "In Reihe dominiert der größere Widerstand.",
+   "verwandt": [
+    {
+     "id": "ohm",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "maschenregel",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "knotenregel",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "parallelschaltung",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "parallelschaltung",
+   "formel": "1/R = 1/R1 + 1/R2",
+   "name": "Parallelschaltung",
+   "themen": [
+    "elektrotechnik",
+    "elektronik"
+   ],
+   "groessen": [
+    {
+     "sym": "R",
+     "name": "Gesamtwiderstand",
+     "einheit": "Ω"
+    },
+    {
+     "sym": "R1, R2",
+     "name": "Einzelwiderstände",
+     "einheit": "Ω"
+    }
+   ],
+   "kurz": "Nebeneinander geschaltete Widerstände ergeben weniger Widerstand als der kleinste.",
+   "herleitung": [
+    "Parallel liegt an beiden dieselbe Spannung U (Maschenregel).",
+    "Die Ströme addieren sich (Knotenregel): `I = U/R1 + U/R2`.",
+    "Durch U teilen: `I/U = 1/R1 + 1/R2`, und `I/U` ist `1/R`."
+   ],
+   "warum": "Jeder zusätzliche Zweig ist ein **weiterer Weg** für den Strom. Mehr Wege, weniger Widerstand. Darum addieren sich die Kehrwerte, also die „Leitfähigkeiten“.",
+   "vorstellen": "Ein zweites Rohr neben dem ersten: Es fließt mehr Wasser bei gleichem Druck. Oder eine zweite Kasse im Supermarkt.",
+   "figur": {
+    "typ": "kirchhoff"
+   },
+   "beispiel": "Zwei gleiche Widerstände parallel: halber Wert. 100 Ω ∥ 100 Ω = 50 Ω.",
+   "robotik": "Verbraucher am Akku hängen parallel. Jeder neue Verbraucher senkt den Gesamtwiderstand und erhöht den Strom.",
+   "merke": "Parallel dominiert der kleinere Widerstand.",
+   "verwandt": [
+    {
+     "id": "ohm",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "knotenregel",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "maschenregel",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "reihenschaltung",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "spannungsteiler",
+   "formel": "U_aus = U_ein · R2 / (R1 + R2)",
+   "name": "Spannungsteiler",
+   "themen": [
+    "elektrotechnik",
+    "elektronik"
+   ],
+   "groessen": [
+    {
+     "sym": "U_aus",
+     "name": "Spannung an R2",
+     "einheit": "V"
+    },
+    {
+     "sym": "U_ein",
+     "name": "Spannung an der Reihe",
+     "einheit": "V"
+    },
+    {
+     "sym": "R1, R2",
+     "name": "Widerstände in Reihe",
+     "einheit": "Ω"
+    }
+   ],
+   "kurz": "Zwei Widerstände in Reihe teilen die Spannung im Verhältnis ihrer Werte.",
+   "herleitung": [
+    "Strom durch die Reihe: `I = U_ein / (R1 + R2)`.",
+    "Spannung an R2: `U_aus = R2 · I`.",
+    "Einsetzen: `U_aus = U_ein · R2 / (R1 + R2)`."
+   ],
+   "warum": "Durch beide fließt derselbe Strom. Also bekommt jeder Widerstand den Anteil der Spannung, der seinem Anteil am Gesamtwiderstand entspricht.",
+   "vorstellen": "Ein Hang mit zwei Stufen: Die höhere Stufe (größerer Widerstand) hat den größeren Teil des Gefälles.",
+   "beispiel": "12 V, R1 = 10 kΩ, R2 = 3,3 kΩ → etwa 3 V. So misst ein 3,3-V-Mikrocontroller eine Akkuspannung.",
+   "robotik": "Akkuspannung messen, Pegel anpassen, Potentiometer als Positionssensor.",
+   "gilt": "Nur unbelastet oder wenn die Last viel größer als R2 ist. Sonst liegt die Last parallel zu R2.",
+   "verwandt": [
+    {
+     "id": "reihenschaltung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "ohm",
+     "art": "folgt-aus"
+    }
+   ]
+  },
+  {
+   "id": "kondensator",
+   "formel": "Q = C · U",
+   "name": "Ladung im Kondensator",
+   "themen": [
+    "elektrotechnik",
+    "elektronik"
+   ],
+   "groessen": [
+    {
+     "sym": "Q",
+     "name": "gespeicherte Ladung",
+     "einheit": "C"
+    },
+    {
+     "sym": "C",
+     "name": "Kapazität",
+     "einheit": "F"
+    },
+    {
+     "sym": "U",
+     "name": "Spannung am Kondensator",
+     "einheit": "V"
+    }
+   ],
+   "kurz": "Ein Kondensator speichert umso mehr Ladung, je größer Kapazität und Spannung sind.",
+   "herleitung": [
+    "Gemessen: Die Ladung auf den Platten wächst proportional zur Spannung.",
+    "Der Faktor heißt Kapazität: `C = Q / U` (1 F = 1 C pro Volt)."
+   ],
+   "warum": "Die Kapazität ist das **Fassungsvermögen** pro Volt. Große Platten nah beieinander fassen mehr.",
+   "vorstellen": "Wasser-Bild: ein Eimer. C ist die Grundfläche, U die Füllhöhe, Q die Wassermenge.",
+   "figur": {
+    "typ": "rc"
+   },
+   "robotik": "Puffer-Kondensatoren an Motortreibern und Servos fangen kurze Stromspitzen ab.",
+   "verwandt": [
+    {
+     "id": "zeitkonstante",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "zeitkonstante",
+   "formel": "τ = R · C",
+   "name": "Zeitkonstante eines RC-Glieds",
+   "themen": [
+    "elektrotechnik",
+    "elektronik"
+   ],
+   "groessen": [
+    {
+     "sym": "τ",
+     "name": "Zeitkonstante",
+     "einheit": "s"
+    },
+    {
+     "sym": "R",
+     "name": "Widerstand",
+     "einheit": "Ω"
+    },
+    {
+     "sym": "C",
+     "name": "Kapazität",
+     "einheit": "F"
+    }
+   ],
+   "kurz": "Sagt, wie schnell sich ein Kondensator über einen Widerstand lädt: nach τ zu 63 %, nach 5τ fast voll.",
+   "herleitung": [
+    "Der Ladestrom ist `I = (U_q − U_C) / R` (Ohm am Widerstand).",
+    "Er füllt den Kondensator: `dU_C/dt = I / C`.",
+    "Zusammen: `dU_C/dt = (U_q − U_C) / (R · C)`. Je voller, desto langsamer. Lösung ist eine e-Funktion mit dem Zeitmaß `R · C`."
+   ],
+   "warum": "Großer Widerstand = dünner Zulauf, große Kapazität = großer Eimer. Beides macht das Füllen langsamer, darum steht das **Produkt** da.",
+   "vorstellen": "Ein Eimer, der über einen dünnen Schlauch aus einem Tank gefüllt wird. Je voller der Eimer, desto kleiner der Druckunterschied, desto langsamer fließt es nach.",
+   "figur": {
+    "typ": "rc"
+   },
+   "beispiel": "10 kΩ und 100 µF → τ = 1 s. Nach 5 s praktisch voll.",
+   "robotik": "Entprellen von Tastern, Glätten von Sensorwerten (RC-Tiefpass), Einschaltverzögerung.",
+   "verwandt": [
+    {
+     "id": "kondensator",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "ohm",
+     "art": "folgt-aus"
+    }
+   ]
+  },
+  {
+   "id": "leistungsanpassung",
+   "formel": "P_max bei R_L = R_i",
+   "name": "Leistungsanpassung",
+   "themen": [
+    "elektrotechnik",
+    "elektronik"
+   ],
+   "groessen": [
+    {
+     "sym": "R_L",
+     "name": "Lastwiderstand",
+     "einheit": "Ω"
+    },
+    {
+     "sym": "R_i",
+     "name": "Innenwiderstand der Quelle",
+     "einheit": "Ω"
+    },
+    {
+     "sym": "U_0",
+     "name": "Leerlaufspannung der Quelle",
+     "einheit": "V"
+    }
+   ],
+   "kurz": "Eine Quelle mit Innenwiderstand gibt die meiste Leistung an die Last ab, wenn Last und Innenwiderstand gleich groß sind. Dann ist `P_max = U_0² / (4 · R_i)`.",
+   "herleitung": [
+    "Strom im Kreis: `I = U_0 / (R_i + R_L)` (Reihenschaltung).",
+    "Leistung in der Last: `P_L = R_L · I² = U_0² · R_L / (R_i + R_L)²`.",
+    "Ist R_L sehr klein, ist zwar I groß, aber fast alles verheizt R_i. Ist R_L sehr groß, fließt kaum Strom. Dazwischen liegt das Maximum, genau bei `R_L = R_i`.",
+    "Einsetzen: `P_max = U_0² · R_i / (2 R_i)² = U_0² / (4 R_i)`."
+   ],
+   "warum": "Hier treffen sich zwei Formeln: `P = R · I²` für die Last und Ohm für den Strom. Beide ziehen in entgegengesetzte Richtungen, das Maximum liegt in der Mitte. Bei Anpassung geht allerdings die **Hälfte** der Leistung im Innenwiderstand verloren (Wirkungsgrad 50 %).",
+   "vorstellen": "Fahrradfahren mit Gangschaltung: Im kleinsten Gang trittst du schnell ohne Kraft, im größten mit viel Kraft, aber kaum Tempo. Die meiste Leistung bringst du im passenden Gang dazwischen.",
+   "beispiel": "U_0 = 12 V, R_i = 1 Ω → P_max = 144 / 4 = 36 W bei R_L = 1 Ω.",
+   "robotik": "Für Antennen und Audio sinnvoll. Bei Akkus und Motoren will man dagegen R_L viel größer als R_i (Spannungsanpassung), damit wenig im Akku verheizt wird.",
+   "gilt": "Für eine Quelle mit festem Innenwiderstand und ohmscher Last.",
+   "verwandt": [
+    {
+     "id": "leistung-widerstand",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "reihenschaltung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "maschenregel",
+     "art": "folgt-aus"
+    }
+   ]
+  },
+  {
+   "id": "effektivwert",
+   "formel": "U_eff = Û / √2",
+   "name": "Effektivwert beim Sinus",
+   "themen": [
+    "elektrotechnik"
+   ],
+   "groessen": [
+    {
+     "sym": "U_eff",
+     "name": "Effektivwert",
+     "einheit": "V"
+    },
+    {
+     "sym": "Û",
+     "name": "Spitzenwert (Amplitude)",
+     "einheit": "V"
+    }
+   ],
+   "kurz": "Die Gleichspannung, die in einem Widerstand gleich viel Wärme erzeugt wie die Wechselspannung.",
+   "herleitung": [
+    "Wärme im Widerstand: `P = U² / R`. Sie hängt vom **Quadrat** der Spannung ab.",
+    "Beim Sinus ist der Mittelwert von `sin²` genau 1/2.",
+    "Also mittlere Leistung `Û² / (2R)`. Gleich setzen mit `U_eff² / R` ergibt `U_eff = Û / √2`."
+   ],
+   "warum": "Weil die Wärme vom Quadrat abhängt, kann man nicht einfach den Mittelwert nehmen (der wäre beim Sinus null). Man mittelt das Quadrat und zieht die Wurzel: daher der englische Name RMS (root mean square).",
+   "vorstellen": "Ein Heizlüfter an 230 V Wechselspannung heizt genauso wie an 230 V Gleichspannung, obwohl die Wechselspannung bis etwa 325 V ausschlägt.",
+   "figur": {
+    "typ": "zeiger"
+   },
+   "beispiel": "230 V effektiv · √2 ≈ 325 V Spitze.",
+   "robotik": "Netzteile und Kondensatoren müssen die Spitze aushalten, nicht nur den Effektivwert.",
+   "verwandt": [
+    {
+     "id": "leistung-spannung",
+     "art": "folgt-aus"
+    }
+   ]
+  }
+ ]
+}

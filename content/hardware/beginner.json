@@ -43,8 +43,8 @@
     { "id": "q5", "q": "Wozu braucht ein Roboter Radencoder?", "options": ["Um die gefahrene Strecke und Drehung zu messen", "Um die Räder zu bremsen", "Für die WLAN-Verbindung", "Um den Akku zu laden"], "answer": 0, "explain": "Encoder zählen Impulse pro Umdrehung. Daraus berechnet man Odometrie." }
   ],
   "cheats": [
-    { "id": "h1", "cmd": "U = R · I", "what": "Ohmsches Gesetz: Spannung = Widerstand mal Strom.", "mnemonic": "URI – wie der Schweizer Kanton." },
-    { "id": "h2", "cmd": "P = U · I", "what": "Leistung = Spannung mal Strom. Wichtig für Netzteil- und Akkuwahl.", "example": "5 V · 3 A = 15 W" },
+    { "id": "h1", "cmd": "U = R · I", "what": "Ohmsches Gesetz: Spannung = Widerstand mal Strom.", "mnemonic": "URI – wie der Schweizer Kanton.", "formel": "ohm" },
+    { "id": "h2", "cmd": "P = U · I", "what": "Leistung = Spannung mal Strom. Wichtig für Netzteil- und Akkuwahl.", "example": "5 V · 3 A = 15 W", "formel": "leistung" },
     { "id": "h3", "cmd": "Laufzeit ≈ Akku-Wh / Verbrauch-W", "what": "Grobe Akkulaufzeit. Wh = V · Ah.", "example": "11,1 V · 5 Ah = 55 Wh; 55 Wh / 20 W ≈ 2,7 h" },
     { "id": "h4", "cmd": "GND", "what": "Ground, Masse, Bezugspunkt 0 V. Immer gemeinsam verbinden." },
     { "id": "h5", "cmd": "VCC / VIN / 5V / 3V3", "what": "Versorgungs-Pins. VIN nimmt meist höhere Spannung über einen Regler, 5V und 3V3 sind fest.", "name": "VCC = Voltage at the Common Collector." },
