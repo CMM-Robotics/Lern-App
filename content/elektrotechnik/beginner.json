@@ -16,7 +16,7 @@
   },
   {
    "title": "Widerstand und Ohmsches Gesetz",
-   "body": "{f:ohm} Der Widerstand sagt, wie viel Spannung man braucht, um 1 A durchzudrücken.\n\n- doppelte Spannung → doppelter Strom\n- doppelter Widerstand → halber Strom\n\nWiderstand eines Drahts: {f:drahtwiderstand}. Länger = mehr Widerstand, dicker = weniger. Wie beim Gartenschlauch.\n\nLeistung: allgemein {f:leistung}. Am Widerstand wird sie zu Wärme, eingesetzt mit Ohm ergibt das {f:leistung-widerstand} oder {f:leistung-spannung}. Tippe auf ❗, um zu sehen, warum der Strom im Quadrat steht.",
+   "body": "{f:ohm} Der Widerstand sagt, wie viel Spannung man braucht, um 1 A durchzudrücken.\n\n- doppelte Spannung → doppelter Strom\n- doppelter Widerstand → halber Strom\n\nWiderstand eines Drahts: {f:drahtwiderstand}. Länger = mehr Widerstand, dicker = weniger. Wie beim Gartenschlauch.\n\nLeistung: allgemein {f:leistung}. Am Widerstand wird sie zu Wärme, eingesetzt mit Ohm ergibt das {f:leistung-widerstand} oder {f:leistung-spannung}. Tippe auf eine Formel, um zu sehen, warum der Strom im Quadrat steht.",
    "figur": {
     "typ": "ohm",
     "text": "Die Pfeildicke zeigt den Strom. Schau, wann ein kleiner ¼-W-Widerstand zu heiß würde."

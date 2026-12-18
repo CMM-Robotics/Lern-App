@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v10 · 18. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v11 · 18. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -218,7 +218,7 @@ function md(src) {
 /* Nur Inline-Formatierung (für Fragen und Kartenvorderseiten). */
 function inline(s) {
   const html = esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  return typeof Formeln !== 'undefined' ? Formeln.ersetze(html) : html; // {f:id} → Formel mit ❗
+  return typeof Formeln !== 'undefined' ? Formeln.ersetze(html) : html; // {f:id} und Formeln in Backticks → antippbare Formel
 }
 const formelZeile = (feld, text) => (typeof Formeln !== 'undefined' ? Formeln.zeile(feld, text) : '');
 const formelnNeu = () => (typeof Formeln !== 'undefined' ? Formeln.laden(packs) : Promise.resolve());

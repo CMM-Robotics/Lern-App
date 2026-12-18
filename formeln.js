@@ -1,9 +1,9 @@
-/* RoboLernen – Formel-Erklärungen: An Formeln steht ein ❗. Antippen öffnet ein Fenster mit Größen, Herleitung,
+/* RoboLernen – Formel-Erklärungen: Formeln sind antippbar. Antippen öffnet ein Fenster mit Größen, Herleitung,
  * Warum, Vorstellen (Analogie und interaktives Bild), Robotik-Bezug und den Zusammenhängen zu anderen Formeln.
  * Daten: content/formeln.json (eingebaut) und das Feld formeln in importierten Modulpaketen.
  * Verweis im Text: {f:<id>}. An Karten, Quizfragen und Spicklisten-Einträgen: Feld formel (eine id oder eine Liste).
- * Zusätzlich wird jede Formel in `Backticks` erkannt: Passt sie zu einer bekannten Formel (auch über alias), bekommt sie das ❗.
- * Formeln ohne Erklärung bekommen ein graues ❗ mit dem Angebot, eine Erklärung zu wünschen (landet in der Kommentar-Palette).
+ * Zusätzlich wird jede Formel in `Backticks` erkannt: Passt sie zu einer bekannten Formel (auch über alias), öffnet sie deren Erklärung.
+ * Formeln ohne Erklärung (gestrichelter Rahmen) öffnen das Angebot, eine Erklärung zu wünschen (landet in der Kommentar-Palette).
  */
 'use strict';
 const Formeln = (() => {
@@ -74,18 +74,18 @@ const Formeln = (() => {
     const text = unesc(inner);
     if (!istFormel(text) && !finde(text).length) return null;
     const ids = finde(text);
-    if (ids.length) return `<button type="button" class="fchip" data-formel="${esc(ids[0])}" title="Erklärung öffnen"><span class="fchip-f">${inner}</span><span class="fchip-x">❗</span></button>`;
-    return `<button type="button" class="fchip neu" data-formel-neu="${esc(text)}" title="Noch keine ausführliche Erklärung"><span class="fchip-f">${inner}</span><span class="fchip-x">❗</span></button>`;
+    if (ids.length) return `<button type="button" class="fchip" data-formel="${esc(ids[0])}" title="Erklärung öffnen"><span class="fchip-f">${inner}</span></button>`;
+    return `<button type="button" class="fchip neu" data-formel-neu="${esc(text)}" title="Noch keine ausführliche Erklärung"><span class="fchip-f">${inner}</span></button>`;
   }
 
   const get = id => alle.get(id);
   const liste = () => [...alle.values()];
 
-  /* Formel im Fließtext als Chip mit ❗ darüber. Unbekannte id: Text bleibt sichtbar. */
+  /* Formel im Fließtext als antippbarer Chip. Unbekannte id: Text bleibt sichtbar. */
   function chip(id) {
     const f = alle.get(id);
     if (!f) return `<code>${esc(id)}</code>`;
-    return `<button type="button" class="fchip" data-formel="${esc(id)}" title="Erklärung öffnen"><span class="fchip-f">${esc(f.formel)}</span><span class="fchip-x">❗</span></button>`;
+    return `<button type="button" class="fchip" data-formel="${esc(id)}" title="Erklärung öffnen"><span class="fchip-f">${esc(f.formel)}</span></button>`;
   }
   /* Im Text: {f:id} ersetzen. Wird nach dem Escapen angewendet, darum nur auf die Klammerform. */
   const ersetze = html => String(html).replace(/\{f:([a-z0-9-]{1,60})\}/g, (_, id) => chip(id))
@@ -104,7 +104,7 @@ const Formeln = (() => {
     $panel.setAttribute('role', 'dialog'); $panel.setAttribute('aria-label', 'Formel-Erklärung');
     document.body.append($bg, $panel);
     $bg.addEventListener('click', schliesse);
-    // Fängt Antippen von ❗ überall ab, bevor Karte umdreht oder Eintrag aufklappt.
+    // Fängt Antippen einer Formel überall ab, bevor Karte umdreht oder Eintrag aufklappt.
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-formel]');
       const n = !b && e.target.closest('[data-formel-neu]');
