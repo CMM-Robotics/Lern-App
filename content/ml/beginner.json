@@ -1,0 +1,58 @@
+{
+  "id": "ml",
+  "level": "beginner",
+  "title": "Machine Learning",
+  "stand": "2026-12-18",
+  "intro": "**Machine Learning** heißt: Statt Regeln selbst zu programmieren, lässt du ein Modell die Regeln aus **Beispieldaten** lernen. In der Robotik erkennt es Objekte in Kamerabildern, schätzt Zustände aus Sensordaten oder lernt Bewegungen. Die Grundbegriffe sind immer gleich: **Daten, Modell, Training, Bewertung**.",
+  "guide": [
+    {
+      "title": "Die drei Lernarten",
+      "body": "- **Überwachtes Lernen** (supervised): Daten mit richtiger Antwort (Label). Beispiel: Bilder mit „Tasse“ oder „keine Tasse“.\n- Davon gibt es zwei Sorten: **Klassifikation** (Kategorie vorhersagen) und **Regression** (Zahl vorhersagen, z. B. Abstand).\n- **Unüberwachtes Lernen**: ohne Labels Muster finden, z. B. Gruppen (Clustering).\n- **Bestärkendes Lernen** (reinforcement): Ein Agent probiert aus und bekommt Belohnungen. Beliebt für Roboterbewegungen in der Simulation."
+    },
+    {
+      "title": "Der Ablauf eines ML-Projekts",
+      "body": "1. **Problem** klar formulieren: Was ist Eingabe, was Ausgabe?\n2. **Daten** sammeln und bereinigen. Meist der größte Aufwand.\n3. **Aufteilen** in Training (z. B. 70 %), Validierung (15 %) und Test (15 %).\n4. **Modell** wählen und trainieren.\n5. **Bewerten** auf den Testdaten, die das Modell nie gesehen hat.\n6. **Einsetzen** und überwachen, z. B. auf dem Roboter."
+    },
+    {
+      "title": "Overfitting und Underfitting",
+      "body": "- **Overfitting**: Das Modell lernt die Trainingsdaten auswendig, inklusive Rauschen. Training super, Test schlecht.\n- **Underfitting**: Das Modell ist zu einfach. Schon das Training ist schlecht.\n\nGegenmittel gegen Overfitting: mehr Daten, **Data Augmentation** (Bilder drehen, spiegeln, aufhellen), kleineres Modell, **Regularisierung**, früh aufhören (**Early Stopping**)."
+    },
+    {
+      "title": "Neuronale Netze in einem Absatz",
+      "body": "Ein **neuronales Netz** besteht aus Schichten von Neuronen. Jedes rechnet eine gewichtete Summe seiner Eingaben plus eine **Aktivierungsfunktion** (z. B. ReLU). Beim Training:\n1. **Forward**: Vorhersage berechnen.\n2. **Loss**: Fehler messen.\n3. **Backpropagation**: Für jedes Gewicht ausrechnen, wie es den Fehler beeinflusst.\n4. **Optimizer** (z. B. Adam): Gewichte ein kleines Stück verbessern. Die Schrittgröße heißt **Learning Rate**.\n\nEin Durchlauf über alle Trainingsdaten heißt **Epoche**. Für Bilder nimmt man **CNNs**, für Text und vieles mehr **Transformer**."
+    },
+    {
+      "title": "Werkzeuge in Python",
+      "body": "- **NumPy, pandas**: Daten verarbeiten.\n- **scikit-learn**: klassisches ML (Entscheidungsbäume, Random Forest, SVM, k-Means). Ideal zum Einstieg.\n- **PyTorch**: neuronale Netze, in Forschung und Robotik am verbreitetsten.\n- **Ultralytics YOLO**: fertige Objekterkennung, läuft auch auf Raspberry Pi und Jetson.\n- **Jupyter**: Notebooks zum Ausprobieren.\n\nTipp: Eigene Conda-Umgebung oder venv pro ML-Projekt, die Pakete sind groß und versionsempfindlich."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was ist der Unterschied zwischen Klassifikation und Regression?", "back": "**Klassifikation** sagt eine Kategorie vorher (Hund/Katze). **Regression** sagt eine Zahl vorher (Entfernung in Metern)." },
+    { "id": "c2", "front": "Was ist Overfitting?", "back": "Das Modell hat die Trainingsdaten auswendig gelernt und versagt bei neuen Daten.", "mnemonic": "Wie ein Schüler, der die Probeklausur auswendig kann, aber bei neuen Aufgaben scheitert." },
+    { "id": "c3", "front": "Wozu gibt es Validierungs- und Testdaten?", "back": "**Validierung**: Einstellungen (Hyperparameter) während der Entwicklung vergleichen. **Test**: ganz am Ende einmal ehrlich prüfen. Beide hat das Modell beim Training nie gesehen." },
+    { "id": "c4", "front": "Was ist eine Epoche?", "back": "Ein kompletter Durchlauf durch alle Trainingsdaten. Training läuft meist über viele Epochen." },
+    { "id": "c5", "front": "Was ist die Learning Rate?", "back": "Die Schrittgröße, mit der die Gewichte pro Schritt angepasst werden. Zu groß: springt hin und her. Zu klein: lernt ewig.", "mnemonic": "Berg runter im Nebel: große Schritte = Abgrund, kleine Schritte = nie unten." },
+    { "id": "c6", "front": "Was ist Data Augmentation?", "back": "Künstlich mehr Trainingsdaten erzeugen, indem man vorhandene leicht verändert: drehen, spiegeln, zuschneiden, Helligkeit ändern." },
+    { "id": "c7", "front": "Was macht Backpropagation?", "back": "Sie berechnet rückwärts durch das Netz, wie stark jedes Gewicht zum Fehler beigetragen hat (Gradient). Der Optimizer nutzt das zum Anpassen." },
+    { "id": "c8", "front": "Was ist ein Hyperparameter?", "back": "Eine Einstellung, die du vor dem Training festlegst und die nicht gelernt wird: Learning Rate, Anzahl Epochen, Batch-Größe, Netzgröße." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Training: 99 % richtig, Test: 60 % richtig. Was liegt vor?", "options": ["Overfitting", "Underfitting", "Perfektes Modell", "Zu wenige Epochen"], "answer": 0, "explain": "Große Lücke zwischen Training und Test = auswendig gelernt statt verallgemeinert." },
+    { "id": "q2", "q": "Ein Roboter lernt Laufen durch Ausprobieren mit Belohnung. Welche Lernart?", "options": ["Bestärkendes Lernen", "Überwachtes Lernen", "Unüberwachtes Lernen", "Regression"], "answer": 0, "explain": "Reinforcement Learning: Aktion, Belohnung, besser werden." },
+    { "id": "q3", "q": "Welche Bibliothek ist der klassische Einstieg für Random Forest und k-Means?", "options": ["scikit-learn", "Blender", "ROS 2", "OpenSSH"], "answer": 0, "explain": "scikit-learn bringt viele klassische Verfahren mit einheitlicher Schnittstelle: `fit`, `predict`." },
+    { "id": "q4", "q": "Warum darf das Modell die Testdaten beim Training nicht sehen?", "options": ["Sonst misst der Test nicht, wie gut es neue Daten kann", "Weil sie zu groß sind", "Weil sie keine Labels haben", "Weil das verboten ist"], "answer": 0, "explain": "Der Test soll den Ernstfall simulieren: unbekannte Daten." },
+    { "id": "q5", "q": "Welcher Netztyp ist klassisch für Bilder?", "options": ["CNN (Convolutional Neural Network)", "Entscheidungsbaum", "k-Means", "Lineare Regression"], "answer": 0, "explain": "Faltungen (Convolutions) erkennen lokale Muster wie Kanten und Formen." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "model.fit(X_train, y_train)", "what": "scikit-learn: trainiert das Modell mit Eingaben X und Labels y.", "name": "fit = anpassen, das Modell an die Daten anpassen." },
+    { "id": "h2", "cmd": "model.predict(X_test)", "what": "scikit-learn: Vorhersagen für neue Daten." },
+    { "id": "h3", "cmd": "train_test_split(X, y, test_size=0.2)", "what": "Teilt Daten zufällig in Training und Test auf.", "example": "from sklearn.model_selection import train_test_split" },
+    { "id": "h4", "cmd": "loss.backward()", "what": "PyTorch: berechnet die Gradienten per Backpropagation." },
+    { "id": "h5", "cmd": "optimizer.step()  /  optimizer.zero_grad()", "what": "PyTorch: Gewichte aktualisieren bzw. alte Gradienten löschen.", "mnemonic": "Jeder Schritt: zero_grad, forward, loss, backward, step." },
+    { "id": "h6", "cmd": "model.eval()  /  torch.no_grad()", "what": "PyTorch: Modell in den Vorhersagemodus schalten und Gradienten ausschalten, schneller und sparsamer." },
+    { "id": "h7", "cmd": "torch.cuda.is_available()", "what": "Prüft, ob eine NVIDIA-GPU nutzbar ist.", "example": "device = 'cuda' if torch.cuda.is_available() else 'cpu'" },
+    { "id": "h8", "cmd": "yolo predict model=yolo11n.pt source=0", "what": "Ultralytics: Objekterkennung live auf der Webcam (Kamera 0).", "name": "YOLO = You Only Look Once, das Bild wird in einem Durchgang ausgewertet." },
+    { "id": "h9", "cmd": "jupyter lab", "what": "Startet die Notebook-Oberfläche im Browser." },
+    { "id": "h10", "cmd": "Accuracy, Precision, Recall", "what": "Accuracy = Anteil richtig. Precision = von den gemeldeten Treffern, wie viele stimmen. Recall = von allen echten Treffern, wie viele gefunden.", "mnemonic": "Precision: Wenn ich „ja“ sage, stimmt es? Recall: Habe ich alle erwischt?" }
+  ]
+}

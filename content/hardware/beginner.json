@@ -1,0 +1,56 @@
+{
+  "id": "hardware",
+  "level": "beginner",
+  "title": "Hardwareaufbau",
+  "stand": "2026-12-18",
+  "intro": "Ein mobiler Roboter besteht immer aus denselben Bausteinen: **Rechner, Mikrocontroller, Sensoren, Aktoren, Stromversorgung und Mechanik**. Wer weiß, wie sie zusammenhängen, kann Teile auswählen, sauber verkabeln und Fehler eingrenzen.",
+  "guide": [
+    {
+      "title": "Die Bausteine eines Roboters",
+      "body": "- **Hauptrechner** (Raspberry Pi, Jetson, Mini-PC): ROS 2, Navigation, Kamera, KI.\n- **Mikrocontroller** (Arduino, ESP32, STM32): Motoren und Sensoren in Echtzeit.\n- **Sensoren**: Lidar, Kamera, IMU, Encoder, Ultraschall.\n- **Aktoren**: Motoren, Servos, Greifer.\n- **Stromversorgung**: Akku, Spannungswandler, Sicherung, Not-Aus.\n- **Mechanik**: Chassis, Räder, Halterungen.\n\nDie Kette: Sensor → Rechner denkt → Mikrocontroller → Motortreiber → Motor."
+    },
+    {
+      "title": "Motoren und Motortreiber",
+      "body": "- **DC-Motor**: dreht, wenn Strom fließt. Tempo über PWM, Richtung über Polung. Mit **Encoder** misst du die Drehung (Odometrie).\n- **Servo**: fährt auf einen Winkel (0 bis 180°), Ansteuerung mit PWM-Pulsen.\n- **Schrittmotor**: bewegt sich in genauen Schritten, z. B. 3D-Drucker.\n\nEin Mikrocontroller-Pin liefert nur wenige Milliampere. Motoren brauchen einen **Motortreiber** (H-Brücke, z. B. TB6612, DRV8833), der den großen Strom aus dem Akku schaltet."
+    },
+    {
+      "title": "Sensoren für mobile Roboter",
+      "body": "- **Lidar**: Laser misst Abstände im Kreis. Grundlage für Karten (SLAM) und Nav2.\n- **IMU**: Beschleunigung und Drehrate (oft mit Magnetometer). Für Lage und Drehung.\n- **Encoder**: zählen Radumdrehungen → gefahrene Strecke.\n- **Kamera / Tiefenkamera**: Objekterkennung, Hindernisse.\n- **Ultraschall / ToF**: günstige Abstandsmessung nach vorn.\n\nJeder Sensor hat Schwächen. Deshalb fusioniert man mehrere (z. B. Encoder + IMU)."
+    },
+    {
+      "title": "Stromversorgung und Sicherheit",
+      "body": "- Akkus: **LiPo / Li-Ion** sind leicht und stark, aber brandgefährlich bei Kurzschluss, Tiefentladung oder Beschädigung. Nur mit passendem Ladegerät und Schutzbeutel laden.\n- Der Pi braucht stabile **5 V** mit genug Strom (Pi 5: 5 A Netzteil). Ein **Step-down-Wandler** (Buck) macht aus 12 V die 5 V.\n- Motoren und Logik **getrennt versorgen**, aber **GND gemeinsam** verbinden.\n- **Sicherung** direkt am Akku, **Not-Aus**, der die Motoren hart abschaltet."
+    },
+    {
+      "title": "Verkabeln wie ein Profi",
+      "body": "1. Erst einen **Schaltplan** oder eine Skizze machen.\n2. Farben festlegen: Rot = Plus, Schwarz = GND.\n3. Stecker statt Lötbrücken, damit Teile tauschbar bleiben (JST, XT60 für Akkus).\n4. Kabel zugentlastet befestigen, Vibrationen lösen Steckbrücken.\n5. Erst ohne Motoren testen, dann mit hochgebocktem Roboter, dann am Boden.\n\nGoldene Regel: **Vor jeder Änderung Strom aus.**"
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Warum kann ein Arduino-Pin keinen Motor direkt treiben?", "back": "Ein Pin liefert nur ca. 20 bis 40 mA, ein Motor braucht oft mehrere hundert mA bis Ampere. Außerdem erzeugt der Motor Spannungsspitzen. Dazwischen gehört ein Motortreiber." },
+    { "id": "c2", "front": "Was ist eine H-Brücke?", "back": "Eine Schaltung aus vier Schaltern um den Motor herum. Je nachdem, welche zwei geschlossen sind, fließt der Strom vorwärts oder rückwärts durch den Motor.", "mnemonic": "Die vier Schalter bilden mit dem Motor in der Mitte ein H." },
+    { "id": "c3", "front": "Was misst eine IMU?", "back": "Inertial Measurement Unit: Beschleunigung (Accelerometer), Drehrate (Gyroskop), oft auch Magnetfeld. Daraus schätzt man Lage und Drehung." },
+    { "id": "c4", "front": "Warum müssen Motor- und Logikversorgung einen gemeinsamen GND haben?", "back": "Signale werden immer gegen GND gemessen. Ohne gemeinsamen Bezug versteht der Motortreiber die PWM-Signale des Mikrocontrollers nicht." },
+    { "id": "c5", "front": "Was ist Odometrie?", "back": "Die Schätzung der Position aus den eigenen Bewegungen, meist aus Radencodern. Sie driftet mit der Zeit, deshalb wird sie mit Lidar oder IMU korrigiert.", "mnemonic": "Wie Schritte zählen mit verbundenen Augen." },
+    { "id": "c6", "front": "Was ist ein Step-down-Wandler?", "back": "Ein Spannungswandler (Buck Converter), der eine höhere Spannung effizient in eine niedrigere umwandelt, z. B. 12 V Akku → 5 V für den Pi." },
+    { "id": "c7", "front": "Was bedeutet 3S bei einem LiPo-Akku?", "back": "Drei Zellen in Serie. Je Zelle 3,7 V nominal, also 11,1 V (voll 12,6 V). Unter ca. 3,0 V pro Zelle nicht entladen." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Welcher Sensor ist die Grundlage für Kartenerstellung mit SLAM?", "options": ["Lidar", "Temperatursensor", "Taster", "Servo"], "answer": 0, "explain": "Ein Lidar misst Abstände rundum. Daraus baut SLAM eine Karte und bestimmt gleichzeitig die Position." },
+    { "id": "q2", "q": "Wo gehört die Hauptsicherung hin?", "options": ["Möglichst direkt an den Akku", "Hinter den Motor", "An den Raspberry Pi", "Ans Ende des längsten Kabels"], "answer": 0, "explain": "So ist das ganze Kabel dahinter geschützt, falls irgendwo ein Kurzschluss entsteht." },
+    { "id": "q3", "q": "Welcher Motor fährt gezielt auf einen Winkel?", "options": ["Servo", "DC-Motor ohne Encoder", "Lüfter", "Vibrationsmotor"], "answer": 0, "explain": "Ein Servo hat eine eingebaute Regelung und hält den vorgegebenen Winkel." },
+    { "id": "q4", "q": "Der Pi startet ständig neu, sobald die Motoren anlaufen. Was ist wahrscheinlich?", "options": ["Spannungseinbruch durch gemeinsame, zu schwache Versorgung", "Falsches Betriebssystem", "Lidar ist falsch herum", "WLAN zu schwach"], "answer": 0, "explain": "Motoren ziehen beim Anlaufen viel Strom. Logik separat und stabil versorgen." },
+    { "id": "q5", "q": "Wozu braucht ein Roboter Radencoder?", "options": ["Um die gefahrene Strecke und Drehung zu messen", "Um die Räder zu bremsen", "Für die WLAN-Verbindung", "Um den Akku zu laden"], "answer": 0, "explain": "Encoder zählen Impulse pro Umdrehung. Daraus berechnet man Odometrie." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "U = R · I", "what": "Ohmsches Gesetz: Spannung = Widerstand mal Strom.", "mnemonic": "URI – wie der Schweizer Kanton." },
+    { "id": "h2", "cmd": "P = U · I", "what": "Leistung = Spannung mal Strom. Wichtig für Netzteil- und Akkuwahl.", "example": "5 V · 3 A = 15 W" },
+    { "id": "h3", "cmd": "Laufzeit ≈ Akku-Wh / Verbrauch-W", "what": "Grobe Akkulaufzeit. Wh = V · Ah.", "example": "11,1 V · 5 Ah = 55 Wh; 55 Wh / 20 W ≈ 2,7 h" },
+    { "id": "h4", "cmd": "GND", "what": "Ground, Masse, Bezugspunkt 0 V. Immer gemeinsam verbinden." },
+    { "id": "h5", "cmd": "VCC / VIN / 5V / 3V3", "what": "Versorgungs-Pins. VIN nimmt meist höhere Spannung über einen Regler, 5V und 3V3 sind fest.", "name": "VCC = Voltage at the Common Collector." },
+    { "id": "h6", "cmd": "XT60", "what": "Standard-Stecker für Akkus bis ca. 60 A, verpolungssicher.", "name": "XT = Hersteller-Serie, 60 = Dauerstrom in Ampere." },
+    { "id": "h7", "cmd": "JST", "what": "Kleine Steckverbinder für Sensoren, Balancer-Kabel und Platinen.", "name": "Nach dem Hersteller Japan Solderless Terminal." },
+    { "id": "h8", "cmd": "vcgencmd get_throttled", "what": "Raspberry Pi: zeigt, ob Unterspannung oder Überhitzung aufgetreten ist. 0x0 = alles gut.", "name": "vcgencmd = VideoCore general command." },
+    { "id": "h9", "cmd": "M3 / M2.5", "what": "Metrische Schraubengrößen (Durchmesser in mm). Der Pi nutzt M2.5, viele Robotikteile M3." }
+  ]
+}

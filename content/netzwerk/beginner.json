@@ -1,0 +1,57 @@
+{
+  "id": "netzwerk",
+  "level": "beginner",
+  "title": "Netzwerk",
+  "stand": "2026-12-18",
+  "intro": "Roboter, Raspberry Pi, Laptop und Docker-Container reden über Netzwerke miteinander. Wer **IP-Adressen, Ports, DNS und SSH** versteht, findet Geräte im WLAN, verbindet sich per Terminal und löst die typischen „Ich seh den Pi nicht“-Probleme selbst.",
+  "guide": [
+    {
+      "title": "IP-Adresse, Subnetz, Gateway",
+      "body": "- **IP-Adresse**: die Hausnummer eines Geräts im Netz, z. B. `192.168.178.42`.\n- **Subnetz** (`/24` oder `255.255.255.0`): welche Adressen im selben lokalen Netz liegen. Bei `/24` sind die ersten drei Zahlen gleich.\n- **Gateway**: der Router, über den alles nach draußen geht, z. B. `192.168.178.1`.\n\nPrivate Bereiche (nur lokal, nicht im Internet): `192.168.x.x`, `10.x.x.x`, `172.16–31.x.x`. Dazu `127.0.0.1` = **localhost**, der eigene Rechner."
+    },
+    {
+      "title": "DHCP und DNS",
+      "body": "- **DHCP**: Der Router verteilt automatisch IP-Adressen. Darum hat der Pi nach einem Neustart manchmal eine andere. Abhilfe: im Router eine feste Zuordnung einstellen.\n- **DNS**: übersetzt Namen in IP-Adressen (`github.com` → `140.82.x.x`). Im Heimnetz klappt oft auch `raspberrypi.local` über **mDNS**, ganz ohne DNS-Server."
+    },
+    {
+      "title": "Ports: die Türen eines Geräts",
+      "body": "Eine IP-Adresse ist das Haus, der **Port** die Tür zum richtigen Programm. Bekannte Ports:\n- 22 SSH\n- 80 HTTP, 443 HTTPS\n- 53 DNS\n- 1883 MQTT\n\nSchreibweise: `192.168.178.42:8080`. Eine **Firewall** entscheidet, welche Türen offen sind."
+    },
+    {
+      "title": "SSH: Terminal auf einem anderen Rechner",
+      "body": "```\nssh pi@192.168.178.42\nssh-keygen -t ed25519\nssh-copy-id pi@192.168.178.42\nscp datei.txt pi@raspberrypi.local:~/\n```\nMit einem **Schlüsselpaar** statt Passwort meldest du dich sicher und ohne Tippen an. Der private Schlüssel bleibt auf deinem Rechner, der öffentliche kommt auf den Pi."
+    },
+    {
+      "title": "Fehlersuche Schritt für Schritt",
+      "body": "1. Eigene IP prüfen: `ip a` (Linux) bzw. `ipconfig` (Windows).\n2. Gerät erreichbar? `ping 192.168.178.42`\n3. Name auflösbar? `ping raspberrypi.local` oder `nslookup github.com`\n4. Port offen? `nc -zv 192.168.178.42 22`\n5. Gleiches Netz? Gast-WLAN und Handy-Hotspot trennen Geräte oft voneinander.\n\nFür ROS 2: Rechner müssen im selben Netz sein und dieselbe `ROS_DOMAIN_ID` haben."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was ist `127.0.0.1`?", "back": "**localhost**, die Adresse des eigenen Rechners. Pakete dorthin verlassen das Gerät nie.", "mnemonic": "There's no place like 127.0.0.1." },
+    { "id": "c2", "front": "Was macht DHCP?", "back": "Dynamic Host Configuration Protocol: Der Router vergibt automatisch IP-Adresse, Subnetz, Gateway und DNS-Server an neue Geräte." },
+    { "id": "c3", "front": "Was macht DNS?", "back": "Domain Name System: übersetzt Namen wie `github.com` in IP-Adressen.", "mnemonic": "DNS = Telefonbuch des Internets." },
+    { "id": "c4", "front": "Was bedeutet `/24` hinter einer IP-Adresse?", "back": "Die ersten 24 Bit (drei Zahlen) sind das Netz, der Rest das Gerät. Also 256 Adressen, 254 davon für Geräte nutzbar. Gleich `255.255.255.0`." },
+    { "id": "c5", "front": "Was ist der Unterschied zwischen IP-Adresse und Port?", "back": "Die IP-Adresse findet das Gerät, der Port das Programm darauf.", "mnemonic": "IP = Hausnummer, Port = Wohnungstür." },
+    { "id": "c6", "front": "Was ist der Unterschied zwischen privatem und öffentlichem SSH-Schlüssel?", "back": "Der **private** bleibt geheim auf deinem Rechner. Der **öffentliche** darf überall hin, z. B. auf den Pi oder zu GitHub. Nur wer den privaten hat, kann sich anmelden.", "mnemonic": "Öffentlich = Schloss, das du verteilst. Privat = der einzige Schlüssel dazu." },
+    { "id": "c7", "front": "Was ist NAT?", "back": "Network Address Translation: Der Router übersetzt viele private Adressen auf eine öffentliche. Deshalb ist dein Pi von außen nicht direkt erreichbar." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Welcher Port ist Standard für SSH?", "options": ["22", "80", "443", "8080"], "answer": 0, "explain": "SSH lauscht standardmäßig auf Port 22. 80 ist HTTP, 443 HTTPS." },
+    { "id": "q2", "q": "Der Pi hat nach dem Neustart eine andere IP. Warum?", "options": ["DHCP hat eine neue Adresse vergeben", "Die SD-Karte ist kaputt", "SSH ist ausgeschaltet", "DNS ist zu langsam"], "answer": 0, "explain": "Ohne feste Zuordnung im Router kann DHCP jedes Mal eine andere Adresse vergeben." },
+    { "id": "q3", "q": "Welche Adresse ist eine private Adresse?", "options": ["192.168.0.10", "8.8.8.8", "140.82.121.4", "1.1.1.1"], "answer": 0, "explain": "192.168.x.x ist für lokale Netze reserviert. Die anderen sind öffentliche Server (Google DNS, GitHub, Cloudflare)." },
+    { "id": "q4", "q": "`ping 192.168.178.42` klappt, `ping raspberrypi.local` nicht. Wo liegt das Problem?", "options": ["Namensauflösung (mDNS/DNS)", "Das Kabel", "Der Pi ist aus", "Die Firewall auf Port 22"], "answer": 0, "explain": "Die Adresse ist erreichbar, also funktioniert das Netz. Nur der Name wird nicht übersetzt." },
+    { "id": "q5", "q": "Wie kopierst du deinen öffentlichen Schlüssel auf den Pi?", "options": ["ssh-copy-id pi@<ip>", "scp ~/.ssh/id_ed25519 pi@<ip>", "ssh-keygen pi@<ip>", "ping -k pi@<ip>"], "answer": 0, "explain": "`ssh-copy-id` trägt den öffentlichen Schlüssel in `~/.ssh/authorized_keys` auf dem Ziel ein. Den privaten Schlüssel nie kopieren!" }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "ip a", "what": "Zeigt alle Netzwerkschnittstellen mit IP-Adressen (Linux).", "name": "a = address. Windows: ipconfig." },
+    { "id": "h2", "cmd": "ping <ziel>", "what": "Prüft, ob ein Gerät antwortet, und misst die Antwortzeit.", "name": "Nach dem Ping-Geräusch beim Sonar.", "example": "ping -c 4 raspberrypi.local" },
+    { "id": "h3", "cmd": "ssh <user>@<host>", "what": "Öffnet ein Terminal auf einem anderen Rechner.", "name": "Secure Shell.", "example": "ssh pi@192.168.178.42" },
+    { "id": "h4", "cmd": "ssh-keygen -t ed25519", "what": "Erzeugt ein Schlüsselpaar für die Anmeldung ohne Passwort.", "name": "-t type; ed25519 ist ein modernes, kurzes Verfahren." },
+    { "id": "h5", "cmd": "scp <quelle> <user>@<host>:<ziel>", "what": "Kopiert Dateien über SSH.", "name": "Secure Copy.", "example": "scp robot.py pi@raspberrypi.local:~/" },
+    { "id": "h6", "cmd": "nslookup <name>", "what": "Fragt DNS nach der IP-Adresse eines Namens.", "name": "Name Server Lookup." },
+    { "id": "h7", "cmd": "nc -zv <host> <port>", "what": "Testet, ob ein Port offen ist.", "name": "nc = netcat; -z nur prüfen, -v verbose (gesprächig).", "example": "nc -zv 192.168.178.42 22" },
+    { "id": "h8", "cmd": "ss -tulpn", "what": "Zeigt, welche Programme auf welchen Ports lauschen.", "name": "ss = socket statistics; tcp, udp, listening, process, numeric.", "mnemonic": "„tulpn“ klingt wie Tulpen." },
+    { "id": "h9", "cmd": "ip route", "what": "Zeigt die Routing-Tabelle, die Zeile default via ist das Gateway." },
+    { "id": "h10", "cmd": "curl -I https://example.com", "what": "Holt nur die Kopfzeilen einer Webadresse, gut zum Testen.", "name": "curl = client for URLs; -I nur Header (Kopf)." }
+  ]
+}

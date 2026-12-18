@@ -1,0 +1,56 @@
+{
+  "id": "nav2",
+  "level": "beginner",
+  "title": "Nav2",
+  "stand": "2026-12-18",
+  "intro": "**Nav2** (Navigation 2) ist der Navigations-Stack von ROS 2: Du gibst ein Ziel auf der Karte vor, und der Roboter plant einen Weg, fährt ihn ab und weicht Hindernissen aus. Dafür braucht er eine **Karte**, eine **Lokalisierung** und saubere **TF-Koordinatensysteme**.",
+  "guide": [
+    {
+      "title": "Was Nav2 braucht",
+      "body": "Bevor Nav2 fahren kann, muss der Roboter liefern:\n- **TF**: `map → odom → base_link` (und Sensor-Frames wie `base_link → laser`).\n- **Odometrie** auf `/odom` (aus Encodern, oft mit IMU fusioniert).\n- **Sensordaten**, meist ein Lidar auf `/scan`.\n- Einen Empfänger für Fahrbefehle auf `/cmd_vel`.\n\nUnd natürlich eine **Karte**, die man vorher mit SLAM erstellt."
+    },
+    {
+      "title": "Die Koordinatensysteme map, odom, base_link",
+      "body": "- **base_link**: der Roboter selbst, meist Mitte der Antriebsachse.\n- **odom**: Startpunkt der Odometrie. Glatt und stetig, driftet aber mit der Zeit.\n- **map**: die feste Karte. Springt manchmal, ist aber langfristig richtig.\n\nDie Odometrie liefert `odom → base_link`, die Lokalisierung (AMCL oder SLAM) korrigiert die Drift mit `map → odom`.\n\nAnzeigen: `ros2 run tf2_tools view_frames` erzeugt ein PDF mit dem Baum."
+    },
+    {
+      "title": "Karte bauen und lokalisieren",
+      "body": "1. **Kartieren** mit SLAM Toolbox: `ros2 launch slam_toolbox online_async_launch.py`, dann den Roboter durch den Raum fahren.\n2. **Speichern**: `ros2 run nav2_map_server map_saver_cli -f ~/karte` → `karte.yaml` + `karte.pgm`.\n3. **Lokalisieren** mit **AMCL** auf der gespeicherten Karte. In RViz mit „2D Pose Estimate“ die Startposition grob setzen; AMCL verfeinert sie mit Partikeln.\n\nAlternativ fährt man mit SLAM weiter und navigiert gleichzeitig."
+    },
+    {
+      "title": "Die Bausteine von Nav2",
+      "body": "- **Costmaps**: Rasterkarten mit Kosten. **Global** für die Wegplanung über die ganze Karte, **lokal** für die nahe Umgebung mit aktuellen Hindernissen. **Inflation** legt einen Sicherheitsabstand um Hindernisse.\n- **Planner** (z. B. NavFn, Smac): berechnet den Weg von A nach B.\n- **Controller** (z. B. DWB, MPPI, Regulated Pure Pursuit): erzeugt daraus `/cmd_vel`.\n- **Behaviors**: Erholung bei Problemen (drehen, zurücksetzen, warten).\n- **BT Navigator**: ein **Behavior Tree** steuert, wann was passiert."
+    },
+    {
+      "title": "Ausprobieren in der Simulation",
+      "body": "```\nsudo apt install ros-jazzy-navigation2 ros-jazzy-nav2-bringup\nros2 launch nav2_bringup tb4_simulation_launch.py headless:=False\n```\nIn RViz:\n1. **2D Pose Estimate**: Startposition setzen.\n2. **Nav2 Goal**: Ziel anklicken und Richtung ziehen.\n\nEinstellungen stehen in einer YAML-Datei (`nav2_params.yaml`). Die wichtigsten Stellschrauben: Robotergröße (`robot_radius` oder `footprint`), Inflation, Maximalgeschwindigkeit."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Welche TF-Kette braucht Nav2?", "back": "`map → odom → base_link`. Odometrie liefert `odom → base_link`, Lokalisierung liefert `map → odom`.", "mnemonic": "Von groß nach klein: Welt, Startpunkt, Roboter." },
+    { "id": "c2", "front": "Was ist AMCL?", "back": "Adaptive Monte Carlo Localization: schätzt die Position auf einer bekannten Karte mit vielen Partikeln (Positionsvermutungen), die mit den Lidar-Daten verglichen werden." },
+    { "id": "c3", "front": "Was ist SLAM?", "back": "Simultaneous Localization and Mapping: Karte erstellen und gleichzeitig die eigene Position darin bestimmen. In ROS 2 meist mit SLAM Toolbox.", "mnemonic": "Henne-Ei-Problem: Für die Karte brauchst du die Position, für die Position die Karte. SLAM macht beides zugleich." },
+    { "id": "c4", "front": "Was ist der Unterschied zwischen globaler und lokaler Costmap?", "back": "Die **globale** deckt die ganze Karte ab und dient der Wegplanung. Die **lokale** ist ein kleines Fenster um den Roboter, wird schnell aktualisiert und dient dem Ausweichen." },
+    { "id": "c5", "front": "Was macht der Inflation Layer?", "back": "Er „bläst“ Hindernisse in der Costmap auf, damit der Roboter Abstand hält. Zu groß = kommt nicht durch Türen, zu klein = schrammt an Ecken." },
+    { "id": "c6", "front": "Planner oder Controller: Wer erzeugt `/cmd_vel`?", "back": "Der **Controller**. Der Planner berechnet nur den Weg; der Controller folgt ihm und gibt Geschwindigkeiten aus." },
+    { "id": "c7", "front": "Was ist ein Behavior Tree in Nav2?", "back": "Ein Baum aus Aktionen und Bedingungen, der den Ablauf steuert: Weg planen, folgen, bei Problemen Erholung versuchen, neu planen. Als XML-Datei anpassbar." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Welche Transformation liefert die Radodometrie?", "options": ["odom → base_link", "map → odom", "map → base_link", "base_link → laser"], "answer": 0, "explain": "Die Odometrie beschreibt die Bewegung seit dem Start. `map → odom` kommt von AMCL oder SLAM." },
+    { "id": "q2", "q": "Mit welchem Werkzeug speicherst du eine Karte?", "options": ["nav2_map_server map_saver_cli", "ros2 bag record", "slam_toolbox save_world", "gz sim -s"], "answer": 0, "explain": "`map_saver_cli -f <name>` speichert eine YAML- und eine Bilddatei." },
+    { "id": "q3", "q": "Der Roboter kommt nicht durch eine Tür, obwohl er passt. Was prüfst du zuerst?", "options": ["Inflation-Radius und Footprint", "Die WLAN-Stärke", "Die Akkuspannung", "Die ROS-Domain-ID"], "answer": 0, "explain": "Ist der Sicherheitsabstand zu groß, ist die Tür in der Costmap zu." },
+    { "id": "q4", "q": "Was machst du in RViz vor dem ersten Ziel mit AMCL?", "options": ["2D Pose Estimate setzen", "Karte löschen", "Nav2 neu installieren", "TF ausschalten"], "answer": 0, "explain": "AMCL braucht eine grobe Startposition, sonst sucht es an der falschen Stelle." },
+    { "id": "q5", "q": "Welcher Nav2-Baustein erzeugt den Weg von A nach B auf der globalen Karte?", "options": ["Planner", "Controller", "Map Server", "Lifecycle Manager"], "answer": 0, "explain": "Der Planner (z. B. NavFn oder Smac) plant; der Controller folgt dem Weg." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "sudo apt install ros-jazzy-navigation2 ros-jazzy-nav2-bringup", "what": "Installiert Nav2 und die Start-Dateien für ROS 2 Jazzy." },
+    { "id": "h2", "cmd": "ros2 launch nav2_bringup tb4_simulation_launch.py headless:=False", "what": "Startet eine fertige Simulation mit TurtleBot 4, Gazebo, RViz und Nav2.", "name": "headless = ohne Grafikfenster; False heißt mit Fenster." },
+    { "id": "h3", "cmd": "ros2 launch slam_toolbox online_async_launch.py", "what": "Startet SLAM Toolbox zum Kartieren während der Fahrt.", "name": "online = live, async = verarbeitet nur den neuesten Scan, wenn er zu langsam ist." },
+    { "id": "h4", "cmd": "ros2 run nav2_map_server map_saver_cli -f <name>", "what": "Speichert die aktuelle Karte als <name>.yaml und <name>.pgm.", "example": "ros2 run nav2_map_server map_saver_cli -f ~/maps/labor" },
+    { "id": "h5", "cmd": "ros2 launch nav2_bringup localization_launch.py map:=<karte.yaml>", "what": "Startet Map Server und AMCL mit einer gespeicherten Karte." },
+    { "id": "h6", "cmd": "ros2 launch nav2_bringup navigation_launch.py use_sim_time:=true", "what": "Startet Planner, Controller, Behaviors und BT Navigator." },
+    { "id": "h7", "cmd": "ros2 run tf2_tools view_frames", "what": "Zeichnet den TF-Baum als PDF. Erste Hilfe, wenn Nav2 über fehlende Transformationen klagt." },
+    { "id": "h8", "cmd": "ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \"{...}\"", "what": "Schickt ein Navigationsziel per Terminal statt RViz.", "example": "\"{pose: {header: {frame_id: map}, pose: {position: {x: 1.0, y: 0.5}, orientation: {w: 1.0}}}}\"" },
+    { "id": "h9", "cmd": "ros2 lifecycle get /<knoten>", "what": "Zeigt den Lebenszyklus-Zustand eines Nav2-Knotens (unconfigured, inactive, active).", "mnemonic": "Nav2-Knoten müssen erst aktiv sein, bevor sie arbeiten." }
+  ]
+}

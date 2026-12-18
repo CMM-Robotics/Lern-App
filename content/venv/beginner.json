@@ -1,0 +1,57 @@
+{
+  "id": "venv",
+  "level": "beginner",
+  "title": "Virtual Environments",
+  "stand": "2026-12-18",
+  "intro": "Eine **virtuelle Umgebung** ist ein eigener, abgeschotteter Python-Ordner pro Projekt: eigene Python-Version, eigene Pakete. So zerschießt das Update für Projekt A nicht Projekt B. Es gibt zwei Werkzeuge, die du kennen solltest: **venv** (in Python eingebaut, Pakete mit pip) und **Conda** (eigener Paketmanager, kann auch Python selbst und C-Bibliotheken installieren).",
+  "guide": [
+    {
+      "title": "Warum überhaupt?",
+      "body": "Ohne Umgebung landet jedes `pip install` im System-Python. Irgendwann braucht Projekt A `numpy 1.x` und Projekt B `numpy 2.x`, und eins geht kaputt.\n\nMit Umgebung:\n- jedes Projekt hat **seine eigenen Pakete** in festen Versionen,\n- du kannst eine Umgebung **wegwerfen und neu bauen**,\n- andere bekommen mit einer Liste (`requirements.txt` oder `environment.yml`) **genau deine Umgebung**.\n\nAuf neueren Linux-Systemen (z. B. Raspberry Pi OS, Ubuntu 24.04) verweigert `pip` sogar die Installation ins System-Python (Fehler `externally-managed-environment`). Eine Umgebung ist dort Pflicht."
+    },
+    {
+      "title": "venv: eingebaut und schlank",
+      "body": "```\npython3 -m venv .venv\nsource .venv/bin/activate      # Linux/macOS\n.venv\\Scripts\\activate         # Windows\npip install requests\ndeactivate\n```\nDer Ordner `.venv` liegt im Projekt und gehört **nicht** ins Git-Repository (in `.gitignore` eintragen). Aktiv erkennst du die Umgebung am Namen in Klammern vor dem Prompt: `(.venv) $`."
+    },
+    {
+      "title": "Conda: Umgebungen mit eigener Python-Version",
+      "body": "Conda verwaltet Umgebungen zentral (nicht im Projektordner) und installiert auch Nicht-Python-Sachen wie CUDA oder OpenCV-Bibliotheken.\n```\nconda create -n robo python=3.12\nconda activate robo\nconda install numpy\nconda deactivate\n```\nEmpfehlung: **Miniforge** statt dem großen Anaconda. Miniforge nutzt den freien Kanal `conda-forge`; der Standardkanal von Anaconda ist für größere Firmen kostenpflichtig."
+    },
+    {
+      "title": "Umgebung festhalten und nachbauen",
+      "body": "- venv/pip: `pip freeze > requirements.txt`, nachbauen mit `pip install -r requirements.txt`.\n- Conda: `conda env export > environment.yml`, nachbauen mit `conda env create -f environment.yml`.\n\nDie Liste kommt ins Git-Repository, die Umgebung selbst nicht."
+    },
+    {
+      "title": "Welche nehme ich wann?",
+      "body": "- **venv**: normale Python-Projekte, Skripte auf dem Raspberry Pi, Webzeug. Schnell und überall dabei.\n- **Conda**: Machine Learning, Data Science, wenn du eine bestimmte Python-Version oder kompilierte Bibliotheken brauchst.\n- **ROS 2**: nutzt das System-Python. Eine venv geht, braucht aber `--system-site-packages`, damit ROS-Pakete sichtbar bleiben. Conda und ROS 2 mischen macht oft Ärger.\n\nNicht mischen: in einer Conda-Umgebung erst `conda install`, dann erst `pip` für den Rest."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was ist eine virtuelle Umgebung?", "back": "Ein abgeschotteter Ordner mit eigenem Python und eigenen Paketen, nur für ein Projekt.", "mnemonic": "Eigene Werkzeugkiste pro Baustelle, statt alles in einen Keller zu werfen." },
+    { "id": "c2", "front": "Woran erkennst du, dass eine Umgebung aktiv ist?", "back": "Ihr Name steht in Klammern vor dem Prompt, z. B. `(.venv) $` oder `(robo) $`. Außerdem zeigt `which python` auf den Umgebungsordner." },
+    { "id": "c3", "front": "Was macht `activate` eigentlich?", "back": "Es stellt den Ordner der Umgebung vorne in die Variable `PATH`. Dadurch findet die Shell zuerst dessen `python` und `pip`. Mehr Magie ist es nicht." },
+    { "id": "c4", "front": "Was bedeutet der Fehler `externally-managed-environment`?", "back": "Das Betriebssystem verwaltet sein Python selbst und verbietet `pip install` hinein. Lösung: eine venv anlegen (oder `pipx` für Programme)." },
+    { "id": "c5", "front": "Gehört `.venv` ins Git-Repository?", "back": "Nein. Sie ist groß und rechnerabhängig. Ins Repository kommt nur die Liste: `requirements.txt` oder `environment.yml`.", "mnemonic": "Rezept einchecken, nicht den Kuchen." },
+    { "id": "c6", "front": "Was ist der Unterschied zwischen Conda und pip?", "back": "pip installiert nur Python-Pakete von PyPI. Conda installiert Pakete jeder Sprache (auch Python selbst, C-Bibliotheken, CUDA) und verwaltet Umgebungen." },
+    { "id": "c7", "front": "Was ist Miniforge?", "back": "Ein kleines Conda-Installationspaket, das standardmäßig den freien Community-Kanal `conda-forge` nutzt. Gute Wahl statt Anaconda." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Welcher Befehl legt eine venv im Ordner `.venv` an?", "options": ["python3 -m venv .venv", "pip install venv .venv", "venv create .venv", "conda venv .venv"], "answer": 0, "explain": "`-m venv` startet das eingebaute Modul `venv`, das Argument ist der Zielordner." },
+    { "id": "q2", "q": "Wie aktivierst du eine venv unter Linux?", "options": ["source .venv/bin/activate", ".venv/activate.exe", "python activate .venv", "cd .venv"], "answer": 0, "explain": "`source` führt das Skript in der aktuellen Shell aus, damit sich `PATH` dort ändert." },
+    { "id": "q3", "q": "Wie baut jemand deine Conda-Umgebung nach?", "options": ["conda env create -f environment.yml", "conda install environment.yml", "pip install -r environment.yml", "conda activate environment.yml"], "answer": 0, "explain": "`env create -f` liest die exportierte Datei und erstellt die Umgebung samt Paketen." },
+    { "id": "q4", "q": "Du brauchst für ein ML-Projekt Python 3.11, systemweit ist 3.12 installiert. Was passt am besten?", "options": ["conda create -n ml python=3.11", "python3 -m venv --python=3.11 ml", "pip install python==3.11", "sudo apt remove python3"], "answer": 0, "explain": "Conda kann eine beliebige Python-Version in die Umgebung installieren. venv nimmt immer das Python, mit dem du es startest." },
+    { "id": "q5", "q": "Was macht `pip freeze > requirements.txt`?", "options": ["Schreibt alle installierten Pakete mit Version in die Datei", "Verhindert weitere Installationen", "Löscht die Umgebung", "Aktualisiert alle Pakete"], "answer": 0, "explain": "`freeze` friert den Ist-Zustand als Liste `paket==version` ein." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "python3 -m venv .venv", "what": "Legt eine neue virtuelle Umgebung im Ordner .venv an.", "name": "-m module: führt ein Python-Modul als Programm aus.", "mnemonic": "Punkt vorn = versteckt, wie .git." },
+    { "id": "h2", "cmd": "source .venv/bin/activate", "what": "Aktiviert die venv in der aktuellen Shell.", "name": "source liest ein Skript in die laufende Shell ein; bin = binaries (Programme).", "example": "(.venv) $ which python" },
+    { "id": "h3", "cmd": "deactivate", "what": "Verlässt die aktive Umgebung (venv und alte Conda-Versionen)." },
+    { "id": "h4", "cmd": "pip install -r requirements.txt", "what": "Installiert alle Pakete aus der Liste.", "name": "-r requirement file." },
+    { "id": "h5", "cmd": "pip freeze > requirements.txt", "what": "Speichert alle installierten Pakete mit Version.", "name": "freeze = einfrieren des aktuellen Zustands." },
+    { "id": "h6", "cmd": "conda create -n <name> python=3.12", "what": "Erstellt eine Conda-Umgebung mit bestimmter Python-Version.", "name": "-n name.", "example": "conda create -n robo python=3.12 numpy" },
+    { "id": "h7", "cmd": "conda activate <name>  /  conda deactivate", "what": "Schaltet eine Conda-Umgebung ein bzw. aus." },
+    { "id": "h8", "cmd": "conda env list", "what": "Zeigt alle Conda-Umgebungen, die aktive mit Stern.", "mnemonic": "Stern = hier bist du." },
+    { "id": "h9", "cmd": "conda env export > environment.yml", "what": "Schreibt die aktive Umgebung als Rezept in eine Datei." },
+    { "id": "h10", "cmd": "conda env remove -n <name>", "what": "Löscht eine Conda-Umgebung komplett." }
+  ]
+}

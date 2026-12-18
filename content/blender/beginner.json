@@ -1,0 +1,58 @@
+{
+  "id": "blender",
+  "level": "beginner",
+  "title": "Blender",
+  "stand": "2026-12-18",
+  "intro": "**Blender** ist ein kostenloses 3D-Programm für Modellieren, Rendern und Animieren. Für die Robotik nützlich: Roboterteile und Gehäuse modellieren, **3D-Druck-Dateien** (STL) vorbereiten, **Meshes für URDF und Gazebo** erstellen und schöne Bilder oder Videos vom Projekt rendern. Blender lebt von Tastenkürzeln, deshalb ist die Spickliste hier besonders wichtig.",
+  "guide": [
+    {
+      "title": "Die Oberfläche",
+      "body": "- **3D-Viewport**: die Szene, in der du arbeitest.\n- **Outliner** (oben rechts): Liste aller Objekte.\n- **Properties** (unten rechts): Einstellungen von Objekt, Material, Modifiern, Render.\n- **Timeline** (unten): für Animation.\n\nNavigation: **Mittlere Maustaste** ziehen = drehen, **Shift + Mitte** = verschieben, **Mausrad** = zoomen. Zahlenblock: `1`, `3`, `7` = Ansicht von vorne, rechts, oben."
+    },
+    {
+      "title": "Object Mode und Edit Mode",
+      "body": "Mit **Tab** wechselst du zwischen:\n- **Object Mode**: ganze Objekte verschieben, drehen, skalieren.\n- **Edit Mode**: die Geometrie selbst bearbeiten: **Vertices** (Punkte, Taste `1`), **Edges** (Kanten, `2`), **Faces** (Flächen, `3`).\n\nDie drei Grundgriffe: **G** (grab, verschieben), **R** (rotate), **S** (scale). Danach **X/Y/Z** für eine Achse und eine Zahl für den genauen Wert: `G Z 2` schiebt 2 m nach oben."
+    },
+    {
+      "title": "Modellieren mit Extrude, Inset, Loop Cut",
+      "body": "- **E** (Extrude): Fläche herausziehen, z. B. aus einem Rechteck eine Platte.\n- **I** (Inset): Fläche nach innen versetzen, z. B. für einen Rand.\n- **Strg + R** (Loop Cut): Ring aus Kanten einfügen, um mehr Geometrie zu bekommen.\n- **Strg + B** (Bevel): Kanten abrunden.\n\n**Modifier** arbeiten zerstörungsfrei: **Mirror** (spiegeln), **Boolean** (Loch bohren, verbinden), **Solidify** (Wandstärke), **Array** (vervielfältigen)."
+    },
+    {
+      "title": "Maßstab und 3D-Druck",
+      "body": "- Blender rechnet in **Metern**. Für 3D-Druck unter Scene Properties → Units die Längeneinheit auf Millimeter stellen oder beim Export skalieren.\n- Vor dem Export **Strg + A → Scale** (Skalierung anwenden), sonst stimmen Maße und Modifier nicht.\n- Modelle müssen **wasserdicht** (manifold) sein: keine Löcher, keine doppelten Punkte (`M` → By Distance zusammenführen).\n- Export: File → Export → **STL** oder **3MF** für den Slicer."
+    },
+    {
+      "title": "Blender für ROS und Gazebo",
+      "body": "- URDF und Gazebo laden **Meshes** als **STL** (nur Form) oder **DAE/glTF/OBJ** (mit Farben).\n- Für Kollisionen einfache Formen nutzen (Quader, Zylinder) oder ein stark vereinfachtes Mesh (**Decimate**-Modifier), für die Optik das schöne Modell.\n- Der **Ursprung** (Origin) des Objekts wird zum Bezugspunkt im URDF-Link. Setzen mit Rechtsklick → Set Origin.\n- Achsen beachten: ROS nutzt **X vorne, Z oben**.\n\nRendern: **Eevee** (schnell, Echtzeit) oder **Cycles** (physikalisch korrekt, langsamer). `F12` rendert ein Bild."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Was ist der Unterschied zwischen Object Mode und Edit Mode?", "back": "**Object Mode**: ganze Objekte bewegen. **Edit Mode**: Punkte, Kanten und Flächen eines Objekts bearbeiten. Wechsel mit **Tab**." },
+    { "id": "c2", "front": "Wofür stehen G, R und S?", "back": "**G**rab (verschieben), **R**otate (drehen), **S**cale (skalieren). Danach X, Y oder Z für die Achse.", "mnemonic": "GRS: „Greif, Roll, Streck“." },
+    { "id": "c3", "front": "Was ist ein Modifier?", "back": "Eine zerstörungsfreie Operation auf einem Objekt, z. B. Mirror, Boolean, Solidify. Das Original bleibt erhalten, bis du den Modifier anwendest." },
+    { "id": "c4", "front": "Warum vor dem Export Strg + A → Scale?", "back": "Damit die Skalierung in die Geometrie übernommen wird. Sonst stehen im Objekt z. B. 0,1 als Faktor, und Exporter oder Modifier rechnen mit falschen Maßen." },
+    { "id": "c5", "front": "Was heißt manifold (wasserdicht)?", "back": "Das Mesh ist eine geschlossene Hülle ohne Löcher, freie Kanten oder doppelte Flächen. Nur so weiß der Slicer, was innen und außen ist." },
+    { "id": "c6", "front": "Eevee oder Cycles?", "back": "**Eevee**: schnell, wie eine Spiel-Engine. **Cycles**: Raytracing, realistischere Licht und Schatten, dafür langsamer." },
+    { "id": "c7", "front": "Woher kommt der Name Blender?", "back": "Nach dem Song „Blender“ der Schweizer Band Yello. Der Entwickler Ton Roosendaal hörte ihn, als er einen Namen suchte." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Wie verschiebst du ein Objekt genau 2 Meter nach oben?", "options": ["G, dann Z, dann 2", "S, dann Z, dann 2", "E, dann 2", "Strg + Z"], "answer": 0, "explain": "G = grab, Z = Achse nach oben, 2 = Wert. Enter bestätigt." },
+    { "id": "q2", "q": "Welcher Modifier bohrt ein Loch mit einem zweiten Objekt?", "options": ["Boolean (Difference)", "Mirror", "Array", "Subdivision Surface"], "answer": 0, "explain": "Boolean mit Difference zieht das zweite Objekt vom ersten ab." },
+    { "id": "q3", "q": "In welchem Format exportierst du für den 3D-Drucker?", "options": ["STL oder 3MF", "PNG", "MP4", "BLEND"], "answer": 0, "explain": "Slicer lesen STL oder 3MF. `.blend` ist nur Blenders eigenes Format." },
+    { "id": "q4", "q": "Welche Achse zeigt in ROS nach oben?", "options": ["Z", "Y", "X", "Keine"], "answer": 0, "explain": "ROS-Konvention (REP 103): X vorne, Y links, Z oben." },
+    { "id": "q5", "q": "Was macht Extrude (E)?", "options": ["Zieht ausgewählte Flächen oder Kanten heraus und erzeugt neue Geometrie", "Löscht Flächen", "Rendert ein Bild", "Spiegelt das Objekt"], "answer": 0, "explain": "Extrude ist das wichtigste Werkzeug, um aus einer Fläche Volumen zu machen." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "Tab", "what": "Wechselt zwischen Object Mode und Edit Mode." },
+    { "id": "h2", "cmd": "G / R / S", "what": "Verschieben, Drehen, Skalieren. Mit X/Y/Z auf eine Achse beschränken.", "name": "Grab, Rotate, Scale.", "example": "R Z 90 → 90° um die Hochachse drehen" },
+    { "id": "h3", "cmd": "E", "what": "Extrude: Auswahl herausziehen (Edit Mode)." },
+    { "id": "h4", "cmd": "Strg + R", "what": "Loop Cut: neuen Kantenring einfügen.", "mnemonic": "R wie Ring." },
+    { "id": "h5", "cmd": "Strg + B", "what": "Bevel: Kanten abschrägen oder abrunden.", "name": "Bevel = Fase." },
+    { "id": "h6", "cmd": "Shift + A", "what": "Neues Objekt hinzufügen (Würfel, Zylinder, …).", "name": "A wie add." },
+    { "id": "h7", "cmd": "Strg + A", "what": "Apply-Menü: Skalierung, Drehung oder Position in die Geometrie übernehmen.", "name": "A wie apply." },
+    { "id": "h8", "cmd": "N", "what": "Seitenleiste mit genauen Maßen, Position und Drehung ein- und ausblenden." },
+    { "id": "h9", "cmd": "Numpad 1 / 3 / 7 / 0", "what": "Ansicht vorne / rechts / oben / Kamera. Mit Strg die Gegenseite.", "mnemonic": "Wie auf der Uhr: 7 oben links, 1 unten links, 3 unten rechts." },
+    { "id": "h10", "cmd": "F3", "what": "Suche nach jedem Befehl. Rettung, wenn man ein Kürzel vergessen hat." },
+    { "id": "h11", "cmd": "F12", "what": "Rendert das aktuelle Bild aus der Kamera." }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "gazebo",
+  "level": "beginner",
+  "title": "Gazebo",
+  "stand": "2026-12-18",
+  "intro": "**Gazebo** ist ein 3D-Robotersimulator mit Physik, Sensoren und Welten. Du testest deinen Roboter dort, bevor echte Hardware kaputtgeht: Lidar, Kamera, IMU und Motoren werden simuliert, und ROS 2 merkt kaum einen Unterschied zum echten Roboter. Gazebo und ROS 2 kommen in passenden Paaren: **ROS 2 Jazzy ↔ Gazebo Harmonic**, **ROS 2 Lyrical ↔ Gazebo Jetty**.",
+  "guide": [
+    {
+      "title": "Gazebo Classic und das neue Gazebo",
+      "body": "- **Gazebo Classic** (Befehl `gazebo`, Versionen bis 11): seit Januar 2025 am Ende, nicht mehr nutzen.\n- **Gazebo** (früher „Ignition“, Befehl `gz`): der Nachfolger mit Versionsnamen in alphabetischer Reihenfolge: Fortress, Garden, Harmonic, Ionic, Jetty.\n\nIn alten Anleitungen stehen oft `ign` oder `ignition`. Das ist dasselbe Projekt, nur alter Name.\n\nEmpfehlung: die Kombination nehmen, die zu deiner ROS-2-Version passt, dann klappt die Installation per apt: `sudo apt install ros-jazzy-ros-gz`."
+    },
+    {
+      "title": "Welten und Modelle im SDF-Format",
+      "body": "Gazebo beschreibt alles in **SDF** (Simulation Description Format, XML):\n- **world**: Boden, Licht, Schwerkraft, Physik-Einstellungen, Modelle.\n- **model**: ein Objekt aus **links** (Körper mit Masse und Form) und **joints** (Gelenke dazwischen).\n- **plugins**: bringen Verhalten rein, z. B. Differentialantrieb oder Sensoren.\n\nROS nutzt für Roboter meist **URDF**. Gazebo kann URDF lesen und wandelt es intern in SDF um."
+    },
+    {
+      "title": "Die Simulation starten",
+      "body": "```\ngz sim shapes.sdf          # Beispielwelt öffnen\ngz sim -r empty.sdf        # sofort laufen lassen\ngz sim -s -r welt.sdf      # nur Server, ohne Grafik\n```\nIm Fenster startet der Play-Knopf unten links die Physik. Ohne `-r` ist die Simulation pausiert. Der **Real Time Factor** unten rechts zeigt, wie schnell simuliert wird (1,0 = Echtzeit)."
+    },
+    {
+      "title": "Brücke zu ROS 2",
+      "body": "Gazebo hat **eigene Topics** und Nachrichten (`gz.msgs`). Die **ros_gz_bridge** übersetzt zwischen beiden Welten:\n```\nros2 run ros_gz_bridge parameter_bridge \\\n  /cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist\n```\nDas Zeichen bestimmt die Richtung:\n- `@` beide Richtungen\n- `]` nur ROS → Gazebo\n- `[` nur Gazebo → ROS\n\nMehrere Topics schreibt man besser in eine YAML-Datei."
+    },
+    {
+      "title": "Typischer Ablauf mit eigenem Roboter",
+      "body": "1. Roboter als URDF/Xacro beschreiben (mit Masse und Trägheit, sonst fällt er durch den Boden oder fliegt weg).\n2. Gazebo per Launch-Datei starten: `ros2 launch ros_gz_sim gz_sim.launch.py gz_args:=empty.sdf`\n3. Roboter einsetzen: `ros2 run ros_gz_sim create -topic robot_description`\n4. Bridge für `/cmd_vel`, `/odom`, `/scan`, `/tf`, `/clock` starten.\n5. In ROS 2 `use_sim_time:=true` setzen, damit alle Knoten die Simulationszeit nutzen.\n6. Mit RViz und `teleop_twist_keyboard` testen."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Welche Gazebo-Version gehört zu ROS 2 Jazzy?", "back": "**Gazebo Harmonic**. Zu ROS 2 Lyrical gehört Gazebo Jetty.", "mnemonic": "Jazzy und Harmonic: beides Musik." },
+    { "id": "c2", "front": "Was ist der Unterschied zwischen URDF und SDF?", "back": "URDF beschreibt nur einen Roboter (ROS-Standard). SDF beschreibt ganze Welten mit mehreren Modellen, Licht und Physik (Gazebo-Standard)." },
+    { "id": "c3", "front": "Wofür ist die ros_gz_bridge?", "back": "Sie übersetzt Nachrichten zwischen Gazebo-Topics (`gz.msgs`) und ROS-2-Topics, z. B. `/cmd_vel` hin und `/scan` zurück." },
+    { "id": "c4", "front": "Was bewirkt `use_sim_time:=true`?", "back": "ROS-2-Knoten nehmen die Zeit vom Topic `/clock` aus der Simulation statt der Uhr des Rechners. Sonst passen Zeitstempel nicht zusammen und TF meckert." },
+    { "id": "c5", "front": "Was ist der Real Time Factor?", "back": "Verhältnis von Simulationszeit zu echter Zeit. 1,0 = Echtzeit, 0,5 = halb so schnell (Rechner zu langsam oder Welt zu komplex)." },
+    { "id": "c6", "front": "Warum fällt ein Roboter in Gazebo durch den Boden oder zittert?", "back": "Meist fehlen `<inertial>`-Angaben (Masse, Trägheit) oder `<collision>`-Formen in der URDF. Ohne sie kann die Physik nicht richtig rechnen." },
+    { "id": "c7", "front": "Woher kommt der Name Gazebo?", "back": "Gazebo heißt Pavillon: ein Ort im Garten, von dem aus man die Umgebung beobachtet. Der frühere Name Ignition (Zündung) wurde 2022 wegen Markenrechten aufgegeben." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Mit welchem Befehl startest du das aktuelle Gazebo?", "options": ["gz sim", "gazebo --classic", "ros2 gazebo", "ign start"], "answer": 0, "explain": "Das neue Gazebo wird über `gz sim` gestartet. `gazebo` war Gazebo Classic, `ign` der alte Name." },
+    { "id": "q2", "q": "Was bedeutet `]` in `/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist`?", "options": ["Nur von ROS nach Gazebo", "Nur von Gazebo nach ROS", "In beide Richtungen", "Topic ist deaktiviert"], "answer": 0, "explain": "`@` = beide Richtungen, `]` = ROS → Gazebo, `[` = Gazebo → ROS." },
+    { "id": "q3", "q": "Welche Angabe fehlt, wenn ein Modell zittert oder wegfliegt?", "options": ["Masse und Trägheit (inertial)", "Die Farbe", "Der Name des Autors", "Die Lizenz"], "answer": 0, "explain": "Die Physik braucht Masse und Trägheitsmatrix jedes Links." },
+    { "id": "q4", "q": "Was macht die Option `-r` bei `gz sim -r welt.sdf`?", "options": ["Startet die Simulation sofort", "Lädt die Welt neu", "Nimmt ein Video auf", "Startet ohne Physik"], "answer": 0, "explain": "`-r` = run. Ohne sie wartet Gazebo pausiert auf den Play-Knopf." },
+    { "id": "q5", "q": "Welches Topic liefert die Simulationszeit an ROS 2?", "options": ["/clock", "/time", "/tf", "/sim"], "answer": 0, "explain": "Über die Bridge kommt `/clock` von Gazebo; Knoten mit `use_sim_time` nutzen es." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "gz sim <welt.sdf>", "what": "Startet Gazebo mit einer Welt.", "example": "gz sim -r shapes.sdf" },
+    { "id": "h2", "cmd": "gz sim -s -r <welt.sdf>", "what": "Nur den Simulationsserver ohne Grafik starten, z. B. auf dem Pi oder in Docker.", "name": "-s server, -r run." },
+    { "id": "h3", "cmd": "gz topic -l", "what": "Listet alle Gazebo-Topics.", "name": "-l list." },
+    { "id": "h4", "cmd": "gz topic -e -t <topic>", "what": "Zeigt die Nachrichten auf einem Gazebo-Topic.", "name": "-e echo, -t topic.", "mnemonic": "Wie ros2 topic echo, nur für Gazebo." },
+    { "id": "h5", "cmd": "sudo apt install ros-jazzy-ros-gz", "what": "Installiert die passende Gazebo-Version samt Brücke zu ROS 2 Jazzy." },
+    { "id": "h6", "cmd": "ros2 launch ros_gz_sim gz_sim.launch.py gz_args:=<welt>", "what": "Startet Gazebo aus ROS 2 heraus.", "example": "ros2 launch ros_gz_sim gz_sim.launch.py gz_args:=\"-r empty.sdf\"" },
+    { "id": "h7", "cmd": "ros2 run ros_gz_sim create -topic robot_description", "what": "Setzt den Roboter aus der URDF auf dem Topic robot_description in die laufende Welt." },
+    { "id": "h8", "cmd": "ros2 run ros_gz_bridge parameter_bridge <topic>@<ros-typ>@<gz-typ>", "what": "Verbindet ein Topic zwischen ROS 2 und Gazebo.", "example": "ros2 run ros_gz_bridge parameter_bridge /scan@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan" },
+    { "id": "h9", "cmd": "ros2 run teleop_twist_keyboard teleop_twist_keyboard", "what": "Fährt den simulierten Roboter mit der Tastatur über /cmd_vel." }
+  ]
+}

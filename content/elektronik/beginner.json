@@ -1,0 +1,58 @@
+{
+  "id": "elektronik",
+  "level": "beginner",
+  "title": "Elektronik",
+  "stand": "2026-12-18",
+  "intro": "Elektronik-Grundlagen brauchst du, sobald du Sensoren anschließt, LEDs schaltest oder Motoren versorgst. Mit **Spannung, Strom, Widerstand** und ein paar Bauteilen (Widerstand, LED, Diode, Kondensator, Transistor) verstehst du die meisten Schaltungen auf Robotik-Platinen und kannst sie mit dem **Multimeter** prüfen.",
+  "guide": [
+    {
+      "title": "Spannung, Strom, Widerstand",
+      "body": "- **Spannung U** (Volt, V): der „Druck“, der Elektronen antreibt.\n- **Strom I** (Ampere, A): wie viel fließt.\n- **Widerstand R** (Ohm, Ω): wie stark der Fluss gebremst wird.\n\n**Ohmsches Gesetz:** `U = R · I`. Leistung: `P = U · I` (Watt).\n\nWasser-Bild: Spannung = Wasserdruck, Strom = Durchfluss, Widerstand = enges Rohr."
+    },
+    {
+      "title": "Reihe und parallel, Spannungsteiler",
+      "body": "- **Reihe**: Widerstände addieren sich, derselbe Strom fließt durch alle, die Spannung teilt sich auf.\n- **Parallel**: An allen liegt dieselbe Spannung, der Strom teilt sich auf. Gesamtwiderstand wird kleiner.\n\n**Spannungsteiler** aus zwei Widerständen: `U_aus = U_ein · R2 / (R1 + R2)`. Beispiel: 5-V-Signal auf 3,3 V für einen ESP32 oder Pi mit R1 = 1 kΩ, R2 = 2 kΩ."
+    },
+    {
+      "title": "Die wichtigsten Bauteile",
+      "body": "- **Widerstand**: begrenzt Strom. Wert über Farbringe.\n- **LED**: leuchtet nur in einer Richtung, langes Bein = Anode (+). **Immer mit Vorwiderstand.**\n- **Diode**: lässt Strom nur in eine Richtung. Als **Freilaufdiode** schützt sie vor Spannungsspitzen von Motoren und Relais.\n- **Kondensator**: speichert kurz Energie, glättet Spannung. Elkos haben eine Polung!\n- **Transistor / MOSFET**: elektronischer Schalter. Ein kleiner Steuerstrom (vom Mikrocontroller) schaltet einen großen Laststrom."
+    },
+    {
+      "title": "LED-Vorwiderstand berechnen",
+      "body": "`R = (U_Versorgung − U_LED) / I_LED`\n\nBeispiel: 5 V, rote LED (ca. 2 V), 10 mA:\n`R = (5 − 2) / 0,010 = 300 Ω` → nächster Normwert **330 Ω**.\n\nImmer zum nächstgrößeren Normwert runden. Lieber etwas dunkler als kaputt."
+    },
+    {
+      "title": "Messen mit dem Multimeter",
+      "body": "- **Spannung**: parallel messen, Schalter auf V (Gleichspannung: V mit gerader Linie). Rot an +, Schwarz an GND.\n- **Strom**: **in Reihe** messen, Stromkreis auftrennen, rote Leitung in die A- bzw. mA-Buchse. Vorsicht: Im Strommodus parallel an eine Spannungsquelle = Kurzschluss, Sicherung im Gerät brennt.\n- **Widerstand**: nur **ohne Strom** messen.\n- **Durchgang** (Piepton): Kabelbruch oder Kurzschluss finden.\n\nNach dem Strommessen die rote Leitung sofort zurück in die V-Buchse stecken."
+    }
+  ],
+  "cards": [
+    { "id": "c1", "front": "Wie lautet das Ohmsche Gesetz?", "back": "`U = R · I`. Umgestellt: `I = U / R`, `R = U / I`.", "mnemonic": "URI: U steht oben, R und I unten nebeneinander im Dreieck." },
+    { "id": "c2", "front": "Warum braucht eine LED einen Vorwiderstand?", "back": "Eine LED begrenzt den Strom nicht selbst. Ohne Widerstand steigt der Strom, bis die LED (oder der Pin) durchbrennt." },
+    { "id": "c3", "front": "Welches Bein einer LED ist Plus?", "back": "Das **lange** Bein ist die Anode (+). Die Kathode (−) ist kürzer und auf der abgeflachten Seite des Gehäuses.", "mnemonic": "Kathode = Kurz = Kante." },
+    { "id": "c4", "front": "Wozu dient eine Freilaufdiode an einem Motor oder Relais?", "back": "Beim Abschalten erzeugt die Spule eine hohe Gegenspannung. Die Diode leitet sie ab und schützt Transistor und Mikrocontroller." },
+    { "id": "c5", "front": "Was macht ein MOSFET in einer Mikrocontroller-Schaltung?", "back": "Er ist ein Schalter: Eine kleine Spannung am Gate schaltet einen großen Strom zwischen Drain und Source, z. B. für LED-Streifen oder Motoren." },
+    { "id": "c6", "front": "Was passiert bei Widerständen in Reihe?", "back": "Sie addieren sich: `R_ges = R1 + R2`. Derselbe Strom fließt durch alle." },
+    { "id": "c7", "front": "Wofür ist ein Kondensator nahe an einem Chip (100 nF)?", "back": "Als **Abblockkondensator**: Er liefert kurze Stromspitzen direkt am Chip und filtert Störungen auf der Versorgung." },
+    { "id": "c8", "front": "Wie misst man Strom mit dem Multimeter?", "back": "In **Reihe**: Stromkreis auftrennen und das Messgerät dazwischen schalten. Spannung misst man parallel." }
+  ],
+  "quiz": [
+    { "id": "q1", "q": "Wie viel Strom fließt bei 5 V durch 1 kΩ?", "options": ["5 mA", "5 A", "0,5 mA", "50 mA"], "answer": 0, "explain": "I = U / R = 5 V / 1000 Ω = 0,005 A = 5 mA." },
+    { "id": "q2", "q": "Welcher Vorwiderstand passt für eine LED (2 V, 10 mA) an 5 V?", "options": ["330 Ω", "33 Ω", "3,3 kΩ", "Gar keiner"], "answer": 0, "explain": "(5 − 2) / 0,01 = 300 Ω, nächster Normwert nach oben: 330 Ω." },
+    { "id": "q3", "q": "Zwei 1-kΩ-Widerstände parallel ergeben …", "options": ["500 Ω", "2 kΩ", "1 kΩ", "0 Ω"], "answer": 0, "explain": "Zwei gleiche parallel = halber Wert. Allgemein: 1/R = 1/R1 + 1/R2." },
+    { "id": "q4", "q": "Wie misst du Spannung an einem Bauteil?", "options": ["Parallel zum Bauteil", "In Reihe mit dem Bauteil", "Ohne Strom im Kreis", "Mit der roten Leitung in der A-Buchse"], "answer": 0, "explain": "Spannung = Unterschied zwischen zwei Punkten, also parallel messen." },
+    { "id": "q5", "q": "Welche Leistung hat ein Motor bei 12 V und 2 A?", "options": ["24 W", "6 W", "14 W", "0,17 W"], "answer": 0, "explain": "P = U · I = 12 V · 2 A = 24 W." },
+    { "id": "q6", "q": "Was ist beim Elektrolytkondensator (Elko) besonders wichtig?", "options": ["Die richtige Polung", "Die Farbe", "Er darf nie geladen werden", "Er muss parallel zur LED"], "answer": 0, "explain": "Falsch gepolt kann ein Elko heiß werden und platzen. Der Streifen markiert Minus." }
+  ],
+  "cheats": [
+    { "id": "h1", "cmd": "U = R · I", "what": "Ohmsches Gesetz.", "name": "Nach Georg Simon Ohm, deutscher Physiker." },
+    { "id": "h2", "cmd": "P = U · I", "what": "Elektrische Leistung in Watt.", "name": "Watt nach James Watt, Dampfmaschinen-Erfinder." },
+    { "id": "h3", "cmd": "R_LED = (U − U_LED) / I", "what": "Vorwiderstand für eine LED.", "example": "(3,3 − 2) / 0,005 = 260 Ω → 270 Ω" },
+    { "id": "h4", "cmd": "U_aus = U_ein · R2 / (R1 + R2)", "what": "Spannungsteiler, R2 liegt gegen GND.", "example": "5 V · 2k / (1k + 2k) = 3,33 V" },
+    { "id": "h5", "cmd": "R_reihe = R1 + R2", "what": "Widerstände in Reihe addieren." },
+    { "id": "h6", "cmd": "1/R_par = 1/R1 + 1/R2", "what": "Widerstände parallel. Bei zwei gleichen: halber Wert." },
+    { "id": "h7", "cmd": "Farbcode: schwarz 0, braun 1, rot 2, orange 3, gelb 4, grün 5, blau 6, violett 7, grau 8, weiß 9", "what": "Werte der Farbringe auf Widerständen. Die ersten Ringe sind Ziffern, dann der Multiplikator.", "example": "braun-schwarz-rot = 1, 0, ×100 = 1 kΩ", "mnemonic": "Schwarz bis Weiß: dunkel zu hell, rot bis violett wie der Regenbogen." },
+    { "id": "h8", "cmd": "k, M, m, µ, n", "what": "Vorsilben: kilo ×1000, Mega ×1 000 000, milli ÷1000, mikro ÷1 000 000, nano ÷1 000 000 000.", "example": "4k7 = 4,7 kΩ; 100n = 100 nF" },
+    { "id": "h9", "cmd": "V⎓  /  V~", "what": "Multimeter: Gleichspannung (DC) bzw. Wechselspannung (AC).", "name": "DC = direct current, AC = alternating current." }
+  ]
+}
