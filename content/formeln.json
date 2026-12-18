@@ -43,6 +43,9 @@
      "id": "akku-energie",
      "art": "fuehrt-zu"
     }
+   ],
+   "alias": [
+    "Q = I · t"
    ]
   },
   {
@@ -91,6 +94,11 @@
      "id": "drahtwiderstand",
      "art": "fuehrt-zu"
     }
+   ],
+   "alias": [
+    "I = U / R",
+    "R = U / I",
+    "U = I · R"
    ]
   },
   {
@@ -139,6 +147,9 @@
      "id": "strom",
      "art": "folgt-aus"
     }
+   ],
+   "alias": [
+    "P = I · U"
    ]
   },
   {
@@ -194,6 +205,11 @@
      "id": "leistung-spannung",
      "art": "geschwister"
     }
+   ],
+   "alias": [
+    "P = I² · R",
+    "P = I^2 · R",
+    "P = R · I^2"
    ]
   },
   {
@@ -248,6 +264,9 @@
      "id": "leistung-widerstand",
      "art": "geschwister"
     }
+   ],
+   "alias": [
+    "P = U^2 / R"
    ]
   },
   {
@@ -293,6 +312,10 @@
      "id": "akku-energie",
      "art": "geschwister"
     }
+   ],
+   "alias": [
+    "t = E / P",
+    "P = E / t"
    ]
   },
   {
@@ -339,6 +362,9 @@
      "id": "energie",
      "art": "geschwister"
     }
+   ],
+   "alias": [
+    "E = U · Q"
    ]
   },
   {
@@ -518,6 +544,9 @@
      "id": "parallelschaltung",
      "art": "geschwister"
     }
+   ],
+   "alias": [
+    "R_ges = R1 + R2"
    ]
   },
   {
@@ -571,6 +600,9 @@
      "id": "reihenschaltung",
      "art": "geschwister"
     }
+   ],
+   "alias": [
+    "1/R_ges = 1/R1 + 1/R2"
    ]
   },
   {
@@ -618,6 +650,9 @@
      "id": "ohm",
      "art": "folgt-aus"
     }
+   ],
+   "alias": [
+    "U_a = U_e · R2 / (R1 + R2)"
    ]
   },
   {
@@ -661,6 +696,9 @@
      "id": "zeitkonstante",
      "art": "fuehrt-zu"
     }
+   ],
+   "alias": [
+    "C = Q / U"
    ]
   },
   {
@@ -710,6 +748,9 @@
      "id": "ohm",
      "art": "folgt-aus"
     }
+   ],
+   "alias": [
+    "τ = RC"
    ]
   },
   {
@@ -801,6 +842,9 @@
      "id": "leistung-spannung",
      "art": "folgt-aus"
     }
+   ],
+   "alias": [
+    "U_rms = Û / √2"
    ]
   }
  ]

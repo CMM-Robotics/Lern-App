@@ -10,6 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
+const APP_STAND = 'v9 · 18. Dezember'; // mit CACHE in sw.js hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -219,7 +220,7 @@ function inline(s) {
   const html = esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
   return typeof Formeln !== 'undefined' ? Formeln.ersetze(html) : html; // {f:id} → Formel mit ❗
 }
-const formelZeile = feld => (typeof Formeln !== 'undefined' ? Formeln.zeile(feld) : '');
+const formelZeile = (feld, text) => (typeof Formeln !== 'undefined' ? Formeln.zeile(feld, text) : '');
 const formelnNeu = () => (typeof Formeln !== 'undefined' ? Formeln.laden(packs) : Promise.resolve());
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function setHeader(title, backTo) {
@@ -284,7 +285,8 @@ async function viewHome() {
     <button class="btn" data-go="#/module">📦 Module verwalten und hinzufügen</button>
     <button class="btn" data-go="#/kommentare" style="margin-top:10px">💬 Meine Kommentare zur App (${typeof Kommentare !== 'undefined' ? Kommentare.anzahl() : 0})</button>
     <button class="btn" data-go="#/daten" style="margin-top:10px">Fortschritt sichern oder zurücksetzen</button>
-    <p class="muted small" style="margin-top:14px">Alles bleibt auf diesem Gerät. Graue Themen sind geplant. Neue Module kommen automatisch mit Updates der App oder per Link unter „Module“.</p>`);
+    <p class="muted small" style="margin-top:14px">Alles bleibt auf diesem Gerät. Graue Themen sind geplant. Neue Module kommen automatisch mit Updates der App oder per Link unter „Module“.</p>
+    <p class="muted small">App-Stand ${esc(APP_STAND)}</p>`);
 }
 
 /* Topics nach Kategorie, in der Reihenfolge der Kategorien. */
@@ -347,7 +349,7 @@ async function viewTopic(id, tab = 'leitfaden') {
       const rows = (c.cheats || []).filter(x => !ql || JSON.stringify(x).toLowerCase().includes(ql));
       document.getElementById('list').innerHTML = rows.map(x => `<div class="card cheat">
         <div class="cmd mono">${esc(x.cmd)}</div>
-        <div>${esc(x.what)}</div>${formelZeile(x.formel)}
+        <div>${esc(x.what)}</div>${formelZeile(x.formel, x.cmd)}
         <div class="detail">
           ${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}
           ${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}
@@ -422,7 +424,7 @@ function runSession(queue, restartHash, header) {
     const x = it.data;
     const front = it.kind === 'cheat' ? `Was macht <span class="mono">${esc(x.cmd)}</span>?` : inline(x.front);
     const back = it.kind === 'cheat'
-      ? `<div>${esc(x.what)}</div>${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}`
+      ? `<div>${esc(x.what)}</div>${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel, x.cmd)}`
       : `<div>${md(x.back)}</div>${x.figur && typeof Anschauung !== 'undefined' ? '<div class="fig" data-fig="0"></div>' : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}`;
     h(top + `<div class="card flash" id="fc"><div class="front">${front}</div><div class="muted small tap">Tippen zum Umdrehen</div></div><div id="ans"></div>`);
     document.getElementById('fc').onclick = e => {
@@ -566,7 +568,14 @@ window.addEventListener('hashchange', route);
 (async function start() {
   renderStreak();
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service Worker:', err));
+    // Neue App-Version: Der neue Service Worker übernimmt sofort, die Seite lädt sich einmal neu.
+    const hatteAlten = !!navigator.serviceWorker.controller;
+    let neuGeladen = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hatteAlten && !neuGeladen) { neuGeladen = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+    }).catch(err => console.warn('Service Worker:', err));
   }
   try { await loadTopics(); await formelnNeu(); setTimeout(warmCache, 1500); } catch (e) { h(`<div class="card"><h3>Inhalte nicht gefunden</h3><p class="muted small">${esc(e.message)}</p></div>`); return; }
   route();

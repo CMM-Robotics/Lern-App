@@ -155,5 +155,12 @@ const Kommentare = (() => {
 
   document.addEventListener('DOMContentLoaded', baue);
   if (document.readyState !== 'loading') baue();
-  return { ansicht, anzahl: () => load().length, schliesse: () => $panel && schliesse() };
+  /* Von anderen Teilen der App: einen Kommentar direkt speichern (z. B. „Erklärung wünschen“ bei Formeln). */
+  function merke(text, stelle, artK = 'idee') {
+    const list = load();
+    list.push(Object.assign({ id: Date.now().toString(36), zeit: stamp(), art: artK, text, stelle: stelle || '' }, ort(), { erledigt: false }));
+    save(list);
+    return true;
+  }
+  return { ansicht, merke, anzahl: () => load().length, schliesse: () => $panel && schliesse() };
 })();
