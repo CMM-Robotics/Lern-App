@@ -61,7 +61,6 @@ Formeln mit ausführlicher Erklärung. In der App ist jede verknüpfte Formel an
 - Verweis im Text (Leitfaden, Karten, Quiz): `{f:<id>}` statt der Formel in Backticks. Die App zeigt die Formel antippbar.
 - An Karten, Quizfragen und Spicklisten-Einträgen: Feld `formel` mit einer `id` oder einer Liste von `id`s.
 - `verwandt.art`: `folgt-aus` (entsteht aus), `geschwister` (gleiche Größe anders ausgedrückt), `fuehrt-zu`, `spezialfall`, `analog`. Die Gegenrichtung ergänzt die App selbst, also nur eine Richtung eintragen.
-- Formelsatz (`formelsatz.js`): Formeln werden als MathML gesetzt. Schreibweise: `a_b` oder `a_{bc}` = Index, `R1` = R mit Index 1, `a^b` oder `a^{bc}` und ², ³ = Hochzahl, `a / b` = Bruch (Zähler ist das Produkt links davon, Klammern um Zähler und Nenner fallen weg), `√x` oder `√(…)` = Wurzel, Wörter ab drei Buchstaben stehen als Text.
 - Formeln aus Vorlesungsunterlagen kommen ins Modulpaket: Feld `formeln` (gleiches Format), im Modulordner als `formeln.json`, `werkzeuge/modulpaket.py` übernimmt sie.
 
 ## Befehlsbaum (`tree.json`) und Terminal-Szenarien

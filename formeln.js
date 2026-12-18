@@ -9,8 +9,6 @@
 const Formeln = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const mdx = s => (typeof md === 'function' ? md(s) : `<p>${esc(s)}</p>`);
-  /* Formel gesetzt (Brüche, Indizes) über formelsatz.js, sonst als Text. */
-  const satz = (text, block) => (typeof Formelsatz !== 'undefined' && Formelsatz.setze(text, block)) || esc(text);
   let alle = new Map();
   /* Verknüpfungsarten: Text aus Sicht der geöffneten Formel und die Gegenrichtung. */
   const ARTEN = {
@@ -76,8 +74,8 @@ const Formeln = (() => {
     const text = unesc(inner);
     if (!istFormel(text) && !finde(text).length) return null;
     const ids = finde(text);
-    if (ids.length) return `<button type="button" class="fchip" data-formel="${esc(ids[0])}" title="Erklärung öffnen"><span class="fchip-f">${satz(text)}</span></button>`;
-    return `<button type="button" class="fchip neu" data-formel-neu="${esc(text)}" title="Noch keine ausführliche Erklärung"><span class="fchip-f">${satz(text)}</span></button>`;
+    if (ids.length) return `<button type="button" class="fchip" data-formel="${esc(ids[0])}" title="Erklärung öffnen"><span class="fchip-f">${inner}</span></button>`;
+    return `<button type="button" class="fchip neu" data-formel-neu="${esc(text)}" title="Noch keine ausführliche Erklärung"><span class="fchip-f">${inner}</span></button>`;
   }
 
   const get = id => alle.get(id);
@@ -87,7 +85,7 @@ const Formeln = (() => {
   function chip(id) {
     const f = alle.get(id);
     if (!f) return `<code>${esc(id)}</code>`;
-    return `<button type="button" class="fchip" data-formel="${esc(id)}" title="Erklärung öffnen"><span class="fchip-f">${satz(f.formel)}</span></button>`;
+    return `<button type="button" class="fchip" data-formel="${esc(id)}" title="Erklärung öffnen"><span class="fchip-f">${esc(f.formel)}</span></button>`;
   }
   /* Im Text: {f:id} ersetzen. Wird nach dem Escapen angewendet, darum nur auf die Klammerform. */
   const ersetze = html => String(html).replace(/\{f:([a-z0-9-]{1,60})\}/g, (_, id) => chip(id))
@@ -130,7 +128,7 @@ const Formeln = (() => {
     }).join('');
     $panel.innerHTML = `<div class="fx-head">
         ${verlauf.length > 1 ? '<button type="button" class="fx-back" aria-label="Zurück">‹</button>' : ''}
-        <div class="fx-titel"><div class="fx-formel">${satz(f.formel)}</div><div class="muted small">${esc(f.name || '')}</div></div>
+        <div class="fx-titel"><div class="fx-formel mono">${esc(f.formel)}</div><div class="muted small">${esc(f.name || '')}</div></div>
         <button type="button" class="fx-x" aria-label="Schließen">✕</button></div>
       <div class="fx-body">
         ${f.kurz ? `<p class="fx-kurz">${esc(f.kurz)}</p>` : ''}
@@ -148,8 +146,6 @@ const Formeln = (() => {
     $panel.querySelector('.fx-x').onclick = schliesse;
     const back = $panel.querySelector('.fx-back');
     if (back) back.onclick = () => { verlauf.pop(); const prev = verlauf.pop(); oeffne(prev, true); };
-    // Zwischenschritte in der Herleitung: gesetzt, aber nicht als „Erklärung wünschen“ antippbar
-    $panel.querySelectorAll('.fx-body .fchip.neu').forEach(b => { const sp = document.createElement('span'); sp.className = 'fsatz'; sp.innerHTML = b.innerHTML; b.replaceWith(sp); });
     const fig = $panel.querySelector('#fx-fig');
     if (fig) Anschauung.mount(fig, f.figur);
     $bg.hidden = false; $panel.hidden = false;
@@ -163,7 +159,7 @@ const Formeln = (() => {
       const sym = new Set((f.groessen || []).map(g => g.sym));
       return [...sym].some(x => x.length <= 3 && new RegExp(`(^|[^\\wÀ-ž])${x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^\\wÀ-ž]|$)`).test(text));
     }).slice(0, 6);
-    $panel.innerHTML = `<div class="fx-head"><div class="fx-titel"><div class="fx-formel">${satz(text)}</div><div class="muted small">Noch ohne ausführliche Erklärung</div></div>
+    $panel.innerHTML = `<div class="fx-head"><div class="fx-titel"><div class="fx-formel mono">${esc(text)}</div><div class="muted small">Noch ohne ausführliche Erklärung</div></div>
         <button type="button" class="fx-x" aria-label="Schließen">✕</button></div>
       <div class="fx-body"><p class="fx-kurz">Zu dieser Formel gibt es noch keine ausführliche Erklärung. Tippe auf „Erklärung wünschen“, dann landet sie auf der Liste für das nächste Update.</p>
         <button type="button" class="btn primary" id="fx-wunsch">💡 Erklärung wünschen</button><p class="small muted" id="fx-msg"></p>
