@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v13 · 18. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v14 · 18. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -173,6 +173,20 @@ async function installFromUrl(url) {
   return installPack(await r.json(), url);
 }
 /* Im Hintergrund alle fertigen Module laden, damit sie offline da sind (der Service Worker speichert mit). */
+/* Importierte Pakete mit Link im Hintergrund aktuell halten: neue Version → still neu installieren (Fortschritt bleibt). */
+async function packsAktualisieren() {
+  let neu = false;
+  for (const p of Object.values(packs)) {
+    if (!/^https?:|^pakete\//.test(p.quelle || '')) continue;
+    try {
+      const r = await fetch(p.quelle, { cache: 'no-store' });
+      if (!r.ok) continue;
+      const j = await r.json();
+      if (String(j.version || '1') !== p.version) { installPack(j, p.quelle); neu = true; }
+    } catch { /* offline: alte Version bleibt */ }
+  }
+  if (neu) route();
+}
 async function warmCache() {
   for (const t of topics) for (const l of readyLevels(t)) { try { await loadContent(t.id, l); } catch (e) { console.warn(e); } }
   try { await loadSzenarien(); } catch { /* egal */ }
@@ -577,6 +591,6 @@ window.addEventListener('hashchange', route);
       document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
     }).catch(err => console.warn('Service Worker:', err));
   }
-  try { await loadTopics(); await formelnNeu(); setTimeout(warmCache, 1500); } catch (e) { h(`<div class="card"><h3>Inhalte nicht gefunden</h3><p class="muted small">${esc(e.message)}</p></div>`); return; }
+  try { await loadTopics(); await formelnNeu(); setTimeout(warmCache, 1500); setTimeout(packsAktualisieren, 2500); } catch (e) { h(`<div class="card"><h3>Inhalte nicht gefunden</h3><p class="muted small">${esc(e.message)}</p></div>`); return; }
   route();
 })();

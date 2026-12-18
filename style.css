@@ -257,6 +257,11 @@ main { padding-bottom: 80px; }
 .fchip-f { font-family: ui-monospace, "Cascadia Code", "Roboto Mono", monospace; }
 .fchip:active { background: #12304a; }
 .fchip.neu { border-style: dashed; border-color: #334155; }
+/* Formelsatz (MathML) */
+math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-size: 1.12em; color: #e0f2fe; }
+.fchip math { padding: 2px 0; }
+.fx-formel math { font-size: 1.5rem; }
+.fsatz { display: inline-block; padding: 0 2px; }
 @media (hover: hover) { .fchip:hover { border-color: var(--accent); background: #12304a; } }
 .fchip, .fx-x, .fx-back { -webkit-tap-highlight-color: transparent; }
 .frow { margin-top: 8px; }
@@ -269,7 +274,7 @@ body.fx-open { overflow: hidden; }
 body.fx-open #kp-fab { z-index: 42; }
 .fx-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 8px; padding: 12px 0 10px; background: #111a2c; border-bottom: 1px solid #1f2b40; }
 .fx-titel { flex: 1; min-width: 0; }
-.fx-formel { font-size: 1.35rem; font-weight: 700; color: #a5f3fc; overflow-wrap: anywhere; }
+.fx-formel { font-size: 1.35rem; color: #a5f3fc; overflow-x: auto; }
 .fx-x, .fx-back { background: var(--panel-2); border: 0; color: var(--text); width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer; flex: none; }
 .fx-back { font-size: 1.5rem; line-height: 1; }
 .fx-kurz { font-size: 1.05rem; margin: 12px 0 4px; }
