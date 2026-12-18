@@ -276,6 +276,7 @@ async function viewHome() {
     <div class="katgrid">${katCards}</div>
     <h2>Mehr</h2>
     <button class="btn" data-go="#/module">📦 Module verwalten und hinzufügen</button>
+    <button class="btn" data-go="#/kommentare" style="margin-top:10px">💬 Meine Kommentare zur App (${typeof Kommentare !== 'undefined' ? Kommentare.anzahl() : 0})</button>
     <button class="btn" data-go="#/daten" style="margin-top:10px">Fortschritt sichern oder zurücksetzen</button>
     <p class="muted small" style="margin-top:14px">Alles bleibt auf diesem Gerät. Graue Themen sind geplant. Neue Module kommen automatisch mit Updates der App oder per Link unter „Module“.</p>`);
 }
@@ -533,6 +534,7 @@ function viewModules() {
 async function route() {
   const parts = (location.hash || '#/').slice(2).split('/').filter(Boolean);
   document.body.classList.remove('term-mode');
+  if (typeof Kommentare !== 'undefined') Kommentare.schliesse();
   try {
     if (parts[0] === 'terminal') await (parts[1] ? viewTerminal(parts[1]) : viewTerminalList());
     else if (parts[0] === 't' && parts[1]) await viewTopic(parts[1], parts[2]);
@@ -540,6 +542,7 @@ async function route() {
     else if (parts[0] === 'mix') await viewMix();
     else if (parts[0] === 'daten') viewData();
     else if (parts[0] === 'module') viewModules();
+    else if (parts[0] === 'kommentare') Kommentare.ansicht($view, setHeader);
     else await viewHome();
   } catch (e) {
     console.error(e);

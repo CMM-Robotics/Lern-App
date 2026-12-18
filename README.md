@@ -10,7 +10,7 @@ Auf dem Android-Handy in Chrome öffnen, Menü ⋮ → „Zum Startbildschirm hi
 
 | Teil | Ort | Ändert sich |
 |---|---|---|
-| Gerüst und Engines (Ansichten, Wiederholung, Befehlsbaum, Terminal-Simulator, interaktive Bilder) | `index.html`, `app.js`, `baum.js`, `term.js`, `anschauung.js`, `style.css`, `sw.js` | selten |
+| Gerüst und Engines (Ansichten, Wiederholung, Befehlsbaum, Terminal-Simulator, interaktive Bilder) | `index.html`, `app.js`, `baum.js`, `term.js`, `anschauung.js`, `kommentare.js`, `style.css`, `sw.js` | selten |
 | Modulliste, Kategorien, „Aktuell dran“ | `content/topics.json` | bei jedem neuen Modul |
 | Eingebaute Module | `content/<id>/<stufe>.json`, optional `tree.json` | laufend |
 | Terminal-Storylines | `content/terminal/szenarien.json` | laufend |
@@ -31,6 +31,10 @@ Details zum Format: [MODULFORMAT.md](MODULFORMAT.md).
 4. Committen und pushen.
 
 Nach Änderungen am Gerüst (JS, CSS, HTML) in `sw.js` die Zahl in `CACHE` hochzählen, damit Handys die neue Version laden. Für reine Moduländerungen ist das nicht nötig.
+
+## Kommentare zur App
+
+Unten rechts ist immer 💬: Damit hält man an jeder Stelle eine Anregung, ein Lob, eine Kritik oder einen Fehler fest, auf Wunsch mit angetippter Stelle. Unter „Meine Kommentare zur App“ (Startseite, Mehr) lassen sie sich als Markdown oder JSON speichern, teilen oder kopieren und als erledigt abhaken. Die Datei kommt nach `S:\AI_Workspace\_eingang\` und ist Grundlage für die nächsten Verbesserungen.
 
 ## Lokal ausprobieren
 
