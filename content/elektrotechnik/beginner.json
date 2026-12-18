@@ -1,0 +1,426 @@
+{
+ "id": "elektrotechnik",
+ "level": "beginner",
+ "title": "Elektrotechnik",
+ "stand": "2026-12-18",
+ "intro": "Elektrotechnik erklärt, **warum** Strom fließt, wie Motoren drehen und warum Sensorwerte zappeln. Das Modul Elektronik zeigt die Bauteile, hier geht es um die Gesetze dahinter. Durch alles zieht sich das **Wasser-Bild**: Spannung = Druck, Strom = Durchfluss, Widerstand = enges Rohr, Kondensator = Eimer, Spule = schweres Wasserrad. Jeder Abschnitt hat ein Bild zum Ausprobieren und endet mit dem Bezug zur Robotik.",
+ "guide": [
+  {
+   "title": "Ladung, Strom, Spannung: das Wasser-Bild",
+   "body": "- **Ladung Q** (Coulomb, C): die „Menge Wasser“. Elektronen tragen negative Ladung.\n- **Strom I** (Ampere, A): wie viel Ladung pro Sekunde vorbeifließt, `I = Q / t`. Wasser: Liter pro Sekunde.\n- **Spannung U** (Volt, V): der Druckunterschied zwischen zwei Punkten. Ohne Unterschied kein Fluss. Wasser: Höhenunterschied.\n\nWichtig: Spannung misst man immer **zwischen zwei Punkten** (meist gegen GND, die Masse mit 0 V). Strom misst man **durch** eine Leitung.\n\nDie technische Stromrichtung geht von + nach −. Die Elektronen laufen eigentlich andersherum, das ist eine historische Festlegung, die man beibehalten hat.",
+   "figur": {
+    "typ": "wasser",
+    "text": "Hebe den Wasserstand (Spannung) und weite das Rohr (kleinerer Widerstand): Beides erhöht den Durchfluss (Strom)."
+   },
+   "bezug": "Ein 3-Zellen-LiPo hat 11,1 V Nennspannung. Ein Servo zieht beim Anlaufen kurz über 1 A. Das offizielle Netzteil des Raspberry Pi 5 liefert 5 V bei 5 A. Reicht die Versorgung nicht, bricht die Spannung ein und der Rechner startet neu."
+  },
+  {
+   "title": "Widerstand und Ohmsches Gesetz",
+   "body": "`U = R · I`: Der Widerstand sagt, wie viel Spannung man braucht, um 1 A durchzudrücken.\n\n- doppelte Spannung → doppelter Strom\n- doppelter Widerstand → halber Strom\n\nWiderstand eines Drahts: `R = ρ · l / A`. Länger = mehr Widerstand, dicker = weniger. Wie beim Gartenschlauch.\n\nLeistung `P = U · I = I² · R`: Diese Leistung wird im Widerstand zu Wärme.",
+   "figur": {
+    "typ": "ohm",
+    "text": "Die Pfeildicke zeigt den Strom. Schau, wann ein kleiner ¼-W-Widerstand zu heiß würde."
+   },
+   "bezug": "Darum haben Motorkabel einen großen Querschnitt: Bei 10 A und nur 0,1 Ω Kabelwiderstand gehen schon 1 V und 10 W als Wärme verloren. Strom misst man im Roboter mit einem kleinen Messwiderstand (Shunt): Die Spannung daran ist proportional zum Strom."
+  },
+  {
+   "title": "Leistung und Energie: Wie lange hält der Akku?",
+   "body": "- **Leistung P** (Watt, W): wie schnell Energie umgesetzt wird, `P = U · I`.\n- **Energie E** (Wattstunden, Wh): Leistung mal Zeit, `E = P · t`.\n- **Akkukapazität** in Amperestunden (Ah): wie viel Ladung drin steckt. Energie = Spannung mal Kapazität: 11,1 V · 5 Ah = 55,5 Wh.\n\nLaufzeit grob: `t = E / P`. Ein Roboter mit 55,5-Wh-Akku, der im Mittel 25 W braucht, fährt etwa 2,2 Stunden. In der Praxis weniger, weil man LiPos nie ganz leer fährt.\n\nWasser-Bild: Die Kapazität ist die Größe des Tanks, die Leistung ist, wie weit der Hahn offen ist.",
+   "bezug": "Das Energiebudget ist eine der ersten Fragen beim Roboterentwurf: Motoren, Rechner (Pi, Jetson) und Sensoren aufsummieren, dann den Akku wählen. Für Flugreisen gilt: Akkus über 100 Wh brauchen eine Genehmigung der Airline."
+  },
+  {
+   "title": "Kirchhoff: Knoten und Maschen",
+   "body": "Zwei Regeln reichen, um jede Widerstandsschaltung zu berechnen:\n\n- **Knotenregel**: Was in einen Knoten hineinfließt, fließt auch heraus, `Σ I = 0`. Wasser: An einer Rohrverzweigung geht nichts verloren.\n- **Maschenregel**: Läuft man einmal im Kreis (eine Masche), summieren sich alle Spannungen zu null, `Σ U = 0`. Wasser: Wer bergauf und bergab läuft und wieder am Start steht, hat insgesamt keine Höhe gewonnen.\n\nFolgen:\n- **Reihe**: gleicher Strom, die Spannung teilt sich auf. `R = R1 + R2`\n- **Parallel**: gleiche Spannung, der Strom teilt sich auf. `1/R = 1/R1 + 1/R2`",
+   "figur": {
+    "typ": "kirchhoff",
+    "text": "Ändere R1 und R2: Die Teilströme ändern sich, ihre Summe fließt immer durch die Hauptleitung."
+   },
+   "bezug": "Mehrere Verbraucher an einem Akku hängen parallel: Jeder bekommt die volle Spannung, die Ströme addieren sich in der Hauptleitung. Darum muss die Hauptsicherung für die Summe ausgelegt sein."
+  },
+  {
+   "title": "Kondensator: der kleine Zwischenspeicher",
+   "body": "Ein Kondensator (Kapazität C in Farad) speichert Ladung zwischen zwei Platten: `Q = C · U`. Wasser: ein Eimer, der sich füllt.\n\nLädt man ihn über einen Widerstand, steigt die Spannung nicht gleichmäßig, sondern immer langsamer (e-Funktion), weil der Druckunterschied kleiner wird. Die **Zeitkonstante** `τ = R · C` sagt, wie schnell: nach τ 63 %, nach 5τ praktisch voll.\n\n- Gleichspannung: Ist er voll, fließt nichts mehr. Er sperrt.\n- Wechselspannung: lässt er umso besser durch, je schneller sie wechselt.",
+   "figur": {
+    "typ": "rc",
+    "text": "Großes R = dünner Zulauf, großes C = großer Eimer. Beides macht das Laden langsamer."
+   },
+   "bezug": "Stützkondensatoren direkt an Motortreibern und Mikrocontrollern fangen kurze Stromspitzen ab, damit nichts neu startet. Ein RC-Glied entprellt Taster und glättet Sensorsignale."
+  },
+  {
+   "title": "Spule, Magnetfeld und Induktion",
+   "body": "Strom erzeugt ein **Magnetfeld**. Wickelt man den Draht zur Spule (Induktivität L in Henry), wird das Feld stark: Elektromagnet, Relais, Motor.\n\nUmgekehrt gilt **Induktion**: Ändert sich der Strom in einer Spule, entsteht eine Spannung, `u = L · di/dt`. Die Spule wehrt sich gegen jede Stromänderung.\n\nWasser-Bild: ein schweres Wasserrad im Rohr. Es kommt nur langsam in Schwung und will weiterdrehen, wenn man das Rohr plötzlich zudreht. Der Druckstoß dabei ist die Spannungsspitze.\n\nDarum ist das schlagartige Abschalten einer Spule gefährlich: Der Strom will weiterfließen und erzeugt eine hohe Spannung.",
+   "bezug": "Deshalb gehört an jedes Relais und jeden Motor eine **Freilaufdiode** (siehe Modul Elektronik). Motortreiber haben sie meist eingebaut. Umgekehrt wirkt ein Motor, den man von Hand dreht, als Generator: Darauf beruht die Rückgewinnung von Bremsenergie."
+  },
+  {
+   "title": "Gleichstrommotor: Strom wird zu Drehmoment",
+   "body": "Im Motor drückt das Magnetfeld auf den stromdurchflossenen Draht (Lorentzkraft). Zwei Faustregeln:\n\n- **Drehmoment ∝ Strom**: `M = k · I`. Mehr Last braucht mehr Strom.\n- **Drehzahl ∝ Spannung**: Der drehende Motor erzeugt selbst eine Gegenspannung `U_ind = k · ω`. Er wird so schnell, bis sie fast die angelegte Spannung erreicht.\n\nDaraus folgt eine gerade Kennlinie: im Leerlauf maximale Drehzahl und wenig Strom, blockiert Drehzahl 0 und maximaler Strom `U / R`. Dann wird alles zu Wärme.",
+   "figur": {
+    "typ": "motor",
+    "text": "Erhöhe die Last bis zum Blockieren und beobachte den Strom. Senke die Spannung: Die ganze Linie rutscht nach unten."
+   },
+   "bezug": "Fährt der Roboter gegen eine Wand, steigt der Motorstrom stark an. Gute Treiber messen den Strom und schalten ab. Im Datenblatt stehen „stall current“ (Blockierstrom) und „no-load speed“ (Leerlaufdrehzahl): genau die beiden Enden der Linie."
+  },
+  {
+   "title": "PWM: Spannung dosieren mit einem Schalter",
+   "body": "Ein Mikrocontroller-Pin kennt nur an (zum Beispiel 5 V) oder aus (0 V). Damit ein Motor halb so schnell läuft, schaltet man sehr schnell an und aus: **Pulsweitenmodulation**.\n\nDer **Tastgrad** (duty cycle) ist der Anteil der Zeit, in der der Pin an ist. Mittlere Spannung: `U_mittel = Tastgrad · U_max`.\n\nDer Motor (träge Spule und Masse) und das Auge (träge Wahrnehmung) sehen nur den Mittelwert. Übliche Frequenzen reichen von einigen hundert Hertz bis über 20 kHz; darüber pfeift der Motor nicht mehr hörbar.",
+   "figur": {
+    "typ": "pwm",
+    "text": "Ändere den Tastgrad: Die gelbe Linie ist die Spannung, die der Motor im Mittel spürt."
+   },
+   "bezug": "`analogWrite()` beim Arduino ist in Wahrheit PWM mit 8 Bit (0 bis 255). Servos bekommen ihre Sollposition ebenfalls als Pulsbreite: 1 bis 2 ms, alle 20 ms. Motortreiber und Regler (ESC) für Brushless-Motoren werden per PWM angesteuert."
+  },
+  {
+   "title": "Wechselstrom und Zeiger",
+   "body": "Wechselspannung ist ein Sinus: `u(t) = Û · sin(ω t)` mit `ω = 2π · f`. Im deutschen Netz: f = 50 Hz, Effektivwert 230 V.\n\n**Effektivwert**: die Gleichspannung, die in einem Widerstand gleich viel Wärme erzeugt. Beim Sinus gilt `U_eff = Û / √2`. Die Steckdose hat also Spitzen von etwa 325 V.\n\nRechentrick: Den Sinus als **rotierenden Zeiger** sehen (komplexe Zahl, siehe Höhere Mathematik). Die Höhe der Zeigerspitze ist der Momentanwert, eine Phasenverschiebung ist der Winkel zwischen zwei Zeigern. So werden aus Differentialgleichungen einfache Multiplikationen.",
+   "figur": {
+    "typ": "zeiger",
+    "text": "Drück auf Abspielen: Ein gleichmäßig drehender Zeiger erzeugt die Sinusspannung."
+   },
+   "bezug": "Drehstrom-Motoren und Brushless-Motoren in Drohnen und Roboterarmen werden mit drei um 120° versetzten Sinusströmen angesteuert (feldorientierte Regelung, FOC). Das ist dieses Zeigerbild mit drei Pfeilen."
+  },
+  {
+   "title": "Impedanz und Filter: Sensorrauschen glätten",
+   "body": "Bei Wechselstrom haben Bauteile einen frequenzabhängigen Widerstand, die **Impedanz** Z:\n\n- Widerstand: `Z = R`, immer gleich\n- Kondensator: `Z = 1 / (jωC)`, hohe Frequenz → kleiner Widerstand\n- Spule: `Z = jωL`, hohe Frequenz → großer Widerstand\n\nEin **RC-Tiefpass** (R in Reihe, C gegen Masse) lässt langsame Signale durch und schluckt schnelle. An der **Grenzfrequenz** `f_g = 1 / (2π R C)` kommen noch 70,7 % durch (−3 dB).\n\nDie **Übertragungsfunktion** `H = U_aus / U_ein = 1 / (1 + jωRC)` fasst das zusammen: Ihr Betrag sagt, wie viel durchkommt, ihr Winkel, wie viel Verspätung entsteht.",
+   "figur": {
+    "typ": "tiefpass",
+    "text": "Schiebe die Frequenz hoch: Der Ausgang wird kleiner und hinkt hinterher."
+   },
+   "bezug": "Analoge Sensoren (Potentiometer, Distanzsensor) rauschen. Ein RC-Tiefpass vor dem ADC oder ein digitaler Tiefpass in der Software glättet die Werte. Aber jeder Filter verzögert, und Verzögerung macht Regelungen unruhig."
+  },
+  {
+   "title": "Vom Sensor zur Zahl: der Analog-Digital-Wandler",
+   "body": "Ein Mikrocontroller rechnet mit ganzen Zahlen. Der **ADC** misst eine Spannung und macht daraus eine Zahl zwischen 0 und `2ⁿ − 1`.\n\n- **Auflösung**: n Bit → 2ⁿ Stufen, kleinste Stufe `U_ref / 2ⁿ`.\n- Zurückrechnen: `U = Wert · U_ref / 2ⁿ`.\n- **Abtastrate**: wie oft pro Sekunde gemessen wird. Abtasttheorem: mehr als doppelt so oft abtasten wie die schnellste Schwingung im Signal, sonst entstehen Scheinsignale (Aliasing).\n\nBeispiel Arduino Uno: 10 Bit bei 5 V, der Wert 512 entspricht etwa 2,5 V.",
+   "figur": {
+    "typ": "adc",
+    "text": "Wenige Bit = grobe Treppe. Ab etwa 8 Bit sieht man die Stufen kaum noch."
+   },
+   "bezug": "Akkuspannung über einen Spannungsteiler am ADC überwachen, einen Stromsensor auslesen, das Potentiometer im Servo: Überall steckt ein ADC. Der ESP32 hat 12 Bit, misst aber nahe 0 V und nahe dem oberen Ende ungenau, deshalb kalibriert man ihn."
+  }
+ ],
+ "cards": [
+  {
+   "id": "e1",
+   "front": "Spannung, Strom und Widerstand im Wasser-Bild?",
+   "back": "Spannung = Druck oder Höhenunterschied, Strom = Durchfluss, Widerstand = enges Rohr.",
+   "mnemonic": "Ohne Gefälle fließt kein Bach.",
+   "figur": {
+    "typ": "wasser"
+   }
+  },
+  {
+   "id": "e2",
+   "front": "Wie lautet das Ohmsche Gesetz?",
+   "back": "`U = R · I`, umgestellt `I = U / R` und `R = U / I`.",
+   "mnemonic": "URI: U oben, R und I unten im Dreieck."
+  },
+  {
+   "id": "e3",
+   "front": "Wo misst man Spannung, wo Strom?",
+   "back": "Spannung **zwischen** zwei Punkten (parallel), Strom **durch** eine Leitung (in Reihe, Kreis auftrennen)."
+  },
+  {
+   "id": "e4",
+   "front": "Was sagt die Knotenregel?",
+   "back": "Die Summe aller Ströme in einen Knoten ist null: Was hineinfließt, fließt hinaus.",
+   "mnemonic": "Kreuzung: Es verschwinden keine Autos."
+  },
+  {
+   "id": "e5",
+   "front": "Was sagt die Maschenregel?",
+   "back": "Die Summe aller Spannungen auf einem geschlossenen Umlauf ist null.",
+   "mnemonic": "Rundwanderung: zurück am Start, Höhe gewonnen = 0."
+  },
+  {
+   "id": "e6",
+   "front": "Gesamtwiderstand in Reihe und parallel?",
+   "back": "Reihe: `R1 + R2` (wird größer). Parallel: `1/R = 1/R1 + 1/R2` (wird kleiner als der kleinste).",
+   "mnemonic": "Parallel = mehr Rohre = mehr Durchfluss."
+  },
+  {
+   "id": "e7",
+   "front": "Wie viel Energie hat ein Akku mit 11,1 V und 5 Ah?",
+   "back": "`11,1 V · 5 Ah = 55,5 Wh`."
+  },
+  {
+   "id": "e8",
+   "front": "Was ist die Zeitkonstante τ eines RC-Glieds?",
+   "back": "`τ = R · C`. Nach τ ist der Kondensator zu 63 % geladen, nach 5τ praktisch voll."
+  },
+  {
+   "id": "e9",
+   "front": "Warum gehört eine Freilaufdiode an Relais und Motoren?",
+   "back": "Eine Spule will beim Abschalten den Strom weitertreiben (`u = L · di/dt`). Die Diode gibt ihm einen Weg und verhindert die Spannungsspitze."
+  },
+  {
+   "id": "e10",
+   "front": "Wovon hängen Drehmoment und Drehzahl eines Gleichstrommotors ab?",
+   "back": "Drehmoment vom **Strom** (`M = k · I`), Drehzahl von der **Spannung** (Gegenspannung `k · ω`).",
+   "mnemonic": "Strom stemmt, Spannung rennt."
+  },
+  {
+   "id": "e11",
+   "front": "Was ist der Tastgrad bei PWM?",
+   "back": "Der Anteil der Zeit, in der der Pin an ist. Mittlere Spannung = Tastgrad · Maximalspannung."
+  },
+  {
+   "id": "e12",
+   "front": "Wie hängen Spitzenwert und Effektivwert beim Sinus zusammen?",
+   "back": "`U_eff = Û / √2`. 230 V effektiv entsprechen etwa 325 V Spitze."
+  },
+  {
+   "id": "e13",
+   "front": "Wie berechnet man die Grenzfrequenz eines RC-Tiefpasses?",
+   "back": "`f_g = 1 / (2π · R · C)`. Dort kommen noch 70,7 % (−3 dB) durch.",
+   "mnemonic": "Zwei Pi mal R mal C, alles unter den Bruchstrich."
+  },
+  {
+   "id": "e14",
+   "front": "Wie fein misst ein 10-Bit-ADC bei 5 V?",
+   "back": "1024 Stufen, eine Stufe = 5 V / 1024 ≈ 4,9 mV."
+  },
+  {
+   "id": "e15",
+   "front": "Wie verhält sich ein Kondensator bei hohen Frequenzen?",
+   "back": "Seine Impedanz `1/(jωC)` wird klein: Er lässt schnelle Signale durch (und leitet sie im Tiefpass gegen Masse ab)."
+  }
+ ],
+ "quiz": [
+  {
+   "id": "q1",
+   "q": "12 V liegen an 240 Ω. Welcher Strom fließt?",
+   "options": [
+    "5 mA",
+    "50 mA",
+    "0,5 A",
+    "20 A"
+   ],
+   "answer": 1,
+   "explain": "`I = 12 V / 240 Ω = 0,05 A = 50 mA`."
+  },
+  {
+   "id": "q2",
+   "q": "Zwei Widerstände mit je 100 Ω parallel ergeben …",
+   "options": [
+    "200 Ω",
+    "100 Ω",
+    "50 Ω",
+    "0 Ω"
+   ],
+   "answer": 2,
+   "explain": "Zwei gleiche parallel = halber Wert."
+  },
+  {
+   "id": "q3",
+   "q": "Was macht ein voll geladener Kondensator bei Gleichspannung?",
+   "options": [
+    "Er leitet wie ein Draht",
+    "Er sperrt, es fließt kein Strom mehr",
+    "Er verstärkt die Spannung",
+    "Er entlädt sich sofort"
+   ],
+   "answer": 1,
+   "explain": "Ist der Eimer voll, fließt nichts mehr nach."
+  },
+  {
+   "id": "q4",
+   "q": "Ein Gleichstrommotor wird blockiert. Was passiert mit dem Strom?",
+   "options": [
+    "Er wird 0",
+    "Er bleibt gleich",
+    "Er steigt auf den Höchstwert U / R",
+    "Er wechselt die Richtung"
+   ],
+   "answer": 2,
+   "explain": "Ohne Drehung keine Gegenspannung: Es begrenzt nur noch der Wicklungswiderstand."
+  },
+  {
+   "id": "q5",
+   "q": "PWM mit 25 % Tastgrad an einem 5-V-Pin entspricht im Mittel …",
+   "options": [
+    "0,25 V",
+    "1,25 V",
+    "2,5 V",
+    "3,75 V"
+   ],
+   "answer": 1,
+   "explain": "`0,25 · 5 V = 1,25 V`."
+  },
+  {
+   "id": "q6",
+   "q": "Welche Spitzenspannung hat die Steckdose mit 230 V effektiv?",
+   "options": [
+    "230 V",
+    "etwa 325 V",
+    "460 V",
+    "115 V"
+   ],
+   "answer": 1,
+   "explain": "`230 V · √2 ≈ 325 V`."
+  },
+  {
+   "id": "q7",
+   "q": "RC-Tiefpass mit R = 1 kΩ und C = 10 µF. Grenzfrequenz etwa?",
+   "options": [
+    "1,6 Hz",
+    "15,9 Hz",
+    "159 Hz",
+    "10 kHz"
+   ],
+   "answer": 1,
+   "explain": "`1 / (2π · 1000 · 0,00001) ≈ 15,9 Hz`."
+  },
+  {
+   "id": "q8",
+   "q": "Wie viele Stufen hat ein 12-Bit-ADC?",
+   "options": [
+    "12",
+    "1024",
+    "4096",
+    "65536"
+   ],
+   "answer": 2,
+   "explain": "`2¹² = 4096`."
+  },
+  {
+   "id": "q9",
+   "q": "Durch 10 Ω fließen 2 A. Welche Leistung wird zu Wärme?",
+   "options": [
+    "5 W",
+    "20 W",
+    "40 W",
+    "200 W"
+   ],
+   "answer": 2,
+   "explain": "`P = I² · R = 4 · 10 = 40 W`."
+  },
+  {
+   "id": "q10",
+   "q": "Warum entsteht beim Abschalten eines Relais eine Spannungsspitze?",
+   "options": [
+    "Weil der Kondensator sich entlädt",
+    "Weil die Spule den Strom weitertreiben will",
+    "Weil die Diode durchbrennt",
+    "Weil der Pin zu schwach ist"
+   ],
+   "answer": 1,
+   "explain": "`u = L · di/dt`: Ein schneller Stromabfall erzeugt eine hohe Spannung."
+  },
+  {
+   "id": "q11",
+   "q": "Ein Signal schwingt mit 100 Hz. Wie oft muss man mindestens abtasten?",
+   "options": [
+    "50-mal pro Sekunde",
+    "100-mal pro Sekunde",
+    "mehr als 200-mal pro Sekunde",
+    "egal"
+   ],
+   "answer": 2,
+   "explain": "Abtasttheorem: mehr als das Doppelte der höchsten Frequenz."
+  }
+ ],
+ "cheats": [
+  {
+   "id": "f1",
+   "cmd": "U = R · I",
+   "what": "Ohmsches Gesetz.",
+   "name": "Nach Georg Simon Ohm, der es 1827 veröffentlichte. Volt nach Alessandro Volta (erste Batterie), Ampere nach André-Marie Ampère.",
+   "example": "5 V / 220 Ω ≈ 23 mA",
+   "mnemonic": "URI-Dreieck."
+  },
+  {
+   "id": "f2",
+   "cmd": "P = U · I = I² · R = U² / R",
+   "what": "Elektrische Leistung.",
+   "name": "Watt nach James Watt, dem Dampfmaschinen-Erfinder.",
+   "example": "12 V · 2 A = 24 W"
+  },
+  {
+   "id": "f3",
+   "cmd": "E = P · t, E = U · Q",
+   "what": "Energie in Wattstunden; Akku: Spannung mal Kapazität.",
+   "example": "11,1 V · 5 Ah = 55,5 Wh"
+  },
+  {
+   "id": "f4",
+   "cmd": "Σ I = 0",
+   "what": "Knotenregel: Ströme in einen Knoten summieren sich zu null.",
+   "name": "Nach Gustav Robert Kirchhoff (1845).",
+   "example": "2 A rein = 0,5 A + 1,5 A raus"
+  },
+  {
+   "id": "f5",
+   "cmd": "Σ U = 0",
+   "what": "Maschenregel: Spannungen auf einem Umlauf summieren sich zu null.",
+   "name": "Masche wie beim Netz: ein geschlossener Kreis."
+  },
+  {
+   "id": "f6",
+   "cmd": "R = R1 + R2 | 1/R = 1/R1 + 1/R2",
+   "what": "Reihe | parallel.",
+   "example": "100 Ω ∥ 100 Ω = 50 Ω"
+  },
+  {
+   "id": "f7",
+   "cmd": "U_aus = U_ein · R2 / (R1 + R2)",
+   "what": "Spannungsteiler.",
+   "example": "5 V mit 1 kΩ / 2 kΩ → 3,33 V"
+  },
+  {
+   "id": "f8",
+   "cmd": "Q = C · U, τ = R · C",
+   "what": "Kondensator: Ladung und Zeitkonstante.",
+   "name": "Farad nach Michael Faraday. Kondensator von lateinisch condensare, verdichten: Er verdichtet Ladung.",
+   "example": "10 kΩ · 100 µF = 1 s"
+  },
+  {
+   "id": "f9",
+   "cmd": "u = L · di/dt",
+   "what": "Induktionsspannung einer Spule.",
+   "name": "Henry nach Joseph Henry. Induktion von lateinisch inducere, hineinführen."
+  },
+  {
+   "id": "f10",
+   "cmd": "M = k · I, U_ind = k · ω",
+   "what": "Gleichstrommotor: Drehmoment aus Strom, Gegenspannung aus Drehzahl.",
+   "name": "EMK = elektromotorische Kraft, ein alter Name für die erzeugte Spannung."
+  },
+  {
+   "id": "f11",
+   "cmd": "U_mittel = Tastgrad · U_max",
+   "what": "PWM-Mittelwert.",
+   "name": "Pulsweitenmodulation: Die Weite (Dauer) der Pulse wird verändert (moduliert).",
+   "example": "analogWrite(pin, 128) ≈ 50 %"
+  },
+  {
+   "id": "f12",
+   "cmd": "U_eff = Û / √2, ω = 2π f",
+   "what": "Sinus: Effektivwert und Kreisfrequenz.",
+   "name": "Û gesprochen „U Dach“: das Dach ist die Spitze.",
+   "example": "230 V eff → 325 V Spitze"
+  },
+  {
+   "id": "f13",
+   "cmd": "Z_R = R, Z_C = 1/(jωC), Z_L = jωL",
+   "what": "Impedanzen bei Wechselstrom.",
+   "name": "Impedanz von lateinisch impedire, hindern."
+  },
+  {
+   "id": "f14",
+   "cmd": "f_g = 1 / (2π R C)",
+   "what": "Grenzfrequenz des RC-Filters (−3 dB, 70,7 %).",
+   "example": "1 kΩ, 10 µF → 15,9 Hz"
+  },
+  {
+   "id": "f15",
+   "cmd": "H(jω) = 1 / (1 + jωRC)",
+   "what": "Übertragungsfunktion des RC-Tiefpasses: Ausgang durch Eingang."
+  },
+  {
+   "id": "f16",
+   "cmd": "U = Wert · U_ref / 2ⁿ",
+   "what": "ADC-Wert in Spannung umrechnen.",
+   "name": "ADC = Analog-Digital-Converter.",
+   "example": "Arduino: 512 · 5 V / 1024 = 2,5 V"
+  }
+ ]
+}

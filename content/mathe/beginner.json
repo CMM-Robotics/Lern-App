@@ -1,0 +1,464 @@
+{
+ "id": "mathe",
+ "level": "beginner",
+ "title": "Höhere Mathematik",
+ "stand": "2026-12-18",
+ "intro": "Höhere Mathematik ist die Sprache, in der Roboter rechnen: **Wo bin ich** (Vektor), **wie bin ich gedreht** (Matrix), **wie schnell ändert sich etwas** (Ableitung), **wie viel hat sich angesammelt** (Integral). Hier geht es von Null an los, jeweils mit einem Bild zum Anfassen. Schiebe an den Reglern und schau, was passiert. Jeder Abschnitt endet mit dem Bezug zur Robotik.",
+ "guide": [
+  {
+   "title": "Skalar, Vektor, Matrix, Tensor: eine Treppe",
+   "body": "Alle vier sind dasselbe Prinzip: **Zahlen in einer Anordnung**. Der Unterschied ist nur, wie viele Angaben (Indizes) du brauchst, um eine bestimmte Zahl darin zu finden.\n\n- **Skalar**: eine Zahl. Kein Index.\n- **Vektor**: eine Zahlenreihe. Ein Index: „die 2. Zahl“.\n- **Matrix**: eine Tabelle. Zwei Indizes: „Zeile 2, Spalte 3“.\n- **Tensor**: ein Zahlenwürfel und alles darüber. Drei oder mehr Indizes.\n\nBekanntes Bild: Ein Skalar ist eine Zelle in Excel, ein Vektor eine Spalte, eine Matrix ein Tabellenblatt, ein Tensor eine Arbeitsmappe mit mehreren gleich großen Blättern.",
+   "figur": {
+    "typ": "tensor",
+    "text": "Schiebe den Regler: Mit jeder Stufe kommt eine Richtung (ein Index) dazu."
+   },
+   "mehr": "Streng genommen ist ein Tensor in der Physik mehr als ein Zahlenwürfel: Er beschreibt etwas, das es unabhängig vom Koordinatensystem gibt (zum Beispiel die mechanische Spannung in einem Bauteil, daher der Name von lateinisch tendere, spannen). Drehst du das Koordinatensystem, ändern sich seine Zahlen nach festen Regeln. Fürs Programmieren und Machine Learning reicht das Bild vom Zahlenwürfel.",
+   "bezug": "In Python sind das alles numpy-Arrays mit unterschiedlicher `shape`: `()`, `(3,)`, `(3, 3)`, `(480, 640, 3)`. PyTorch nennt jedes Zahlenfeld „Tensor“, daher auch der Name TensorFlow."
+  },
+  {
+   "title": "Was ist ein Vektor?",
+   "body": "Ein Vektor hat zwei Gesichter, die dasselbe meinen:\n\n- **Pfeil**: hat eine Richtung und eine Länge, aber keinen festen Ort. Verschiebst du ihn, bleibt er derselbe Vektor.\n- **Zahlenliste**: `v = (3; 2)` heißt „3 nach rechts, 2 nach oben“. Die Zahlen heißen Komponenten.\n\nDie Länge (der Betrag) kommt aus dem Satz des Pythagoras: `|v| = √(x² + y²)`. In 3D kommt einfach `z²` dazu.\n\nAlltagsbild: „300 m Richtung Nordost“ ist ein Vektor. „Es ist 21 Grad warm“ ist ein Skalar, da gibt es keine Richtung.",
+   "figur": {
+    "typ": "vektor",
+    "text": "Die gestrichelten Linien sind die beiden Komponenten. Zusammen ergeben sie den Pfeil."
+   },
+   "bezug": "Position eines Roboters, Geschwindigkeit, Kraft am Greifer, Magnetfeld für den Kompass: alles Vektoren. Jeder Punkt eines LiDAR-Scans ist ein Vektor vom Sensor zum Hindernis."
+  },
+  {
+   "title": "Warum rechnet man mit Vektoren?",
+   "body": "Weil viele Größen eine **Richtung** haben. Mit einer einzigen Zahl („2 m/s“) weißt du nicht, wohin der Roboter fährt. Mit einem Vektor schon.\n\nDer Trick: Statt mit Winkeln und Zeichnungen zu hantieren, rechnest du **komponentenweise**, x mit x, y mit y. Das kann ein Computer blitzschnell.\n\n- **Addieren** = Pfeile hintereinander hängen: `(2; 1) + (1; 2) = (3; 3)`\n- **Mit einer Zahl malnehmen** (skalieren) = Pfeil strecken oder stauchen, negativ dreht ihn um: `2 · (2; 1) = (4; 2)`\n\nBild: Du gehst 2 Schritte nach rechts und 1 hoch, dann 1 nach rechts und 2 hoch. Am Ende bist du 3 rechts und 3 hoch, egal in welcher Reihenfolge.",
+   "figur": {
+    "typ": "addition",
+    "text": "Blau = k·a, orange = b, grün = Summe. Probiere k = −1: dann zeigt a rückwärts."
+   },
+   "bezug": "Der Roboter fährt mit (0,5; 0) m/s vorwärts, die Strömung schiebt ihn mit (0; 0,2) m/s seitlich: Die tatsächliche Bewegung ist die Summe. ROS 2 schickt Fahrbefehle als `geometry_msgs/Twist`, das sind genau zwei Vektoren: `linear` und `angular`."
+  },
+  {
+   "title": "Skalarprodukt: Zeigen zwei Pfeile in dieselbe Richtung?",
+   "body": "`a · b = aₓ·bₓ + a_y·b_y` (komponentenweise malnehmen, dann addieren). Das Ergebnis ist **eine Zahl**, daher „Skalar“produkt.\n\nGeometrisch: `a · b = |a| · |b| · cos φ`\n\n- gleiche Richtung: groß und positiv\n- senkrecht (90°): genau 0\n- entgegengesetzt: negativ\n\nBild: Schatten. Steht die Sonne senkrecht über a, ist der Schatten von b auf a genau der Teil von b, der „in Richtung a mithilft“.",
+   "figur": {
+    "typ": "skalar",
+    "text": "Drehe b und beobachte den Schatten auf a: grün hilft, rot bremst, bei 90° ist er weg."
+   },
+   "bezug": "Physik: Arbeit = Kraft · Weg. Zieht der Roboter schräg an einem Wagen, zählt nur der Anteil in Fahrtrichtung. „Steht das senkrecht?“ prüft man mit Skalarprodukt = 0. Die Ähnlichkeit zweier Vektoren im Machine Learning (Kosinus-Ähnlichkeit) ist genau diese Formel."
+  },
+  {
+   "title": "Kreuzprodukt: der senkrechte Pfeil",
+   "body": "Gibt es nur in 3D. `a × b` ist ein neuer **Vektor**, der senkrecht auf a und auf b steht. Seine Länge ist die Fläche des Parallelogramms aus a und b: `|a × b| = |a| · |b| · sin φ`.\n\nRichtung mit der **Rechte-Hand-Regel**: Daumen = a, Zeigefinger = b, Mittelfinger = a × b.\n\nAchtung: `a × b = −(b × a)`. Reihenfolge vertauschen dreht den Pfeil um.",
+   "figur": {
+    "typ": "kreuz",
+    "text": "Gelb = Parallelogramm aus a und b. Grün steht senkrecht darauf und ist so lang wie die Fläche groß ist (hier verkleinert gezeichnet)."
+   },
+   "bezug": "Drehmoment `M = r × F`: Hebelarm kreuz Kraft. Darum dreht ein Schraubenschlüssel am besten, wenn du senkrecht ziehst. Auch die Normale einer Fläche (Licht in Blender, Kollisionen in Gazebo) entsteht aus einem Kreuzprodukt."
+  },
+  {
+   "title": "Matrix: eine Maschine, die Vektoren verwandelt",
+   "body": "Eine Matrix sieht aus wie eine Tabelle, ihr eigentlicher Sinn ist aber: **Sie nimmt einen Vektor und macht einen neuen daraus.** Drehen, strecken, spiegeln, scheren.\n\nDer wichtigste Satz dazu: **Die Spalten der Matrix zeigen, wohin die Einheitspfeile landen.** Spalte 1 = wohin (1; 0) geht, Spalte 2 = wohin (0; 1) geht. Alles andere folgt daraus, weil jeder Vektor aus diesen beiden zusammengesetzt ist.\n\nProbiere die Knöpfe: Bei „Drehen 30°“ dreht das ganze Gitter mit und das F bleibt lesbar. Bei „Spiegeln“ steht das F verkehrt herum. Bei „Plattdrücken“ fällt alles auf eine Linie.",
+   "figur": {
+    "typ": "matrix",
+    "start": "drehung",
+    "text": "Rot = Spalte 1, grün = Spalte 2. Das gelbe Quadrat war vorher das Einheitsquadrat, das gestrichelte F zeigt den Ausgangszustand."
+   },
+   "bezug": "Jede Drehung eines Roboterarms, jede Kameraperspektive in Gazebo und Blender und jede Schicht eines neuronalen Netzes ist eine Matrix, die Vektoren verwandelt."
+  },
+  {
+   "title": "Matrix mal Vektor rechnen",
+   "body": "Rechenregel: **Zeile mal Spalte**, Produkte addieren.\n\n```\n| a  b |   | x |   | a·x + b·y |\n| c  d | · | y | = | c·x + d·y |\n```\n\nBeispiel, eine Drehung um 90°:\n\n```\n| 0 −1 |   | 2 |   | −1 |\n| 1  0 | · | 1 | = |  2 |\n```\n\n- Zeile 1: `0·2 + (−1)·1 = −1`\n- Zeile 2: `1·2 + 0·1 = 2`\n\nAus (2; 1) wird (−1; 2). Stellst du oben im Bild a = 0, c = 1, b = −1 und d = 0 ein, dreht sich alles um 90°.\n\n**Matrix mal Matrix** heißt: erst die eine Verwandlung, dann die andere. `A · B · v` liest man von rechts nach links: erst B, dann A. **Die Reihenfolge zählt**: Erst drehen, dann verschieben ergibt etwas anderes als erst verschieben, dann drehen.",
+   "bezug": "Ein Roboterarm mit 6 Gelenken: 6 Matrizen hintereinander multipliziert sagen, wo der Greifer ist (Vorwärtskinematik). In numpy schreibt man das als `R @ v`."
+  },
+  {
+   "title": "Drehmatrix und Koordinatensysteme",
+   "body": "Drehung um den Winkel θ:\n\n```\nR(θ) = | cos θ  −sin θ |\n       | sin θ   cos θ |\n```\n\nEin Roboter hat sein **eigenes Koordinatensystem**: x nach vorn, y nach links. Der LiDAR misst ein Hindernis „2 m vor mir“. Um es in die Karte einzutragen, wird **gedreht und dann verschoben**: `P_welt = R(θ) · p_roboter + t`\n\nProfi-Trick, **homogene Koordinaten**: Hängt man an den Vektor eine 1 an, (x; y; 1), passen Drehen und Verschieben zusammen in eine 3×3-Matrix (in 3D 4×4). Dann ist jede Kette von Bewegungen nur noch Matrix mal Matrix.",
+   "figur": {
+    "typ": "koordinaten",
+    "text": "Fahre und drehe den Roboter. Das Hindernis bleibt für den Roboter immer bei (2; 0,5), in der Welt wandert es mit."
+   },
+   "bezug": "Genau das ist tf2 in ROS 2: ein Baum aus Koordinatensystemen (`map` → `odom` → `base_link` → `laser`), zwischen denen ständig so umgerechnet wird. `ros2 run tf2_ros tf2_echo map base_link` zeigt dir Drehung und Verschiebung live."
+  },
+  {
+   "title": "Determinante: der Flächenfaktor",
+   "body": "`det | a b ; c d | = a·d − b·c`\n\nBedeutung: **Um welchen Faktor ändert die Matrix Flächen?** (In 3D: Volumen.)\n\n- det = 2: alles doppelt so groß\n- det = 1: Fläche bleibt gleich, zum Beispiel bei jeder Drehung\n- det negativ: gespiegelt\n- **det = 0: platt gedrückt.** Die Ebene fällt auf eine Linie, Information geht verloren, die Matrix lässt sich **nicht umkehren**.\n\nUmkehren heißt, die Verwandlung rückgängig machen (inverse Matrix `M⁻¹`). Das geht nur, wenn det ≠ 0. Ein Gleichungssystem `M · x = b` hat genau dann genau eine Lösung.",
+   "figur": {
+    "typ": "matrix",
+    "start": "platt",
+    "text": "Hier ist det = 0: Das ganze Gitter liegt auf einer Linie. Ändere d ein wenig und die Fläche kommt zurück."
+   },
+   "bezug": "Kalibrieren heißt oft, ein Gleichungssystem zu lösen, und das klappt nur mit det ≠ 0. Bei Roboterarmen heißt det = 0 der Jacobi-Matrix **Singularität**: Der Arm kann in eine Richtung plötzlich nicht mehr ausweichen und die Gelenke drehen wild."
+  },
+  {
+   "title": "Ableitung: Wie schnell ändert sich etwas?",
+   "body": "Die Ableitung `f′(x)` ist die **Steigung** der Kurve an einer Stelle: „so viel nach oben pro 1 nach rechts“.\n\nVon der Position zur Geschwindigkeit: `v(t) = s′(t)`. Von der Geschwindigkeit zur Beschleunigung: `a(t) = v′(t)`.\n\nBild: Der Tacho im Auto zeigt die Ableitung des Kilometerzählers.\n\nRegeln, die du am häufigsten brauchst:\n- `(xⁿ)′ = n·xⁿ⁻¹`, zum Beispiel `(x³)′ = 3x²`\n- `(sin x)′ = cos x` und `(cos x)′ = −sin x`\n- `(eˣ)′ = eˣ`: die Funktion, die ihre eigene Steigung ist\n- Kettenregel: `(f(g(x)))′ = f′(g(x)) · g′(x)`, also außen ableiten mal innen ableiten",
+   "figur": {
+    "typ": "ableitung",
+    "text": "Oben der Weg s(t), unten die Geschwindigkeit v(t). Die Steigung der gelben Tangente oben ist genau der Wert unten."
+   },
+   "bezug": "Encoder messen die Radposition, ihre Ableitung ist die Radgeschwindigkeit. Der D-Anteil eines PID-Reglers reagiert auf die Ableitung des Fehlers. Beim Training eines neuronalen Netzes zeigt die Ableitung (der Gradient), in welche Richtung die Gewichte verändert werden."
+  },
+  {
+   "title": "Integral: Was hat sich angesammelt?",
+   "body": "Das Integral ist die **Fläche unter der Kurve**, also die Summe vieler kleiner Stücke `f(x) · Δx`. Es ist die Umkehrung der Ableitung.\n\n`s(T) = ∫₀ᵀ v(t) dt`: Aus der Geschwindigkeit wird der Weg.\n\nBild: Ein Eimer unter dem Wasserhahn. Wie stark es gerade fließt, ist v. Das Integral ist, wie viel schon im Eimer ist.\n\nFläche unter der Achse zählt negativ: Rückwärtsfahren zieht vom Weg ab.",
+   "figur": {
+    "typ": "integral",
+    "text": "Erhöhe die Anzahl der Rechtecke: Die Summe nähert sich dem exakten Integral."
+   },
+   "bezug": "Odometrie: Radgeschwindigkeiten über die Zeit aufsummieren ergibt die Position. Die IMU liefert Beschleunigung, zweimal integriert ergibt das den Weg, aber kleine Messfehler wachsen dabei mit (Drift). Der I-Anteil eines PID-Reglers summiert den Fehler auf."
+  },
+  {
+   "title": "Komplexe Zahlen: Drehungen zum Rechnen",
+   "body": "Eine komplexe Zahl `z = a + j·b` ist ein Punkt (oder Pfeil) in einer Ebene: a nach rechts (Realteil), b nach oben (Imaginärteil). Dabei gilt `j² = −1`.\n\nDer eigentliche Witz: **Mit j malnehmen heißt um 90° drehen.** Zweimal drehen (j · j) zeigt rückwärts, also −1.\n\nEuler-Formel: `e^(jφ) = cos φ + j·sin φ` ist ein Pfeil der Länge 1 im Winkel φ. Komplexe Zahlen malnehmen heißt: Winkel addieren, Längen malnehmen.\n\nIn der Mathematik heißt die Einheit i, in der Elektrotechnik j, weil i dort schon der Strom ist.",
+   "figur": {
+    "typ": "zeiger",
+    "text": "Drück auf Abspielen: Der Zeiger dreht sich, seine Höhe malt eine Sinuskurve."
+   },
+   "bezug": "Wechselstrom, Filter und Motorsteuerung rechnet man mit komplexen Zeigern (siehe Elektrotechnik). Quaternionen, mit denen ROS 2 Orientierungen speichert (`x, y, z, w`), erweitern diese Idee auf Drehungen im Raum."
+  },
+  {
+   "title": "Differentialgleichungen: Änderung hängt vom Zustand ab",
+   "body": "Eine Differentialgleichung (DGL) sagt nicht, **wo** etwas ist, sondern **wie es sich ändert**, abhängig davon, wo es gerade ist.\n\nBeispiel: Ein Kondensator lädt umso langsamer, je voller er ist: `u′ = (U₀ − u) / τ`. Die Lösung ist `u(t) = U₀ · (1 − e^(−t/τ))`, die Kurve im Bild.\n\nBild: Heißer Kaffee kühlt am Anfang schnell ab, später immer langsamer, weil der Unterschied zur Raumtemperatur kleiner wird.\n\nDie Zeitkonstante τ sagt, wie schnell: Nach τ sind 63 % geschafft, nach 5τ praktisch alles.",
+   "figur": {
+    "typ": "rc",
+    "text": "Verändere R und C: τ = R·C bestimmt, wie steil die Kurve startet."
+   },
+   "bezug": "Fast jedes physikalische System ist eine DGL: Motor, Federung, Temperatur, Akku. Regelungstechnik (PID) und Simulation bauen darauf auf; Gazebo löst in jedem Zeitschritt die Bewegungsgleichungen der Physik."
+  }
+ ],
+ "cards": [
+  {
+   "id": "c1",
+   "front": "Was unterscheidet Skalar, Vektor, Matrix und Tensor?",
+   "back": "Die **Anzahl der Indizes**, die man braucht, um eine Zahl zu finden: 0 (Skalar), 1 (Vektor), 2 (Matrix), 3 und mehr (Tensor).",
+   "mnemonic": "Zelle, Spalte, Blatt, Mappe."
+  },
+  {
+   "id": "c2",
+   "front": "Was ist ein Tensor, einfach gesagt?",
+   "back": "Ein Zahlenfeld mit beliebig vielen Richtungen. Beispiel: ein Farbbild mit `shape (480, 640, 3)` = drei Matrizen (R, G, B) gestapelt.",
+   "mnemonic": "Tensor = Tabellen-Stapel."
+  },
+  {
+   "id": "c3",
+   "front": "Wie lang ist der Vektor (3; 4)?",
+   "back": "`√(3² + 4²) = √25 = 5`. Satz des Pythagoras.",
+   "mnemonic": "Das 3-4-5-Dreieck der Handwerker."
+  },
+  {
+   "id": "c4",
+   "front": "Was bedeutet ein Skalarprodukt von 0?",
+   "back": "Die beiden Vektoren stehen **senkrecht** aufeinander. Keiner hilft dem anderen in seine Richtung."
+  },
+  {
+   "id": "c5",
+   "front": "Was zeigen die Spalten einer Matrix?",
+   "back": "Wohin die Einheitspfeile landen: Spalte 1 = Bild von (1; 0), Spalte 2 = Bild von (0; 1).",
+   "mnemonic": "Spalten sind die neuen Achsen.",
+   "figur": {
+    "typ": "matrix",
+    "start": "scherung"
+   }
+  },
+  {
+   "id": "c6",
+   "front": "In welcher Reihenfolge wirkt `A · B · v`?",
+   "back": "Von rechts nach links: **erst B, dann A**. Reihenfolge vertauschen ändert meist das Ergebnis.",
+   "mnemonic": "Wie Kleidung: Was zuletzt angezogen wird, steht ganz links."
+  },
+  {
+   "id": "c7",
+   "front": "Wie sieht die 2D-Drehmatrix R(θ) aus?",
+   "back": "`| cos θ  −sin θ |`\n`| sin θ   cos θ |`",
+   "mnemonic": "Das Minus steht oben rechts."
+  },
+  {
+   "id": "c8",
+   "front": "Was bedeutet det = 0?",
+   "back": "Die Matrix drückt alles platt (Fläche 0). Sie ist **nicht umkehrbar**, das Gleichungssystem hat keine eindeutige Lösung. Bei Roboterarmen: Singularität."
+  },
+  {
+   "id": "c9",
+   "front": "Wie rechnet man einen Punkt vom Roboter- ins Weltsystem um?",
+   "back": "`P_welt = R(θ) · p_roboter + t`: erst drehen, dann um die Roboterposition verschieben. Das macht tf2.",
+   "mnemonic": "Erst drehen, dann gehen."
+  },
+  {
+   "id": "c10",
+   "front": "Wozu homogene Koordinaten?",
+   "back": "Eine 1 anhängen (x; y; 1), dann passen Drehung **und** Verschiebung in eine Matrix. Ketten von Bewegungen werden zu Matrix mal Matrix."
+  },
+  {
+   "id": "c11",
+   "front": "Was ist die Ableitung anschaulich?",
+   "back": "Die **Steigung** der Kurve an einer Stelle, also die Änderungsrate. Vom Weg zur Geschwindigkeit: `v = s′`.",
+   "mnemonic": "Tacho = Ableitung des Kilometerzählers."
+  },
+  {
+   "id": "c12",
+   "front": "Was ist das Integral anschaulich?",
+   "back": "Die **Fläche unter der Kurve**, also alles Angesammelte. Von der Geschwindigkeit zum Weg: `s = ∫ v dt`.",
+   "mnemonic": "Eimer unter dem Wasserhahn."
+  },
+  {
+   "id": "c13",
+   "front": "Was passiert, wenn man eine komplexe Zahl mit j multipliziert?",
+   "back": "Sie wird um **90° gedreht**. Deshalb ist `j² = −1`: zweimal 90° zeigt rückwärts."
+  },
+  {
+   "id": "c14",
+   "front": "Wie lautet die Euler-Formel?",
+   "back": "`e^(jφ) = cos φ + j·sin φ`: ein Pfeil der Länge 1 im Winkel φ."
+  },
+  {
+   "id": "c15",
+   "front": "Was sagt die Zeitkonstante τ?",
+   "back": "Wie schnell ein System wie das Laden eines Kondensators abläuft: nach τ 63 %, nach 5τ praktisch 100 %."
+  }
+ ],
+ "quiz": [
+  {
+   "id": "q1",
+   "q": "Ein Kamerabild in numpy hat `shape (480, 640, 3)`. Was ist das?",
+   "options": [
+    "Ein Skalar",
+    "Ein Vektor",
+    "Eine Matrix",
+    "Ein Tensor 3. Stufe"
+   ],
+   "answer": 3,
+   "explain": "Drei Indizes (Zeile, Spalte, Farbkanal) = Tensor 3. Stufe."
+  },
+  {
+   "id": "q2",
+   "q": "`(2; 1) + (1; 2)` = ?",
+   "options": [
+    "(3; 3)",
+    "(2; 2)",
+    "(1; −1)",
+    "4"
+   ],
+   "answer": 0,
+   "explain": "Komponentenweise: 2 + 1 = 3 und 1 + 2 = 3."
+  },
+  {
+   "id": "q3",
+   "q": "Wie lang ist der Vektor (6; 8)?",
+   "options": [
+    "14",
+    "10",
+    "48",
+    "7"
+   ],
+   "answer": 1,
+   "explain": "`√(36 + 64) = √100 = 10`."
+  },
+  {
+   "id": "q4",
+   "q": "Zwei Vektoren stehen im 90°-Winkel. Ihr Skalarprodukt ist …",
+   "options": [
+    "maximal",
+    "0",
+    "negativ",
+    "1"
+   ],
+   "answer": 1,
+   "explain": "cos 90° = 0, also ist auch das Skalarprodukt 0."
+  },
+  {
+   "id": "q5",
+   "q": "`| 0 −1 ; 1 0 | · (2; 1)` = ?",
+   "options": [
+    "(2; −1)",
+    "(−1; 2)",
+    "(1; 2)",
+    "(−2; −1)"
+   ],
+   "answer": 1,
+   "explain": "Zeile 1: 0·2 + (−1)·1 = −1. Zeile 2: 1·2 + 0·1 = 2. Das ist eine Drehung um 90°."
+  },
+  {
+   "id": "q6",
+   "q": "Die Matrix `| 2 1 ; 4 2 |` …",
+   "options": [
+    "dreht um 45°",
+    "verdoppelt Flächen",
+    "ist nicht umkehrbar",
+    "spiegelt"
+   ],
+   "answer": 2,
+   "explain": "det = 2·2 − 1·4 = 0: alles fällt auf eine Linie, die Matrix ist nicht umkehrbar."
+  },
+  {
+   "id": "q7",
+   "q": "Die Ableitung von `x³` ist …",
+   "options": [
+    "3x²",
+    "x²",
+    "3x³",
+    "x⁴/4"
+   ],
+   "answer": 0,
+   "explain": "Potenzregel: Exponent nach vorn, Exponent minus 1."
+  },
+  {
+   "id": "q8",
+   "q": "Integriert man die Geschwindigkeit über die Zeit, erhält man …",
+   "options": [
+    "die Beschleunigung",
+    "den zurückgelegten Weg",
+    "die Kraft",
+    "den Ruck"
+   ],
+   "answer": 1,
+   "explain": "Fläche unter v(t) = aufsummierter Weg. Das ist das Prinzip der Odometrie."
+  },
+  {
+   "id": "q9",
+   "q": "Das Kreuzprodukt `a × b` steht …",
+   "options": [
+    "parallel zu a",
+    "senkrecht auf a und b",
+    "in der Mitte zwischen a und b",
+    "immer in z-Richtung"
+   ],
+   "answer": 1,
+   "explain": "Es steht senkrecht auf beiden, Richtung nach der Rechte-Hand-Regel."
+  },
+  {
+   "id": "q10",
+   "q": "Was erledigt tf2 in ROS 2?",
+   "options": [
+    "Es filtert Sensorrauschen",
+    "Es rechnet Punkte zwischen Koordinatensystemen um",
+    "Es plant Pfade",
+    "Es startet Nodes"
+   ],
+   "answer": 1,
+   "explain": "tf2 verwaltet den Baum der Koordinatensysteme und rechnet mit Drehung und Verschiebung um."
+  },
+  {
+   "id": "q11",
+   "q": "Ein Kondensator lädt mit τ = 2 s. Nach etwa wie vielen Sekunden ist er praktisch voll?",
+   "options": [
+    "2 s",
+    "4 s",
+    "10 s",
+    "nie"
+   ],
+   "answer": 2,
+   "explain": "Faustregel 5τ = 10 s (99 %)."
+  }
+ ],
+ "cheats": [
+  {
+   "id": "f1",
+   "cmd": "Skalar",
+   "what": "Eine einzelne Zahl ohne Richtung.",
+   "name": "Lateinisch scala, Leiter oder Treppe: ein Wert auf einer Skala. Den Begriff prägte William Rowan Hamilton.",
+   "example": "Temperatur 21 °C, Masse 3 kg"
+  },
+  {
+   "id": "f2",
+   "cmd": "Vektor",
+   "what": "Größe mit Richtung und Länge, geschrieben als Zahlenliste.",
+   "name": "Lateinisch vector, der Träger oder Fahrer (von vehere, fahren): Er „trägt“ einen Punkt von A nach B.",
+   "example": "v = (3; 2)"
+  },
+  {
+   "id": "f3",
+   "cmd": "Matrix",
+   "what": "Rechteckige Zahlentabelle, die Vektoren verwandelt.",
+   "name": "Lateinisch für Muttertier oder Gebärmutter. James Sylvester nannte sie 1850 so, weil aus ihr Determinanten „geboren“ werden.",
+   "example": "| 1 0 ; 0 1 |"
+  },
+  {
+   "id": "f4",
+   "cmd": "Tensor",
+   "what": "Zahlenfeld mit beliebig vielen Indizes.",
+   "name": "Lateinisch tendere, spannen: Woldemar Voigt beschrieb 1898 damit Spannungen in Kristallen.",
+   "example": "numpy shape (480, 640, 3)"
+  },
+  {
+   "id": "f5",
+   "cmd": "|v| = √(x² + y² + z²)",
+   "what": "Länge (Betrag) eines Vektors.",
+   "name": "Betrag, weil es nur um die Größe geht, nicht um die Richtung.",
+   "example": "|(3; 4)| = 5"
+  },
+  {
+   "id": "f6",
+   "cmd": "a · b = aₓbₓ + a_yb_y = |a||b| cos φ",
+   "what": "Skalarprodukt: wie sehr zwei Vektoren in dieselbe Richtung zeigen.",
+   "name": "Das Ergebnis ist ein Skalar, deshalb der Name.",
+   "example": "(1; 0) · (0; 1) = 0 → senkrecht",
+   "mnemonic": "0 heißt senkrecht."
+  },
+  {
+   "id": "f7",
+   "cmd": "|a × b| = |a||b| sin φ",
+   "what": "Kreuzprodukt: senkrechter Vektor, Länge = Parallelogrammfläche.",
+   "name": "Nach dem Malzeichen ×, englisch cross product.",
+   "example": "M = r × F (Drehmoment)",
+   "mnemonic": "Rechte Hand: Daumen, Zeigefinger, Mittelfinger."
+  },
+  {
+   "id": "f8",
+   "cmd": "M · v (Zeile mal Spalte)",
+   "what": "Matrix mal Vektor: jede Zeile mit dem Vektor malnehmen und addieren.",
+   "example": "| 0 −1 ; 1 0 | · (2; 1) = (−1; 2)"
+  },
+  {
+   "id": "f9",
+   "cmd": "R(θ) = | cos θ −sin θ ; sin θ cos θ |",
+   "what": "Drehmatrix in 2D, dreht um θ gegen den Uhrzeigersinn.",
+   "example": "θ = 90°: | 0 −1 ; 1 0 |",
+   "mnemonic": "Minus oben rechts."
+  },
+  {
+   "id": "f10",
+   "cmd": "det = a·d − b·c",
+   "what": "Determinante einer 2×2-Matrix: Flächenfaktor.",
+   "name": "Lateinisch determinare, bestimmen: Sie bestimmt, ob ein Gleichungssystem eindeutig lösbar ist.",
+   "example": "det | 2 1 ; 4 2 | = 0 → nicht umkehrbar"
+  },
+  {
+   "id": "f11",
+   "cmd": "P = R · p + t",
+   "what": "Punkt aus dem Roboter- ins Weltsystem umrechnen.",
+   "name": "t für Translation (Verschiebung).",
+   "example": "ros2 run tf2_ros tf2_echo map base_link"
+  },
+  {
+   "id": "f12",
+   "cmd": "f′(x) = df/dx",
+   "what": "Ableitung: Steigung, Änderungsrate.",
+   "name": "Der Strich stammt von Lagrange, df/dx von Leibniz: ein winziges Stück f geteilt durch ein winziges Stück x.",
+   "example": "s(t) = t² → v(t) = 2t"
+  },
+  {
+   "id": "f13",
+   "cmd": "∫ f(x) dx",
+   "what": "Integral: Fläche unter der Kurve, Summe vieler kleiner Stücke.",
+   "name": "Das Zeichen ∫ ist ein langgezogenes S für lateinisch summa (Leibniz).",
+   "example": "∫₀³ 2 dt = 6"
+  },
+  {
+   "id": "f14",
+   "cmd": "e^(jφ) = cos φ + j sin φ",
+   "what": "Euler-Formel: Zeiger der Länge 1 im Winkel φ.",
+   "name": "Nach Leonhard Euler. j statt i in der Elektrotechnik, weil i der Strom ist.",
+   "example": "e^(j·90°) = j"
+  },
+  {
+   "id": "f15",
+   "cmd": "u(t) = U₀ · (1 − e^(−t/τ))",
+   "what": "Laden mit Zeitkonstante τ: nach τ 63 %, nach 5τ ≈ 99 %.",
+   "name": "τ ist das griechische t (tau) für Zeit.",
+   "example": "τ = R · C"
+  },
+  {
+   "id": "f16",
+   "cmd": "numpy: R @ v, np.dot, np.cross, np.linalg.det, np.linalg.inv",
+   "what": "Die Rechnungen dieses Moduls in Python.",
+   "name": "@ ist seit Python 3.5 das Zeichen für Matrixmultiplikation.",
+   "example": "import numpy as np\nR = np.array([[0, -1], [1, 0]])\nprint(R @ np.array([2, 1]))  # [-1  2]"
+  }
+ ]
+}

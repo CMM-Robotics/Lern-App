@@ -169,3 +169,61 @@ body.term-mode main { max-width: none; padding: 0; }
 .tok.ring-group { color: var(--c); border: 2px solid var(--c); font-family: system-ui, sans-serif; font-weight: 700; padding: 1px 8px; }
 .tok.ring-run { background: var(--good); color: #052e16; font-weight: 800; font-family: system-ui, sans-serif; }
 .tok.ring-type { color: #e2e8f0; border: 2px solid #64748b; font-family: system-ui, sans-serif; padding: 1px 8px; }
+
+/* ---------- Kategorien und „Aktuell dran“ ---------- */
+.kat { background: #131d31; border: 1px solid #1f2a3d; border-radius: var(--radius); padding: 12px; margin-bottom: 12px; }
+.kat-head { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; list-style: none; margin-bottom: 10px; }
+.kat-head::-webkit-details-marker { display: none; }
+details.kat:not([open]) .kat-head { margin-bottom: 0; }
+.kat-head h3 { margin: 0; font-size: 1.05rem; }
+.kat-head p { margin: 2px 0 0; }
+.kat-ic { font-size: 1.6rem; line-height: 1.2; }
+details.kat .kat-head::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+details.kat:not([open]) .kat-head::after { transform: rotate(-90deg); }
+.kat.aktuell { background: linear-gradient(135deg, #3b2f0b, #1e293b 70%); border-color: #a16207; }
+.kat.aktuell .kat-head { cursor: default; }
+.tile.slot { border: 2px dashed #a16207; background: transparent; cursor: default; opacity: .85; }
+.topic-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px; }
+.topic-head p { margin: 0; }
+.pin { flex: 0 0 auto; background: var(--panel); color: var(--text); border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
+.pin.on { background: #3b2f0b; border-color: var(--warn); color: var(--warn); font-weight: 700; }
+
+/* ---------- Anschauung (interaktive Bilder) ---------- */
+.fig { background: #0b1220; border-radius: 12px; padding: 10px; margin: 10px 0; }
+.fig-title { font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+.fig-svg { display: block; width: 100%; height: auto; max-height: 340px; }
+.fig-info { font-size: .92rem; margin: 8px 2px; line-height: 1.7; }
+.fig-cap { font-size: .85rem; color: var(--muted); margin-top: 6px; }
+.fig-ctrl label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 8px; margin: 6px 0; font-size: .85rem; color: var(--muted); }
+.fig-ctrl output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fig-ctrl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); height: 28px; }
+.fig-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.fig-presets button, .fig-play { background: var(--panel-2); color: var(--text); border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
+.fig-play { margin-top: 4px; }
+.mat { display: inline-grid; grid-template-columns: auto auto; gap: 0 8px; padding: 0 6px; border-left: 2px solid currentColor; border-right: 2px solid currentColor;
+  border-radius: 6px; vertical-align: middle; font-variant-numeric: tabular-nums; font-size: .85rem; line-height: 1.25; text-align: right; color: var(--text); }
+.mat.vec { grid-template-columns: auto; }
+.bezug { background: #0c2a3d; border-left: 4px solid var(--accent); padding: 8px 10px; border-radius: 8px; margin-top: 10px; }
+.bezug::before { content: "🤖 Robotik-Bezug"; display: block; font-weight: 700; color: var(--accent); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+.flash .fig { cursor: default; }
+.tile.slot { padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
+.tile.slot .ic { font-size: 1.2rem; }
+.tile.slot .name { margin-top: 0; font-size: .9rem; }
+
+/* ---------- Lernbereiche als Sammelfenster ---------- */
+.katgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.katcard { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid #2b3a52; border-radius: var(--radius); padding: 14px; cursor: pointer; }
+.katcard:active { border-color: var(--accent); }
+.katcard h3 { margin: 0; }
+.katcard .kc-body { flex: 1; min-width: 0; }
+.kc-icons { font-size: 1.25rem; letter-spacing: 4px; margin: 6px 0 2px; }
+.kc-go { font-size: 1.8rem; color: var(--muted); align-self: center; }
+.kat-intro { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(135deg, #0c4a6e, #1e293b); border-radius: var(--radius); padding: 16px; margin-bottom: 6px; }
+.kat-intro h3 { margin: 0 0 4px; }
+.kat-ic.big { font-size: 2.4rem; }
+.card.lg { cursor: pointer; }
+.card.lg.locked { opacity: .45; cursor: default; }
+.lg-head { display: flex; align-items: center; gap: 8px; }
+.lg-ic { font-size: 1.5rem; }
+.lg-pct { margin-left: auto; }
+.badge.akt { background: #3b2f0b; color: var(--warn); }
