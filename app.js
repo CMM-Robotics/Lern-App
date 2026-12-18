@@ -162,9 +162,10 @@ function checkPack(p, quelle) {
   const tree = p.files['tree.json'];
   if (tree && tree.kategorien) for (const c of Object.values(tree.kategorien)) if (!/^#[0-9a-fA-F]{3,8}$/.test(c.farbe || '')) c.farbe = '#94a3b8';
   const szen = Array.isArray(p.szenarien) ? p.szenarien.map(s => Object.assign({}, s, { id: `${t.id}-${s.id}` })) : [];
-  return { topic: t, files: p.files, szenarien: szen, version: String(p.version || '1'), quelle: quelle || '', importiert: today() };
+  const formeln = Array.isArray(p.formeln) ? p.formeln.filter(f => f && typeof f === 'object') : [];
+  return { topic: t, files: p.files, szenarien: szen, formeln, version: String(p.version || '1'), quelle: quelle || '', importiert: today() };
 }
-function installPack(p, quelle) { const pk = checkPack(p, quelle); packs[pk.topic.id] = pk; savePacks(); mergeTopics(); return pk; }
+function installPack(p, quelle) { const pk = checkPack(p, quelle); packs[pk.topic.id] = pk; savePacks(); mergeTopics(); formelnNeu(); return pk; }
 async function installFromUrl(url) {
   const r = await fetch(url, { cache: 'no-store' });
   if (!r.ok) throw new Error(`Laden fehlgeschlagen (${r.status}).`);
@@ -214,7 +215,12 @@ function md(src) {
   }).join('');
 }
 /* Nur Inline-Formatierung (für Fragen und Kartenvorderseiten). */
-function inline(s) { return esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
+function inline(s) {
+  const html = esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return typeof Formeln !== 'undefined' ? Formeln.ersetze(html) : html; // {f:id} → Formel mit ❗
+}
+const formelZeile = feld => (typeof Formeln !== 'undefined' ? Formeln.zeile(feld) : '');
+const formelnNeu = () => (typeof Formeln !== 'undefined' ? Formeln.laden(packs) : Promise.resolve());
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function setHeader(title, backTo) {
   $title.textContent = title;
@@ -341,7 +347,7 @@ async function viewTopic(id, tab = 'leitfaden') {
       const rows = (c.cheats || []).filter(x => !ql || JSON.stringify(x).toLowerCase().includes(ql));
       document.getElementById('list').innerHTML = rows.map(x => `<div class="card cheat">
         <div class="cmd mono">${esc(x.cmd)}</div>
-        <div>${esc(x.what)}</div>
+        <div>${esc(x.what)}</div>${formelZeile(x.formel)}
         <div class="detail">
           ${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}
           ${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}
@@ -416,8 +422,8 @@ function runSession(queue, restartHash, header) {
     const x = it.data;
     const front = it.kind === 'cheat' ? `Was macht <span class="mono">${esc(x.cmd)}</span>?` : inline(x.front);
     const back = it.kind === 'cheat'
-      ? `<div>${esc(x.what)}</div>${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}`
-      : `<div>${md(x.back)}</div>${x.figur && typeof Anschauung !== 'undefined' ? '<div class="fig" data-fig="0"></div>' : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}`;
+      ? `<div>${esc(x.what)}</div>${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}`
+      : `<div>${md(x.back)}</div>${x.figur && typeof Anschauung !== 'undefined' ? '<div class="fig" data-fig="0"></div>' : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}`;
     h(top + `<div class="card flash" id="fc"><div class="front">${front}</div><div class="muted small tap">Tippen zum Umdrehen</div></div><div id="ans"></div>`);
     document.getElementById('fc').onclick = e => {
       const fc = document.getElementById('fc');
@@ -440,7 +446,7 @@ function runSession(queue, restartHash, header) {
       const ok = opts[+b.dataset.i].ok;
       $view.querySelectorAll('.opt').forEach((bb, i) => { bb.disabled = true; if (opts[i].ok) bb.classList.add('right'); });
       if (!ok) b.classList.add('wrong');
-      document.getElementById('ex').innerHTML = `<div class="explain">${ok ? '✅ Richtig. ' : '❌ Nicht ganz. '}${md(x.explain)}</div>${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}`;
+      document.getElementById('ex').innerHTML = `<div class="explain">${ok ? '✅ Richtig. ' : '❌ Nicht ganz. '}${md(x.explain)}</div>${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}`;
       document.getElementById('ans').innerHTML = `<button class="btn primary" id="go">Weiter</button>`;
       document.getElementById('go').onclick = () => answered(it, ok);
     });
@@ -525,7 +531,7 @@ function viewModules() {
     let armed = false;
     b.onclick = () => {
       if (!armed) { armed = true; b.textContent = 'Wirklich entfernen?'; return; }
-      delete packs[b.dataset.del]; savePacks(); mergeTopics(); viewModules();
+      delete packs[b.dataset.del]; savePacks(); mergeTopics(); formelnNeu(); viewModules();
     };
   });
 }
@@ -535,6 +541,7 @@ async function route() {
   const parts = (location.hash || '#/').slice(2).split('/').filter(Boolean);
   document.body.classList.remove('term-mode');
   if (typeof Kommentare !== 'undefined') Kommentare.schliesse();
+  if (typeof Formeln !== 'undefined') Formeln.schliesse();
   try {
     if (parts[0] === 'terminal') await (parts[1] ? viewTerminal(parts[1]) : viewTerminalList());
     else if (parts[0] === 't' && parts[1]) await viewTopic(parts[1], parts[2]);
@@ -561,6 +568,6 @@ window.addEventListener('hashchange', route);
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     navigator.serviceWorker.register('sw.js').catch(err => console.warn('Service Worker:', err));
   }
-  try { await loadTopics(); setTimeout(warmCache, 1500); } catch (e) { h(`<div class="card"><h3>Inhalte nicht gefunden</h3><p class="muted small">${esc(e.message)}</p></div>`); return; }
+  try { await loadTopics(); await formelnNeu(); setTimeout(warmCache, 1500); } catch (e) { h(`<div class="card"><h3>Inhalte nicht gefunden</h3><p class="muted small">${esc(e.message)}</p></div>`); return; }
   route();
 })();

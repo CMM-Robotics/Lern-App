@@ -5,7 +5,8 @@ Aufruf:
   python3 werkzeuge/modulpaket.py <modul-ordner> [--meta modul.json] [-o pakete/<id>.json]
 
 Der Ordner enthält <stufe>.json (beginner, fortgeschritten, experte), optional tree.json
-und optional szenarien.json (Terminal-Storylines, gleiches Format wie content/terminal/szenarien.json).
+und optional szenarien.json (Terminal-Storylines, gleiches Format wie content/terminal/szenarien.json)
+sowie formeln.json (Formel-Erklärungen, gleiches Format wie content/formeln.json).
 Die Moduldaten (id, title, icon, group, levels, baum) stehen in modul.json im Ordner
 oder werden aus content/topics.json übernommen, wenn der Ordner unter content/ liegt.
 """
@@ -44,6 +45,8 @@ def main():
     pack = {"format": "robolernen-modul", "version": str(topic.pop("version", a.version)), "topic": topic, "files": files}
     if (d / "szenarien.json").exists():
         pack["szenarien"] = json.loads((d / "szenarien.json").read_text(encoding="utf-8"))["szenarien"]
+    if (d / "formeln.json").exists():
+        pack["formeln"] = json.loads((d / "formeln.json").read_text(encoding="utf-8"))["formeln"]
     out = pathlib.Path(a.out or f"pakete/{topic['id']}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")

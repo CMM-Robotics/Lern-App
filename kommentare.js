@@ -16,7 +16,9 @@ const Kommentare = (() => {
   /* Was ist an einer Stelle zu sehen? Element → kurze Beschreibung. */
   function beschreibe(el) {
     if (!el) return '';
-    const box = el.closest('.fig, .guide-sec, .card, .tile, .katcard, .kat, .hero, .opt, .tab, .btn, .cheat, .term-wrap') || el;
+    const box = el.closest('.fchip, .fx-sec, #fx-panel, .fig, .guide-sec, .card, .tile, .katcard, .kat, .hero, .opt, .tab, .btn, .cheat, .term-wrap') || el;
+    if (box.classList.contains('fchip')) return `Formel ${kurz(box.textContent.replace('❗', ''))}`;
+    if (box.closest('#fx-panel')) { const f = document.querySelector('#fx-panel .fx-formel'); const h4 = box.querySelector && box.querySelector('h4'); return `Formel-Erklärung ${f ? f.textContent : ''}${h4 ? ` (${h4.textContent})` : ''}`; }
     const head = box.querySelector && box.querySelector('h3, .name, .fig-title, .front, .cmd, b');
     let art = box.classList.contains('fig') ? 'Bild' : box.classList.contains('guide-sec') ? 'Leitfaden-Abschnitt'
       : box.classList.contains('flash') ? 'Lernkarte' : box.classList.contains('tile') || box.classList.contains('katcard') ? 'Kachel'
@@ -74,7 +76,7 @@ const Kommentare = (() => {
       e.preventDefault(); e.stopPropagation();
       document.removeEventListener('click', fang, true); hint.remove(); document.body.classList.remove('kp-picking');
       document.querySelectorAll('.kp-mark').forEach(x => x.classList.remove('kp-mark'));
-      const box = e.target.closest('.fig, .guide-sec, .card, .tile, .katcard, .kat, .hero, .opt, .tab, .btn, .cheat') || e.target;
+      const box = e.target.closest('.fchip, .fx-sec, #fx-panel, .fig, .guide-sec, .card, .tile, .katcard, .kat, .hero, .opt, .tab, .btn, .cheat') || e.target;
       box.classList.add('kp-mark'); setTimeout(() => box.classList.remove('kp-mark'), 2500);
       gewaehlt = beschreibe(e.target);
       oeffne(gewaehlt);

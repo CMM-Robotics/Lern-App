@@ -7,7 +7,7 @@
   "guide": [
     {
       "title": "Spannung, Strom, Widerstand",
-      "body": "- **Spannung U** (Volt, V): der „Druck“, der Elektronen antreibt.\n- **Strom I** (Ampere, A): wie viel fließt.\n- **Widerstand R** (Ohm, Ω): wie stark der Fluss gebremst wird.\n\n**Ohmsches Gesetz:** `U = R · I`. Leistung: `P = U · I` (Watt).\n\nWasser-Bild: Spannung = Wasserdruck, Strom = Durchfluss, Widerstand = enges Rohr."
+      "body": "- **Spannung U** (Volt, V): der „Druck“, der Elektronen antreibt.\n- **Strom I** (Ampere, A): wie viel fließt.\n- **Widerstand R** (Ohm, Ω): wie stark der Fluss gebremst wird.\n\n**Ohmsches Gesetz:** {f:ohm}. Leistung: {f:leistung} (Watt).\n\nWasser-Bild: Spannung = Wasserdruck, Strom = Durchfluss, Widerstand = enges Rohr."
     },
     {
       "title": "Reihe und parallel, Spannungsteiler",
@@ -27,7 +27,7 @@
     }
   ],
   "cards": [
-    { "id": "c1", "front": "Wie lautet das Ohmsche Gesetz?", "back": "`U = R · I`. Umgestellt: `I = U / R`, `R = U / I`.", "mnemonic": "URI: U steht oben, R und I unten nebeneinander im Dreieck." },
+    { "id": "c1", "formel": "ohm", "front": "Wie lautet das Ohmsche Gesetz?", "back": "`U = R · I`. Umgestellt: `I = U / R`, `R = U / I`.", "mnemonic": "URI: U steht oben, R und I unten nebeneinander im Dreieck." },
     { "id": "c2", "front": "Warum braucht eine LED einen Vorwiderstand?", "back": "Eine LED begrenzt den Strom nicht selbst. Ohne Widerstand steigt der Strom, bis die LED (oder der Pin) durchbrennt." },
     { "id": "c3", "front": "Welches Bein einer LED ist Plus?", "back": "Das **lange** Bein ist die Anode (+). Die Kathode (−) ist kürzer und auf der abgeflachten Seite des Gehäuses.", "mnemonic": "Kathode = Kurz = Kante." },
     { "id": "c4", "front": "Wozu dient eine Freilaufdiode an einem Motor oder Relais?", "back": "Beim Abschalten erzeugt die Spule eine hohe Gegenspannung. Die Diode leitet sie ab und schützt Transistor und Mikrocontroller." },
@@ -41,12 +41,12 @@
     { "id": "q2", "q": "Welcher Vorwiderstand passt für eine LED (2 V, 10 mA) an 5 V?", "options": ["330 Ω", "33 Ω", "3,3 kΩ", "Gar keiner"], "answer": 0, "explain": "(5 − 2) / 0,01 = 300 Ω, nächster Normwert nach oben: 330 Ω." },
     { "id": "q3", "q": "Zwei 1-kΩ-Widerstände parallel ergeben …", "options": ["500 Ω", "2 kΩ", "1 kΩ", "0 Ω"], "answer": 0, "explain": "Zwei gleiche parallel = halber Wert. Allgemein: 1/R = 1/R1 + 1/R2." },
     { "id": "q4", "q": "Wie misst du Spannung an einem Bauteil?", "options": ["Parallel zum Bauteil", "In Reihe mit dem Bauteil", "Ohne Strom im Kreis", "Mit der roten Leitung in der A-Buchse"], "answer": 0, "explain": "Spannung = Unterschied zwischen zwei Punkten, also parallel messen." },
-    { "id": "q5", "q": "Welche Leistung hat ein Motor bei 12 V und 2 A?", "options": ["24 W", "6 W", "14 W", "0,17 W"], "answer": 0, "explain": "P = U · I = 12 V · 2 A = 24 W." },
+    { "id": "q5", "q": "Welche Leistung hat ein Motor bei 12 V und 2 A?", "options": ["24 W", "6 W", "14 W", "0,17 W"], "answer": 0, "explain": "P = U · I = 12 V · 2 A = 24 W.", "formel": "leistung" },
     { "id": "q6", "q": "Was ist beim Elektrolytkondensator (Elko) besonders wichtig?", "options": ["Die richtige Polung", "Die Farbe", "Er darf nie geladen werden", "Er muss parallel zur LED"], "answer": 0, "explain": "Falsch gepolt kann ein Elko heiß werden und platzen. Der Streifen markiert Minus." }
   ],
   "cheats": [
-    { "id": "h1", "cmd": "U = R · I", "what": "Ohmsches Gesetz.", "name": "Nach Georg Simon Ohm, deutscher Physiker." },
-    { "id": "h2", "cmd": "P = U · I", "what": "Elektrische Leistung in Watt.", "name": "Watt nach James Watt, Dampfmaschinen-Erfinder." },
+    { "id": "h1", "cmd": "U = R · I", "what": "Ohmsches Gesetz.", "name": "Nach Georg Simon Ohm, deutscher Physiker.", "formel": "ohm" },
+    { "id": "h2", "cmd": "P = U · I", "what": "Elektrische Leistung in Watt.", "name": "Watt nach James Watt, Dampfmaschinen-Erfinder.", "formel": ["leistung", "leistung-widerstand", "leistung-spannung"] },
     { "id": "h3", "cmd": "R_LED = (U − U_LED) / I", "what": "Vorwiderstand für eine LED.", "example": "(3,3 − 2) / 0,005 = 260 Ω → 270 Ω" },
     { "id": "h4", "cmd": "U_aus = U_ein · R2 / (R1 + R2)", "what": "Spannungsteiler, R2 liegt gegen GND.", "example": "5 V · 2k / (1k + 2k) = 3,33 V" },
     { "id": "h5", "cmd": "R_reihe = R1 + R2", "what": "Widerstände in Reihe addieren." },

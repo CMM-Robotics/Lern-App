@@ -46,6 +46,23 @@ Die `id` jedes Eintrags bleibt stabil, sonst geht der Fortschritt verloren.
 
 Bildtypen der Engine „Anschauung“ (`anschauung.js`): `tensor`, `vektor`, `addition`, `skalar`, `kreuz`, `matrix` (Startknöpfe `einheit`, `drehung`, `strecken`, `scherung`, `spiegeln`, `platt`), `koordinaten`, `ableitung`, `integral`, `zeiger`, `wasser`, `ohm`, `kirchhoff`, `rc`, `motor`, `pwm`, `tiefpass`, `adc`. Startwerte der Regler lassen sich mit ihrem Namen setzen, z. B. `{ "typ": "vektor", "x": 1, "y": 3 }`. Ein neuer Bildtyp ist eine Änderung am Gerüst.
 
+## Formel-Erklärungen (`content/formeln.json`)
+
+Formeln mit ausführlicher Erklärung. In der App steht an jeder verknüpften Formel ein ❗, Antippen öffnet ein Fenster.
+
+```json
+{ "id": "leistung-widerstand", "formel": "P = R · I²", "name": "Leistung am Widerstand", "themen": ["elektrotechnik"],
+  "groessen": [ { "sym": "P", "name": "Leistung", "einheit": "W" } ],
+  "kurz": "ein Satz", "herleitung": ["Schritt 1", "Schritt 2"], "warum": "Markdown", "vorstellen": "Markdown",
+  "figur": { "typ": "ohm" }, "beispiel": "…", "gilt": "Gültigkeitsbereich", "robotik": "…", "merke": "Eselsbrücke", "quelle": "optional",
+  "verwandt": [ { "id": "leistung", "art": "folgt-aus" } ] }
+```
+
+- Verweis im Text (Leitfaden, Karten, Quiz): `{f:<id>}` statt der Formel in Backticks. Die App zeigt die Formel mit ❗.
+- An Karten, Quizfragen und Spicklisten-Einträgen: Feld `formel` mit einer `id` oder einer Liste von `id`s.
+- `verwandt.art`: `folgt-aus` (entsteht aus), `geschwister` (gleiche Größe anders ausgedrückt), `fuehrt-zu`, `spezialfall`, `analog`. Die Gegenrichtung ergänzt die App selbst, also nur eine Richtung eintragen.
+- Formeln aus Vorlesungsunterlagen kommen ins Modulpaket: Feld `formeln` (gleiches Format), im Modulordner als `formeln.json`, `werkzeuge/modulpaket.py` übernimmt sie.
+
 ## Befehlsbaum (`tree.json`) und Terminal-Szenarien
 
 Format siehe Feld `hinweis` in `content/git/tree.json` und `content/terminal/szenarien.json`.
@@ -56,7 +73,7 @@ Format siehe Feld `hinweis` in `content/git/tree.json` und `content/terminal/sze
 { "format": "robolernen-modul", "version": "1",
   "topic": { ...Moduleintrag... },
   "files": { "beginner.json": { ... }, "tree.json": { ... } },
-  "szenarien": [ ...optional... ] }
+  "szenarien": [ ...optional... ], "formeln": [ ...optional... ] }
 ```
 
 Erzeugen mit `python3 werkzeuge/modulpaket.py <ordner>`. Link zum Import, wenn das Paket im Repository liegt:
@@ -64,4 +81,4 @@ Erzeugen mit `python3 werkzeuge/modulpaket.py <ordner>`. Link zum Import, wenn d
 
 ## Engines
 
-Module liefern nur Daten. Was ein Modul darstellen kann, bestimmen die Engines im Gerüst: Leitfaden, Lernkarten, Quiz, Spickliste, Befehlsbaum, Terminal-Simulator (Linux und Git) und Anschauung (interaktive Bilder mit Schiebereglern). Eine neue Engine (z. B. eine Schaltungs- oder Robotersimulation) ist eine Änderung am Gerüst und kommt per Update der App; danach können alle Module sie nutzen.
+Module liefern nur Daten. Was ein Modul darstellen kann, bestimmen die Engines im Gerüst: Leitfaden, Lernkarten, Quiz, Spickliste, Befehlsbaum, Terminal-Simulator (Linux und Git), Anschauung und Formel-Erklärungen (interaktive Bilder mit Schiebereglern). Eine neue Engine (z. B. eine Schaltungs- oder Robotersimulation) ist eine Änderung am Gerüst und kommt per Update der App; danach können alle Module sie nutzen.
