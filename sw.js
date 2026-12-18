@@ -1,21 +1,22 @@
 /* Offline-Speicher: App-Gerüst und alle fertigen Inhalte werden beim Installieren geladen.
  * Gerüst (HTML, JS, CSS, Icons): zuerst aus dem Speicher, im Hintergrund nach Neuem schauen.
  * Module (content/*.json): zuerst online holen, damit neue Module sofort erscheinen; offline aus dem Speicher.
- * Bei Änderungen am Gerüst CACHE hochzählen. */
-const CACHE = 'robolernen-v9';
+ * Bei Änderungen am Gerüst CACHE hochzählen, dazu ?v= in index.html und APP_STAND in app.js. */
+const CACHE = 'robolernen-v10';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'kommentare.js', 'formeln.js', 'anschauung.js', 'baum.js', 'term.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'content/topics.json', 'content/terminal/szenarien.json', 'content/formeln.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(SHELL);
+    // cache: 'reload' umgeht den Browser-Cache (GitHub Pages erlaubt 10 Minuten), sonst landen alte Dateien im neuen Speicher.
+    await cache.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })));
     try {
       const { topics } = await (await fetch('content/topics.json')).json();
       const files = topics.flatMap(t => Object.entries(t.levels || {})
         .filter(([, s]) => s === 'fertig').map(([l]) => `content/${t.id}/${l}.json`)
         .concat(t.baum ? [`content/${t.id}/tree.json`] : []));
-      await cache.addAll(files);
+      await cache.addAll(files.map(u => new Request(u, { cache: 'reload' })));
     } catch (e) { /* Inhalte werden dann beim ersten Öffnen nachgeladen */ }
     self.skipWaiting();
   })());
@@ -43,7 +44,7 @@ self.addEventListener('fetch', event => {
         throw e;
       }
     }
-    const network = fetch(event.request).then(res => {
+    const network = fetch(event.request, { cache: 'no-cache' }).then(res => {
       if (res.ok) cache.put(event.request, res.clone());
       return res;
     }).catch(() => cached);

@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v9 · 18. Dezember'; // mit CACHE in sw.js hochzählen
+const APP_STAND = 'v10 · 18. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
