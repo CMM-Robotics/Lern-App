@@ -17,7 +17,7 @@ const Kommentare = (() => {
   function beschreibe(el) {
     if (!el) return '';
     const box = el.closest('.fchip, .fx-sec, #fx-panel, .fig, .guide-sec, .card, .tile, .katcard, .kat, .hero, .opt, .tab, .btn, .cheat, .term-wrap') || el;
-    if (box.classList.contains('fchip')) return `Formel ${kurz(box.textContent.replace('❗', ''))}`;
+    if (box.classList.contains('fchip')) return `Formel ${kurz(box.textContent)}`;
     if (box.closest('#fx-panel')) { const f = document.querySelector('#fx-panel .fx-formel'); const h4 = box.querySelector && box.querySelector('h4'); return `Formel-Erklärung ${f ? f.textContent : ''}${h4 ? ` (${h4.textContent})` : ''}`; }
     const head = box.querySelector && box.querySelector('h3, .name, .fig-title, .front, .cmd, b');
     let art = box.classList.contains('fig') ? 'Bild' : box.classList.contains('guide-sec') ? 'Leitfaden-Abschnitt'

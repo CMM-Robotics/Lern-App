@@ -251,16 +251,13 @@ body.kp-picking main { outline: 3px dashed var(--warn); outline-offset: -3px; }
 .kp-item.done-k { opacity: .5; }
 main { padding-bottom: 80px; }
 
-/* ---------- Formel-Erklärungen (❗) ---------- */
-.fchip { position: relative; display: inline-flex; align-items: center; margin: 4px 6px 4px 0; padding: 2px 18px 2px 8px; vertical-align: middle;
+/* ---------- Formel-Erklärungen (antippbare Formeln) ---------- */
+.fchip { position: relative; display: inline-flex; align-items: center; margin: 2px 4px 2px 0; padding: 2px 8px; vertical-align: middle;
   background: #0b1220; color: #a5f3fc; border: 1px solid #1e4a63; border-radius: 8px; font: inherit; font-size: .92em; cursor: pointer; }
 .fchip-f { font-family: ui-monospace, "Cascadia Code", "Roboto Mono", monospace; }
-.fchip-x { position: absolute; top: -9px; right: -7px; width: 20px; height: 20px; border-radius: 50%; background: var(--warn); color: #1c1402;
-  font-size: .7rem; line-height: 20px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
 .fchip:active { background: #12304a; }
-.fchip.neu .fchip-x { background: #475569; color: #e2e8f0; }
-@media (hover: hover) { .fchip:hover { border-color: var(--accent); background: #12304a; } .fchip:hover .fchip-x { transform: scale(1.25); } }
-.fchip-x { transition: transform .15s; }
+.fchip.neu { border-style: dashed; border-color: #334155; }
+@media (hover: hover) { .fchip:hover { border-color: var(--accent); background: #12304a; } }
 .fchip, .fx-x, .fx-back { -webkit-tap-highlight-color: transparent; }
 .frow { margin-top: 8px; }
 .frow .label { display: block; margin: 6px 0 2px; }
