@@ -1,0 +1,330 @@
+{
+ "format": "robolernen-modul",
+ "version": "1",
+ "topic": {
+  "id": "verteilte-software",
+  "title": "Verteilte Software",
+  "icon": "🌐",
+  "group": "Prüfung",
+  "kategorie": "software",
+  "prio": 41,
+  "levels": {
+   "beginner": "fertig",
+   "fortgeschritten": "geplant",
+   "experte": "geplant"
+  }
+ },
+ "files": {
+  "beginner.json": {
+   "id": "verteilte-software",
+   "level": "beginner",
+   "title": "Verteilte Software (Prüfungsmodul)",
+   "stand": "2026-12-18",
+   "intro": "Prüfungsmodul Verteilte Software (Übungen in Python ab 3.11). Quelle: Vorlesungsfolien VSoft 01 bis 08 und Übungsblätter 1 bis 7. Mündliche Prüfung: Terminvereinbarung per E-Mail an jung@informatik.tu-freiberg.de, Betreff „Prüfung Verteilte Software“. Stand: 18. Dezember.",
+   "guide": [
+    {
+     "title": "1. Verteilte Systeme: Begriffe",
+     "body": "**Verteiltes System:** Prozesse (Dienste) erbringen gemeinsam eine Leistung. Dazu tauschen sie Nachrichten über ein Netzwerk aus.\n- **Client-Server:** Der Server bietet einen Dienst an, der Client nutzt ihn.\n- **Peer-to-Peer:** Alle Teilnehmer sind gleichgestellt. Meist braucht man einen Rendezvous-Server zum Finden.\n- **Multi-Tier:** Client, Anwendungsschicht und Datenschicht sind getrennt.\n- **Microservices:** Die Anwendung besteht aus unabhängigen Diensten.\n- **Event-driven und Pub-Sub:** Komponenten kommunizieren über Ereignisse, ohne sich zu kennen.\n\n**Robotik-Bezug:** ROS 2 ist ein verteiltes System mit Publish-Subscribe. Ein Roboter, ein Laptop und ein Server reden über das Netz."
+    },
+    {
+     "title": "2. Nebenläufigkeit: Prozesse und Threads",
+     "body": "- **Prozess:** eigener Adressraum, unabhängig von anderen. Daten tauscht man über Kanäle aus.\n- **Thread:** leichtgewichtig, nutzt den Speicher seines Prozesses. Austausch ist einfach, aber gefährlich.\n- **Parallel** heißt: gleichzeitig auf mehreren Kernen. **Nebenläufig** heißt: abwechselnd auf einem Kern (Multitasking).\n- Gefahr: **Wettlaufsituation** (Race Condition) bei gleichzeitigem Schreiben.\n\n**Locks (Mutex):** schützen einen kritischen Bereich. Im Python-Modul `threading`: `Lock`, `with lock:`.\n\n**Deadlock:** Zwei Threads warten gegenseitig auf das Lock des anderen.\n- Lösung 1: Locks immer in **globaler Reihenfolge** erwerben.\n- Lösung 2: **Timeout:** `lock.acquire(timeout=t)` liefert False, wenn das Lock nicht rechtzeitig frei wird. Das `with`-Statement kennt kein Timeout."
+    },
+    {
+     "title": "3. Klassische Synchronisationsprobleme",
+     "body": "- **Philosophenproblem:** Fünf Philosophen teilen fünf Gabeln. Ohne Regel entsteht ein Deadlock.\n- **Erzeuger-Verbraucher-Problem:** Ein Producer legt Daten in einen Puffer, ein Consumer holt sie. Der Puffer muss vor Überlauf und Leerlauf geschützt sein.\n- **Thread Pool:** Eine feste Zahl Worker-Threads arbeitet Aufgaben aus einer Warteschlange ab.\n\n**Merke:** Nebenläufigkeit ist ein Eigenschaftsproblem des Systems, nicht des einzelnen Threads."
+    },
+    {
+     "title": "4. Netzwerkkommunikation: TCP und UDP",
+     "body": "Beide Protokolle liegen auf der Transportschicht.\n- **TCP:** verbindungsorientiert, zuverlässig, Reihenfolge garantiert, Datenstrom (Stream).\n- **UDP:** verbindungslos, keine Garantien, „fire and forget“, wenig Overhead.\n- **QUIC:** nutzt UDP, ist verbindungsorientiert und hat weniger Latenz als TCP. Grundlage von HTTP/3.\n\n**Firewalls** lassen oft nur die Ports 80 und 443 durch. Deshalb laufen viele Dienste über HTTP.\n\n**Socket:** die Programmierschnittstelle zu TCP oder UDP."
+    },
+    {
+     "title": "5. Entfernter Aufruf: RPC und gRPC",
+     "body": "**RPC (Remote Procedure Call):** Man ruft eine Funktion auf einem entfernten Rechner auf, als wäre sie lokal. Synchron oder asynchron möglich. Die Kopplung zwischen Client und Server ist eng.\n- Beispiele: XML-RPC, JSON-RPC, **gRPC**.\n- **Verteilte Objekte:** Methodenaufruf auf entfernten Objekten (CORBA, DCOM, RMI, Pyro).\n- **Message Passing:** Man sendet und empfängt Nachrichten (send, receive). Das ist lose gekoppelt.\n\n**Vorteil RPC:** Man muss kein Protokoll kennen. **Nachteil:** Netzwerkfehler sehen lokal aus wie normale Funktionsfehler."
+    },
+    {
+     "title": "6. Koroutinen und asyncio",
+     "body": "**Idee:** Kooperatives Multitasking. Eine Koroutine gibt die Kontrolle mit `await` ab, wenn sie auf I/O wartet. Der Main-Thread blockiert nicht.\n- `asyncio.run(coro)` startet eine **Event Loop**.\n- `await asyncio.sleep(s)`: explizites Warten.\n- **Task:** Eine Koroutine, die nebenläufig läuft. Erzeugt mit `asyncio.create_task()`.\n- **`gather()`:** startet mehrere Koroutinen und wartet auf alle. Ergebnisse in Reihenfolge.\n- **`TaskGroup`** (seit 3.11, `async with`): wie gather, mit besserer Fehlerbehandlung.\n- **`as_completed()`:** Ergebnisse in der Reihenfolge der Fertigstellung.\n- **`wait()`** mit `return_when`: liefert (done, pending).\n- **`to_thread()`:** blockierenden Code in einem Thread ausführen.\n- `asyncio.Lock` synchronisiert Tasks.\n\n**Merke:** Koroutinen sind die Alternative zu Threads, wenn viele I/O-Aufgaben warten."
+    },
+    {
+     "title": "7. HTTP: Methoden, Statuscodes, Header",
+     "body": "HTTP ist ein **zustandsloses** Request-Response-Protokoll auf der Anwendungsschicht. Es nutzt TCP, in HTTP/3 QUIC.\n\n**Methoden:**\n- **GET:** liest eine Ressource.\n- **POST:** sendet Daten, oft mit Zustandsänderung.\n- **PUT:** ersetzt eine Ressource.\n- **PATCH:** ändert Teile einer Ressource.\n- **DELETE:** löscht.\n- **HEAD:** wie GET, aber ohne Body.\n\n**Statuscodes:** 2xx Erfolg, 3xx Umleitung, 4xx Fehler beim Client, 5xx Fehler beim Server.\n\n**Ressource vs. Repräsentation:** Die Ressource ist das Objekt. Die Repräsentation ist eine Form davon, zum Beispiel JSON oder HTML.\n\n**HTTP/2:** binäres Format, komprimierte Header, Multiplexing. Immer mit TLS."
+    },
+    {
+     "title": "8. REST und Web-APIs",
+     "body": "**REST-Konventionen für URLs:**\n- Substantive, keine Verben: `/users/12345` statt `/getUser`.\n- Plural: `/customers/33245/orders/8769`.\n- Kleinbuchstaben, Wörter mit `_` oder `-` trennen.\n- Kennung im Pfad, nicht im Query-String: gut `/users/12345`, schlecht `/api?type=user&id=12345`.\n\n**OpenAPI:** Beschreibt eine Web-API unabhängig von der Sprache.\n\n**FastAPI:** Python-Framework für Web-APIs, nutzt Type Hints und Pydantic für die Validierung. Startet mit `uvicorn` auf `http://localhost:8000`. Erzeugt die Dokumentation automatisch.\n\n**In-Memory-Testing:** Die App wird ohne echten Server getestet. Das ersetzt keine End-to-End-Tests."
+    },
+    {
+     "title": "9. Server-Push: SSE und WebSockets",
+     "body": "**Problem mit Standard-HTTP:** Der Server kann nicht von sich aus senden. Der Client muss ständig nachfragen (**Polling**). Das kostet Bandbreite und CPU.\n\n**Server-Sent Events (SSE):**\n- Standard über normales HTTP, Content-Type `text/event-stream`.\n- Einfacher Text, jedes Event endet mit einer Leerzeile.\n- Felder: `data` (Pflicht), `event` (eigener Name), `id` (zum Wiederaufnehmen), `retry` (Wartezeit in ms).\n- Nur Server zu Client.\n\n**WebSockets:** vollduplex, Server und Client können gleichzeitig senden. Gut für Chats und Multiplayer.\n\n**Beispiele:** Live-Ticker, Chat, gemeinsames Editieren."
+    },
+    {
+     "title": "10. Übungsaufgaben im Überblick",
+     "body": "- **Übung 1:** JSON-Dateien zusammenführen, Duplikate über die `id` entfernen, Plausibilität prüfen.\n- **Übung 2:** Locks und Deadlocks.\n- **Übung 3:** TCP und UDP.\n- **Übung 4:** RPC und gRPC (`currency.proto` aus dem Poetry-Projekt).\n- **Übung 5:** Portscanner (I/O-lastig) und Philosophenproblem.\n- **Übung 6:** HTTP-Anfragen an die Open-Meteo-API.\n- **Übung 7:** REST-Server und -Client mit FastAPI.\n\n**Robotik-Bezug:** Ein Roboter-Dashboard, das Messwerte per SSE streamt, ist genau diese Kombination."
+    }
+   ],
+   "cards": [
+    {
+     "id": "v01",
+     "front": "Was ist der Unterschied zwischen Prozess und Thread?",
+     "back": "Ein Prozess hat einen eigenen Adressraum. Threads eines Prozesses teilen sich den Speicher. Dadurch ist der Datenaustausch einfach, aber gefährlich.",
+     "mnemonic": "Prozess: eigene Wohnung. Thread: Mitbewohner."
+    },
+    {
+     "id": "v02",
+     "front": "Wie vermeidet man einen Deadlock?",
+     "back": "Locks immer in globaler Reihenfolge erwerben oder mit Timeout arbeiten: lock.acquire(timeout=t).",
+     "mnemonic": "Gleiche Reihenfolge, oder Uhr im Kopf."
+    },
+    {
+     "id": "v03",
+     "front": "Was ist eine Wettlaufsituation (Race Condition)?",
+     "back": "Das Ergebnis hängt von der Reihenfolge ab, in der Threads auf gemeinsame Daten zugreifen. Schutz: Lock im kritischen Bereich.",
+     "mnemonic": "Wer zuerst kommt, schreibt zuerst."
+    },
+    {
+     "id": "v04",
+     "front": "TCP oder UDP: welches garantiert die Reihenfolge?",
+     "back": "TCP. UDP ist verbindungslos und ohne Garantien, dafür mit wenig Overhead.",
+     "mnemonic": "TCP trägt die Reihenfolge, UDP wirft einfach los."
+    },
+    {
+     "id": "v05",
+     "front": "Was ist RPC?",
+     "back": "Remote Procedure Call: Eine Funktion wird auf einem entfernten Rechner aufgerufen, als wäre sie lokal. Die Kopplung ist eng.",
+     "mnemonic": "Funktion weit weg, Aufruf nah."
+    },
+    {
+     "id": "v06",
+     "front": "Was macht eine Event Loop?",
+     "back": "Sie führt Koroutinen und Tasks nebenläufig aus. Wartet ein Task auf I/O, läuft ein anderer weiter. asyncio.run(...) erzeugt sie.",
+     "mnemonic": "Die Schleife wechselt, wenn einer wartet."
+    },
+    {
+     "id": "v07",
+     "front": "Was ist der Unterschied zwischen gather() und as_completed()?",
+     "back": "gather() liefert alle Ergebnisse in der Reihenfolge der Aufgaben, wenn alle fertig sind. as_completed() liefert jedes Ergebnis in der Reihenfolge seiner Fertigstellung.",
+     "mnemonic": "gather sammelt, as_completed meldet sich sofort."
+    },
+    {
+     "id": "v08",
+     "front": "Welche HTTP-Methode ist idempotent und liest nur?",
+     "back": "GET (und HEAD). GET liest, HEAD liefert nur Header.",
+     "mnemonic": "GET holt, POST schickt."
+    },
+    {
+     "id": "v09",
+     "front": "Wie schreibt man RESTful URLs?",
+     "back": "Substantive im Plural, keine Verben, Kleinbuchstaben, Kennung im Pfad: /customers/33245/orders/8769.",
+     "mnemonic": "Dinge, nicht Tätigkeiten."
+    },
+    {
+     "id": "v10",
+     "front": "Was bedeutet 2xx, 4xx und 5xx?",
+     "back": "2xx Erfolg, 4xx Fehler beim Client, 5xx Fehler beim Server.",
+     "mnemonic": "Zweier ist Erfolg, Vierer ist Client, Fünfer ist Server."
+    },
+    {
+     "id": "v11",
+     "front": "Was ist Server-Sent Events?",
+     "back": "Ein Standard über normales HTTP, mit dem der Server Daten an den Browser pusht. Content-Type text/event-stream, nur vom Server zum Client.",
+     "mnemonic": "Der Server spricht, der Client hört zu."
+    },
+    {
+     "id": "v12",
+     "front": "Was ist der Unterschied zwischen SSE und WebSockets?",
+     "back": "SSE ist nur Server zu Client über HTTP. WebSockets sind vollduplex, beide Seiten senden gleichzeitig.",
+     "mnemonic": "SSE ist eine Einbahnstraße, WebSocket ist eine Zweibahn."
+    },
+    {
+     "id": "v13",
+     "front": "Was ist das Philosophenproblem?",
+     "back": "Klassisches Synchronisationsproblem: Fünf Philosophen teilen fünf Gabeln. Ohne Regel entsteht ein Deadlock, wenn alle gleichzeitig die linke Gabel nehmen.",
+     "mnemonic": "Alle greifen links, niemand isst."
+    }
+   ],
+   "quiz": [
+    {
+     "id": "vq01",
+     "q": "Welche Aussage zu Threads ist richtig?",
+     "options": [
+      "Threads haben eigene Adressräume",
+      "Threads teilen den Speicher ihres Prozesses",
+      "Threads können nicht parallel laufen",
+      "Threads brauchen kein Lock"
+     ],
+     "answer": 1,
+     "explain": "Threads eines Prozesses nutzen den gleichen Adressraum.",
+     "mnemonic": "Thread = gleiche Küche."
+    },
+    {
+     "id": "vq02",
+     "q": "Wie löst man einen Deadlock am einfachsten?",
+     "options": [
+      "sleep(100) einbauen",
+      "Locks immer in globaler Reihenfolge erwerben",
+      "mehr Threads starten",
+      "print statt Lock"
+     ],
+     "answer": 1,
+     "explain": "Eine globale Reihenfolge verhindert zyklisches Warten.",
+     "mnemonic": "Gleiche Reihenfolge, kein Kreis."
+    },
+    {
+     "id": "vq03",
+     "q": "Welches Protokoll garantiert die Reihenfolge der Pakete?",
+     "options": [
+      "UDP",
+      "TCP",
+      "ICMP",
+      "ARP"
+     ],
+     "answer": 1,
+     "explain": "TCP ist verlässlich und hält die Reihenfolge ein.",
+     "mnemonic": "TCP = Tradition, Reihenfolge."
+    },
+    {
+     "id": "vq04",
+     "q": "Was macht `await asyncio.sleep(1)`?",
+     "options": [
+      "Blockiert den ganzen Prozess",
+      "Gibt die Kontrolle für 1 Sekunde an die Event Loop ab",
+      "Startet einen Thread",
+      "Beendet die Koroutine"
+     ],
+     "answer": 1,
+     "explain": "Andere Tasks laufen während der Wartezeit weiter.",
+     "mnemonic": "await gibt ab, nicht sleep blockiert."
+    },
+    {
+     "id": "vq05",
+     "q": "Welche HTTP-Methode ersetzt eine Ressource vollständig?",
+     "options": [
+      "POST",
+      "PATCH",
+      "PUT",
+      "HEAD"
+     ],
+     "answer": 2,
+     "explain": "PUT ersetzt, PATCH ändert nur Teile.",
+     "mnemonic": "PUT = Put it back."
+    },
+    {
+     "id": "vq06",
+     "q": "Welche REST-URL folgt den Konventionen?",
+     "options": [
+      "/getUsers",
+      "/api?type=user&id=5",
+      "/users/5",
+      "/user_list"
+     ],
+     "answer": 2,
+     "explain": "Substantiv im Plural, Kennung im Pfad, keine Verben.",
+     "mnemonic": "Dinge, Plural, Pfad."
+    },
+    {
+     "id": "vq07",
+     "q": "Welcher Statuscode bedeutet Fehler beim Server?",
+     "options": [
+      "404",
+      "500",
+      "200",
+      "301"
+     ],
+     "answer": 1,
+     "explain": "5xx sind Serverfehler, 500 ist der allgemeine Serverfehler.",
+     "mnemonic": "Fünf für Server."
+    },
+    {
+     "id": "vq08",
+     "q": "Welches Protokoll nutzt SSE?",
+     "options": [
+      "HTTP mit text/event-stream",
+      "UDP",
+      "gRPC",
+      "SMTP"
+     ],
+     "answer": 0,
+     "explain": "SSE ist ein Standard über HTTP, der Server sendet Events als Text.",
+     "mnemonic": "SSE ist HTTP mit Strom."
+    },
+    {
+     "id": "vq09",
+     "q": "Was ist ein Vorteil von RPC?",
+     "options": [
+      "Man muss kein Protokoll kennen",
+      "Keine Fehler möglich",
+      "Immer asynchron",
+      "Kein Netzwerk nötig"
+     ],
+     "answer": 0,
+     "explain": "Der Aufruf sieht lokal aus, das Protokoll ist versteckt.",
+     "mnemonic": "RPC versteckt das Netz."
+    },
+    {
+     "id": "vq10",
+     "q": "Was macht `as_completed()` in asyncio?",
+     "options": [
+      "Wartet auf alle Tasks in fester Reihenfolge",
+      "Liefert Tasks in der Reihenfolge ihrer Fertigstellung",
+      "Beendet die Event Loop",
+      "Startet Threads"
+     ],
+     "answer": 1,
+     "explain": "Sobald ein Task fertig ist, kommt sein Ergebnis zuerst.",
+     "mnemonic": "As completed: wer zuerst fertig ist."
+    }
+   ],
+   "cheats": [
+    {
+     "id": "vc1",
+     "cmd": "lock.acquire(timeout=1)",
+     "what": "Versucht ein Lock eine Sekunde lang zu bekommen.",
+     "name": "Timeout gegen Deadlock.",
+     "example": "if lock.acquire(timeout=1): ... lock.release()",
+     "mnemonic": "Timeout statt Warten bis zum Abend."
+    },
+    {
+     "id": "vc2",
+     "cmd": "asyncio.run(main())",
+     "what": "Startet eine Event Loop und führt eine Koroutine aus.",
+     "name": "Einstieg in asyncio.",
+     "example": "asyncio.run(main())",
+     "mnemonic": "Run startet die Schleife."
+    },
+    {
+     "id": "vc3",
+     "cmd": "async with asyncio.TaskGroup() as tg:",
+     "what": "Startet Tasks und wartet auf alle, seit Python 3.11.",
+     "name": "TaskGroup: Gruppe von Tasks.",
+     "example": "tg.create_task(job())",
+     "mnemonic": "Gruppe rein, Gruppe fertig."
+    },
+    {
+     "id": "vc4",
+     "cmd": "uvicorn main:app --reload",
+     "what": "Startet einen FastAPI-Server mit Hot Reloading.",
+     "name": "Webserver für FastAPI.",
+     "example": "http://localhost:8000/docs",
+     "mnemonic": "Uvicorn: der Server mit dem Einhorn."
+    },
+    {
+     "id": "vc5",
+     "cmd": "text/event-stream",
+     "what": "Content-Type für Server-Sent Events.",
+     "name": "SSE-Kennung.",
+     "example": "data: Hallo\\n\\n",
+     "mnemonic": "Stream heißt Strom."
+    },
+    {
+     "id": "vc6",
+     "cmd": "GET · POST · PUT · PATCH · DELETE",
+     "what": "Die wichtigsten HTTP-Methoden.",
+     "name": "Lesen, Senden, Ersetzen, Teilen, Löschen.",
+     "example": "GET /users/12",
+     "mnemonic": "Gute Parts Die Gerne."
+    }
+   ]
+  }
+ }
+}
