@@ -10,8 +10,8 @@ Auf dem Android-Handy in Chrome öffnen, Menü ⋮ → „Zum Startbildschirm hi
 
 | Teil | Ort | Ändert sich |
 |---|---|---|
-| Gerüst und Engines (Ansichten, Wiederholung, Befehlsbaum, Terminal-Simulator) | `index.html`, `app.js`, `baum.js`, `term.js`, `style.css`, `sw.js` | selten |
-| Modulliste | `content/topics.json` | bei jedem neuen Modul |
+| Gerüst und Engines (Ansichten, Wiederholung, Befehlsbaum, Terminal-Simulator, interaktive Bilder) | `index.html`, `app.js`, `baum.js`, `term.js`, `anschauung.js`, `style.css`, `sw.js` | selten |
+| Modulliste, Kategorien, „Aktuell dran“ | `content/topics.json` | bei jedem neuen Modul |
 | Eingebaute Module | `content/<id>/<stufe>.json`, optional `tree.json` | laufend |
 | Terminal-Storylines | `content/terminal/szenarien.json` | laufend |
 | Importierbare Modulpakete | `pakete/<id>.json` | bei Bedarf |

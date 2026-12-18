@@ -10,19 +10,41 @@
 - `id`: Kleinbuchstaben, Ziffern, Bindestriche. Gleich dem Ordnernamen. Nie ändern, der Lernfortschritt hängt daran.
 - `levels`: `fertig` = Datei `<stufe>.json` existiert und ist sichtbar, `geplant` = Kachel „bald“.
 - `baum: true`: Modul hat `tree.json`, damit stehen Befehlsbaum, „Befehle bauen“ und das Terminal zur Verfügung.
-- `group`: frei, z. B. `Prüfung` für Prüfungsmodule.
+- `kategorie`: Box auf der Startseite, eine `id` aus `kategorien` in `content/topics.json` (`grundlagen`, `software`, `systeme`, `hardware`, `robotik`, `werkzeuge`). Fehlt sie, wird sie aus `group` abgeleitet, sonst landet das Modul unter „Weitere Module“.
+- `group`: frei, z. B. `Prüfung` für Prüfungsmodule. Importierte Pakete mit `group: "Prüfung"` oder `aktuell: true` erscheinen automatisch in „Aktuell dran“.
+
+## Kategorien und „Aktuell dran“ (`content/topics.json`)
+
+```json
+"kategorien": [ { "id": "grundlagen", "title": "Ingenieur-Grundlagen", "icon": "🧮", "text": "…" } ],
+"aktuell": { "ids": ["mathe", "elektrotechnik"], "platzhalter": [ { "title": "Prüfung 1", "icon": "🎓", "text": "Name fehlt noch" } ] }
+```
+
+- `aktuell.ids`: Module, die in der Box „Aktuell dran“ oben auf der Startseite stehen. In der täglichen Runde kommen neue Fragen zuerst aus diesen Modulen.
+- `aktuell.platzhalter`: reservierte Plätze für Module, die es noch nicht gibt. Sobald das Modul da ist, Platzhalter entfernen und die `id` in `ids` eintragen.
+- In der App kann man jedes Thema über 📌 selbst anheften oder lösen; das wird auf dem Gerät gespeichert und gilt zusätzlich zur Vorgabe.
 
 ## Stufendatei (`<stufe>.json`)
 
 | Feld | Inhalt | Engine |
 |---|---|---|
 | `intro`, `guide[]` (`title`, `body`) | Leitfaden, kleines Markdown | Leitfaden |
+| `guide[].figur`, `guide[].mehr`, `guide[].bezug` | interaktives Bild (siehe unten), Text nach dem Bild, Kasten „Robotik-Bezug“ | Leitfaden, Anschauung |
+| `cards[].figur` | interaktives Bild auf der Kartenrückseite | Karten, Anschauung |
 | `cards[]` (`id`, `front`, `back`, `mnemonic`) | Lernkarten | Karten, Runde |
 | `quiz[]` (`id`, `q`, `options[]`, `answer`, `explain`, `mnemonic`) | Multiple Choice, `answer` = Index | Quiz, Runde |
 | `cheats[]` (`id`, `cmd`, `what`, `name`, `example`, `mnemonic`) | Spickliste | Spickliste, Runde |
 | `tasks[]` | Aufgaben für „Befehle bauen“ (nur mit `tree.json`) | Befehlsbaum |
 
 Die `id` jedes Eintrags bleibt stabil, sonst geht der Fortschritt verloren.
+
+## Interaktive Bilder (`figur`)
+
+```json
+"figur": { "typ": "matrix", "start": "drehung", "titel": "optional", "text": "Bildunterschrift" }
+```
+
+Bildtypen der Engine „Anschauung“ (`anschauung.js`): `tensor`, `vektor`, `addition`, `skalar`, `kreuz`, `matrix` (Startknöpfe `einheit`, `drehung`, `strecken`, `scherung`, `spiegeln`, `platt`), `koordinaten`, `ableitung`, `integral`, `zeiger`, `wasser`, `ohm`, `kirchhoff`, `rc`, `motor`, `pwm`, `tiefpass`, `adc`. Startwerte der Regler lassen sich mit ihrem Namen setzen, z. B. `{ "typ": "vektor", "x": 1, "y": 3 }`. Ein neuer Bildtyp ist eine Änderung am Gerüst.
 
 ## Befehlsbaum (`tree.json`) und Terminal-Szenarien
 
@@ -42,4 +64,4 @@ Erzeugen mit `python3 werkzeuge/modulpaket.py <ordner>`. Link zum Import, wenn d
 
 ## Engines
 
-Module liefern nur Daten. Was ein Modul darstellen kann, bestimmen die Engines im Gerüst: Leitfaden, Lernkarten, Quiz, Spickliste, Befehlsbaum und Terminal-Simulator (Linux und Git). Eine neue Engine (z. B. eine Schaltungs- oder Robotersimulation) ist eine Änderung am Gerüst und kommt per Update der App; danach können alle Module sie nutzen.
+Module liefern nur Daten. Was ein Modul darstellen kann, bestimmen die Engines im Gerüst: Leitfaden, Lernkarten, Quiz, Spickliste, Befehlsbaum, Terminal-Simulator (Linux und Git) und Anschauung (interaktive Bilder mit Schiebereglern). Eine neue Engine (z. B. eine Schaltungs- oder Robotersimulation) ist eine Änderung am Gerüst und kommt per Update der App; danach können alle Module sie nutzen.

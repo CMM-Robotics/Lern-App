@@ -88,10 +88,31 @@ async function getJSON(url) {
   return r.json();
 }
 let builtinTopics = [];
+let kategorien = [];
+let aktuellCfg = { ids: [], platzhalter: [] };
 async function loadTopics() {
-  builtinTopics = (await getJSON('content/topics.json')).topics.map(t => Object.assign({}, t, { _src: 'eingebaut' }));
+  const j = await getJSON('content/topics.json');
+  builtinTopics = j.topics.map(t => Object.assign({}, t, { _src: 'eingebaut' }));
+  kategorien = j.kategorien || [];
+  aktuellCfg = Object.assign({ ids: [], platzhalter: [] }, j.aktuell);
   mergeTopics();
 }
+/* Kategorie eines Moduls: Feld kategorie, sonst über die alte Gruppe, sonst „Weitere“. */
+const GRUPPE_ZU_KATEGORIE = { Software: 'software', Robotik: 'robotik', Hardware: 'hardware', Werkzeuge: 'werkzeuge', Grundlagen: 'systeme', Mathematik: 'grundlagen', Prüfung: 'weitere' };
+function kategorieOf(t) {
+  const k = t.kategorie || GRUPPE_ZU_KATEGORIE[t.group];
+  return kategorien.find(x => x.id === k) || { id: 'weitere', title: 'Weitere Module', icon: '📦', text: 'Importierte und sonstige Module.' };
+}
+/* „Aktuell dran“: Vorgabe aus topics.json (und Prüfungspakete) plus eigene Änderungen (store.pins: id → true angeheftet / false gelöst). */
+function aktuellIds() {
+  const pins = store.pins || {};
+  const vorgabe = topics.filter(t => aktuellCfg.ids.includes(t.id) || t.aktuell === true || (t._src === 'import' && t.group === 'Prüfung'))
+    .sort((a, b) => (aktuellCfg.ids.indexOf(a.id) + 1 || 99) - (aktuellCfg.ids.indexOf(b.id) + 1 || 99)).map(t => t.id);
+  const eigene = Object.keys(pins).filter(id => pins[id] && !vorgabe.includes(id) && topicById(id));
+  return vorgabe.filter(id => pins[id] !== false).concat(eigene);
+}
+function isAktuell(id) { return aktuellIds().includes(id); }
+function toggleAktuell(id) { store.pins = Object.assign({}, store.pins, { [id]: !isAktuell(id) }); save(); }
 function mergeTopics() {
   const imported = Object.values(packs).map(p => Object.assign({ prio: 50, group: 'Importiert', icon: '📦', levels: {} }, p.topic, { _src: 'import' }));
   const ids = new Set(imported.map(t => t.id));
@@ -182,9 +203,13 @@ function md(src) {
     if (i % 2 === 1) return `<pre><code>${esc(b.replace(/^\w*\n/, '').replace(/\n$/, ''))}</code></pre>`;
     return b.split(/\n{2,}/).map(par => {
       const lines = par.split('\n').filter(l => l.trim() !== '');
-      if (!lines.length) return '';
-      if (lines.every(l => /^\s*- /.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.replace(/^\s*- /, ''))}</li>`).join('')}</ul>`;
-      return `<p>${lines.map(inline).join('<br>')}</p>`;
+      // Zeilen mit „- “ werden zur Liste, auch wenn ein Einleitungssatz direkt darüber steht.
+      const out = [];
+      for (const l of lines) {
+        const li = /^\s*- /.test(l), last = out[out.length - 1];
+        if (last && last.li === li) last.rows.push(l); else out.push({ li, rows: [l] });
+      }
+      return out.map(g => g.li ? `<ul>${g.rows.map(l => `<li>${inline(l.replace(/^\s*- /, ''))}</li>`).join('')}</ul>` : `<p>${g.rows.map(inline).join('<br>')}</p>`).join('');
     }).join('');
   }).join('');
 }
@@ -209,15 +234,35 @@ async function viewHome() {
   const fresh = all.filter(i => isNew(i.key)).length;
   const mastered = new Map(contents.map(c => [c.id, mastery(itemsOf(c))]));
 
-  const tiles = topics.slice().sort((a, b) => a.prio - b.prio).map(t => {
+  const tile = (t, showKat) => {
     const ok = readyLevels(t).length > 0;
     const pct = mastered.get(t.id) || 0;
     return `<div class="tile ${ok ? '' : 'locked'}" ${ok ? `data-go="#/t/${t.id}"` : ''}>
       <span class="prio">${ok ? pct + ' %' : 'bald'}</span>
       <div class="ic">${esc(t.icon)}</div><div class="name">${esc(t.title)}</div>
-      <div class="muted small">${esc(t.group)}</div>
+      ${showKat ? `<div class="muted small">${esc(kategorieOf(t).title)}</div>` : ''}
       ${ok ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}
     </div>`;
+  };
+  const byPrio = (a, b) => a.prio - b.prio;
+  const akt = aktuellIds().map(topicById).filter(Boolean);
+  const slots = (aktuellCfg.platzhalter || []).map(p => `<div class="tile slot"><div class="ic">${esc(p.icon || '🎓')}</div>
+      <div><div class="name">${esc(p.title)}</div><div class="muted small">${esc(p.text || '')}</div></div></div>`).join('');
+  const aktBox = `<section class="kat aktuell"><div class="kat-head"><span class="kat-ic">📌</span><div><h3>Aktuell dran</h3>
+      <p class="muted small">Was du jetzt angehen willst. Neue Fragen in der Runde kommen zuerst von hier. Anheften und lösen im Thema über 📌.</p></div></div>
+      <div class="grid">${akt.map(t => tile(t, true)).join('')}${slots}</div>
+      ${!akt.length && !slots ? '<p class="muted small">Noch nichts angeheftet.</p>' : ''}</section>`;
+  const order = kategorien.map(k => k.id).concat('weitere');
+  const groups = new Map(order.map(k => [k, []]));
+  topics.forEach(t => { const k = kategorieOf(t).id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
+  const katBoxes = [...groups.entries()].filter(([, list]) => list.length).map(([k, list]) => {
+    const kat = kategorieOf(list[0]);
+    const readyList = list.filter(t => readyLevels(t).length);
+    const avg = readyList.length ? Math.round(readyList.reduce((a, t) => a + (mastered.get(t.id) || 0), 0) / readyList.length) : 0;
+    const open = store.zu && store.zu[k] ? '' : ' open';
+    return `<details class="kat" data-kat="${esc(k)}"${open}><summary class="kat-head"><span class="kat-ic">${esc(kat.icon)}</span>
+      <div><h3>${esc(kat.title)} <span class="muted small">${list.length} · ${avg} %</span></h3><p class="muted small">${esc(kat.text || '')}</p></div></summary>
+      <div class="grid">${list.slice().sort(byPrio).map(t => tile(t, false)).join('')}</div></details>`;
   }).join('');
 
   h(`<div class="hero">
@@ -227,12 +272,16 @@ async function viewHome() {
       <button class="btn primary" data-go="#/mix">Runde starten</button>
       <button class="btn" data-go="#/terminal" style="margin-top:10px">🐧 Terminal-Training mit Kreismenü</button>
     </div>
-    <h2>Themen</h2>
-    <div class="grid">${tiles}</div>
+    ${aktBox}
+    <h2>Alle Lernbereiche</h2>
+    ${katBoxes}
     <h2>Mehr</h2>
     <button class="btn" data-go="#/module">📦 Module verwalten und hinzufügen</button>
     <button class="btn" data-go="#/daten" style="margin-top:10px">Fortschritt sichern oder zurücksetzen</button>
     <p class="muted small" style="margin-top:14px">Alles bleibt auf diesem Gerät. Graue Themen sind geplant. Neue Module kommen automatisch mit Updates der App oder per Link unter „Module“.</p>`);
+  $view.querySelectorAll('details.kat').forEach(d => d.addEventListener('toggle', () => {
+    store.zu = Object.assign({}, store.zu, { [d.dataset.kat]: !d.open }); save();
+  }));
 }
 
 async function viewTopic(id, tab = 'leitfaden') {
@@ -245,12 +294,20 @@ async function viewTopic(id, tab = 'leitfaden') {
     : [['leitfaden', 'Leitfaden'], ['karten', 'Lernkarten'], ['quiz', 'Quiz'], ['spickliste', 'Spickliste']];
   const nav = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-go="#/t/${id}/${k}">${l}</button>`).join('')}</div>`;
   const pct = mastery(itemsOf(c));
-  const head = `<p class="muted small"><span class="badge">${LEVELS[c.level]}</span>${pct} % sicher · ${itemsOf(c).length} Einheiten</p>`;
+  const pinned = isAktuell(id);
+  const head = `<div class="topic-head"><p class="muted small"><span class="badge">${LEVELS[c.level]}</span>${pct} % sicher · ${itemsOf(c).length} Einheiten · ${esc(kategorieOf(t).title)}</p>
+    <button class="pin ${pinned ? 'on' : ''}" id="pin" title="Aktuell dran">📌 ${pinned ? 'Aktuell dran' : 'Anheften'}</button></div>`;
+  const wirePin = () => { const b = document.getElementById('pin'); if (b) b.onclick = () => { toggleAktuell(id); const on = isAktuell(id); b.classList.toggle('on', on); b.textContent = `📌 ${on ? 'Aktuell dran' : 'Anheften'}`; }; };
 
   if (tab === 'leitfaden') {
+    const figs = [];
+    const fig = f => (f && typeof Anschauung !== 'undefined') ? `<div class="fig" data-fig="${figs.push(f) - 1}"></div>` : '';
     h(nav + head + `<div class="card"><p>${md(c.intro)}</p></div>` +
-      (c.guide || []).map((s, i) => `<div class="card guide-sec"><h3>${i + 1}. ${esc(s.title)}</h3>${md(s.body)}</div>`).join('') +
+      (c.guide || []).map((s, i) => `<div class="card guide-sec"><h3>${i + 1}. ${esc(s.title)}</h3>${md(s.body)}${fig(s.figur)}${s.mehr ? md(s.mehr) : ''}
+        ${s.bezug ? `<div class="bezug">${md(s.bezug)}</div>` : ''}</div>`).join('') +
       `<button class="btn primary" data-go="#/t/${id}/karten">Weiter zu den Lernkarten</button>`);
+    if (figs.length) Anschauung.mountAll($view, figs);
+    wirePin();
   } else if (tab === 'spickliste') {
     h(nav + head + `<input class="search" id="q" placeholder="Suchen, z. B. commit" autocomplete="off">
       <div id="list"></div>`);
@@ -267,16 +324,19 @@ async function viewTopic(id, tab = 'leitfaden') {
         </div></div>`).join('') || '<p class="muted">Nichts gefunden.</p>';
     };
     renderList();
+    wirePin();
     document.getElementById('q').addEventListener('input', e => renderList(e.target.value));
     document.getElementById('list').addEventListener('click', e => { const el = e.target.closest('.cheat'); if (el) el.classList.toggle('open'); });
   } else if (tab === 'baum' && c.tree) {
     h(nav + `<p class="muted small">Wische durch die Zweige und baue frei einen Befehl. Darunter siehst du den ganzen Baum.</p><div id="bld"></div>
       <h2>Farbschlüssel</h2>${legend(c.tree)}<h2>Ganzer Baum</h2><div class="card">${fullTree(c.tree)}</div>`);
     mountBuilder(document.getElementById('bld'), c.tree, null, null);
+    wirePin();
   } else {
     const kind = tab === 'karten' ? ['card', 'cheat'] : tab === 'bauen' ? ['build'] : ['quiz'];
     const items = itemsOf(c).filter(i => kind.includes(i.kind));
     runSession(shuffle(items), `#/t/${id}/${tab}`, nav + head);
+    wirePin();
   }
 }
 
@@ -287,7 +347,13 @@ async function viewMix() {
   const due = shuffle(all.filter(i => !isNew(i.key) && isDue(i.key)))
     .sort((a, b) => (store.items[a.key].box - store.items[b.key].box));
   // Neue Einheiten reihum aus den Themen (nach Priorität), innerhalb eines Themas in Lernreihenfolge.
-  const byTopic = ready.slice().sort((a, b) => a.prio - b.prio).map(t => all.filter(i => i.topic === t.id && isNew(i.key)));
+  // „Aktuell dran“ zuerst, danach nach Priorität.
+  const akt = aktuellIds();
+  const rank = t => (akt.includes(t.id) ? -1000 + akt.indexOf(t.id) : t.prio);
+  const ordered = ready.slice().sort((a, b) => rank(a) - rank(b));
+  const aktNew = ordered.filter(t => akt.includes(t.id)).map(t => all.filter(i => i.topic === t.id && isNew(i.key)));
+  const restNew = ordered.filter(t => !akt.includes(t.id)).map(t => all.filter(i => i.topic === t.id && isNew(i.key)));
+  const byTopic = aktNew.some(l => l.length) ? aktNew.concat([interleave(restNew)]) : restNew;
   const fresh = [];
   for (let r = 0; byTopic.some(l => l.length > r); r++) byTopic.forEach(l => { if (l[r]) fresh.push(l[r]); });
   const pick = due.slice(0, SESSION_SIZE);
@@ -299,6 +365,8 @@ async function viewMix() {
   }
   runSession(shuffle(pick), '#/mix', '');
 }
+
+function interleave(lists) { const out = []; for (let r = 0; lists.some(l => l.length > r); r++) lists.forEach(l => { if (l[r]) out.push(l[r]); }); return out; }
 
 /* Eine Lernrunde: zeigt Einheiten nacheinander, falsch Beantwortetes kommt am Ende noch einmal. */
 function runSession(queue, restartHash, header) {
@@ -324,13 +392,15 @@ function runSession(queue, restartHash, header) {
     const front = it.kind === 'cheat' ? `Was macht <span class="mono">${esc(x.cmd)}</span>?` : inline(x.front);
     const back = it.kind === 'cheat'
       ? `<div>${esc(x.what)}</div>${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}`
-      : `<div>${md(x.back)}</div>${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}`;
+      : `<div>${md(x.back)}</div>${x.figur && typeof Anschauung !== 'undefined' ? '<div class="fig" data-fig="0"></div>' : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}`;
     h(top + `<div class="card flash" id="fc"><div class="front">${front}</div><div class="muted small tap">Tippen zum Umdrehen</div></div><div id="ans"></div>`);
-    document.getElementById('fc').onclick = () => {
+    document.getElementById('fc').onclick = e => {
       const fc = document.getElementById('fc');
+      if (e.target.closest('.fig')) return;
       if (fc.querySelector('.back')) return;
       fc.querySelector('.tap').remove();
       fc.insertAdjacentHTML('beforeend', `<div class="back">${back}</div>`);
+      if (x.figur && typeof Anschauung !== 'undefined') Anschauung.mountAll(fc, [x.figur]);
       fc.style.cursor = 'default';
       document.getElementById('ans').innerHTML = `<div class="row"><button class="btn bad" id="no">Wusste ich nicht</button><button class="btn good" id="yes">Wusste ich</button></div>`;
       document.getElementById('no').onclick = () => answered(it, false);
@@ -400,7 +470,7 @@ function viewModules() {
     const p = packs[t.id];
     const lv = readyLevels(t).map(l => LEVELS[l]).join(', ') || 'geplant';
     return `<div class="card"><b>${esc(t.icon)} ${esc(t.title)}</b> <span class="badge">${t._src === 'import' ? 'importiert' : 'eingebaut'}</span>
-      <div class="muted small">${esc(t.group || '')} · ${esc(lv)}${p ? ` · Version ${esc(p.version)} · seit ${esc(fmtDate(p.importiert))}` : ''}</div>
+      <div class="muted small">${esc(kategorieOf(t).title)} · ${esc(lv)}${p ? ` · Version ${esc(p.version)} · seit ${esc(fmtDate(p.importiert))}` : ''}</div>
       ${p ? `<div class="row" style="margin-top:8px">${p.quelle ? `<button class="btn" data-upd="${esc(t.id)}">Aktualisieren</button>` : ''}<button class="btn bad" data-del="${esc(t.id)}">Entfernen</button></div>` : ''}</div>`;
   };
   const sorted = topics.slice().sort((a, b) => (a._src === b._src ? a.prio - b.prio : a._src === 'import' ? -1 : 1));

@@ -1,6 +1,98 @@
 {
- "hinweis": "Reihenfolge = prio. Stufen: fertig | geplant. Neue Inhalte: Datei content/<id>/<stufe>.json anlegen und Stufe auf fertig setzen.",
+ "hinweis": "Reihenfolge innerhalb einer Kategorie = prio. Stufen: fertig | geplant. Neue Inhalte: Datei content/<id>/<stufe>.json anlegen und Stufe auf fertig setzen. kategorie = id aus kategorien. aktuell.ids = Module in der Box „Aktuell dran“, aktuell.platzhalter = reservierte Plätze, die noch kein Modul haben.",
+ "kategorien": [
+  {
+   "id": "grundlagen",
+   "title": "Ingenieur-Grundlagen",
+   "icon": "🧮",
+   "text": "Mathe und Elektrotechnik: das Fundament, auf dem Robotik, Elektronik und Machine Learning aufbauen."
+  },
+  {
+   "id": "software",
+   "title": "Softwareentwicklung",
+   "icon": "💻",
+   "text": "Programmieren, Versionieren, Umgebungen und Container."
+  },
+  {
+   "id": "systeme",
+   "title": "Systeme und Netze",
+   "icon": "🖧",
+   "text": "Betriebssystem, Netzwerk, Protokolle und wie man Systeme aufbaut."
+  },
+  {
+   "id": "hardware",
+   "title": "Elektronik und Hardware",
+   "icon": "🔌",
+   "text": "Bauteile, Mikrocontroller, Einplatinenrechner und Aufbau."
+  },
+  {
+   "id": "robotik",
+   "title": "Robotik",
+   "icon": "🤖",
+   "text": "ROS 2, Navigation und Simulation."
+  },
+  {
+   "id": "werkzeuge",
+   "title": "Werkzeuge",
+   "icon": "🧰",
+   "text": "Editor, Build-Werkzeuge und 3D-Modellierung."
+  }
+ ],
+ "aktuell": {
+  "ids": [
+   "mathe",
+   "elektrotechnik"
+  ],
+  "platzhalter": [
+   {
+    "title": "Prüfung 1",
+    "icon": "🎓",
+    "text": "Name fehlt noch"
+   },
+   {
+    "title": "Prüfung 2",
+    "icon": "🎓",
+    "text": "Name fehlt noch"
+   },
+   {
+    "title": "Prüfung 3",
+    "icon": "🎓",
+    "text": "Name fehlt noch"
+   },
+   {
+    "title": "Prüfung 4",
+    "icon": "🎓",
+    "text": "Name fehlt noch"
+   }
+  ]
+ },
  "topics": [
+  {
+   "id": "mathe",
+   "title": "Höhere Mathematik",
+   "icon": "📐",
+   "group": "Mathematik",
+   "kategorie": "grundlagen",
+   "prio": 1,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
+  {
+   "id": "elektrotechnik",
+   "title": "Elektrotechnik",
+   "icon": "🔋",
+   "group": "Grundlagen",
+   "kategorie": "grundlagen",
+   "prio": 2,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   }
+  },
   {
    "id": "linux",
    "title": "Linux-Terminal",
@@ -12,7 +104,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "systeme"
   },
   {
    "id": "git",
@@ -25,7 +118,8 @@
     "fortgeschritten": "geplant",
     "experte": "geplant"
    },
-   "baum": true
+   "baum": true,
+   "kategorie": "software"
   },
   {
    "id": "docker",
@@ -37,7 +131,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "software"
   },
   {
    "id": "ros2",
@@ -49,7 +144,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "robotik"
   },
   {
    "id": "vscode",
@@ -61,7 +157,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "werkzeuge"
   },
   {
    "id": "raspberrypi",
@@ -73,7 +170,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "hardware"
   },
   {
    "id": "platformio",
@@ -85,7 +183,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "werkzeuge"
   },
   {
    "id": "python",
@@ -97,7 +196,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "software"
   },
   {
    "id": "venv",
@@ -109,7 +209,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "software"
   },
   {
    "id": "arduino",
@@ -121,7 +222,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "hardware"
   },
   {
    "id": "netzwerk",
@@ -133,7 +235,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "systeme"
   },
   {
    "id": "protokolle",
@@ -145,7 +248,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "systeme"
   },
   {
    "id": "hardware",
@@ -157,7 +261,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "hardware"
   },
   {
    "id": "gazebo",
@@ -169,7 +274,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "robotik"
   },
   {
    "id": "nav2",
@@ -181,7 +287,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "robotik"
   },
   {
    "id": "architektur",
@@ -193,7 +300,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "systeme"
   },
   {
    "id": "ml",
@@ -205,7 +313,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "software"
   },
   {
    "id": "blender",
@@ -217,7 +326,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "werkzeuge"
   },
   {
    "id": "elektronik",
@@ -229,7 +339,8 @@
     "beginner": "fertig",
     "fortgeschritten": "geplant",
     "experte": "geplant"
-   }
+   },
+   "kategorie": "hardware"
   }
  ]
 }
