@@ -5,37 +5,43 @@
    "id": "grundlagen",
    "title": "Ingenieur-Grundlagen",
    "icon": "🧮",
-   "text": "Mathe und Elektrotechnik: das Fundament, auf dem Robotik, Elektronik und Machine Learning aufbauen."
+   "text": "Mathe und Elektrotechnik: das Fundament, auf dem Robotik, Elektronik und Machine Learning aufbauen.",
+   "wofuer": "Wofür: Vektoren, Matrizen und Ableitungen stecken in jeder Roboterbewegung, in tf2, in der Bildverarbeitung und im Machine Learning. Ohm, Kirchhoff, Motoren und PWM brauchst du, sobald Strom fließt."
   },
   {
    "id": "software",
    "title": "Softwareentwicklung",
    "icon": "💻",
-   "text": "Programmieren, Versionieren, Umgebungen und Container."
+   "text": "Programmieren, Versionieren, Umgebungen und Container.",
+   "wofuer": "Wofür: Code schreiben, sauber versionieren und in gleichen Umgebungen laufen lassen. Darauf baut jede ROS-2-Anwendung auf."
   },
   {
    "id": "systeme",
    "title": "Systeme und Netze",
    "icon": "🖧",
-   "text": "Betriebssystem, Netzwerk, Protokolle und wie man Systeme aufbaut."
+   "text": "Betriebssystem, Netzwerk, Protokolle und wie man Systeme aufbaut.",
+   "wofuer": "Wofür: Rechner bedienen, vernetzen und Systeme so aufbauen, dass Roboter, Laptop und Server zusammenspielen."
   },
   {
    "id": "hardware",
    "title": "Elektronik und Hardware",
    "icon": "🔌",
-   "text": "Bauteile, Mikrocontroller, Einplatinenrechner und Aufbau."
+   "text": "Bauteile, Mikrocontroller, Einplatinenrechner und Aufbau.",
+   "wofuer": "Wofür: Sensoren und Motoren anschließen, Mikrocontroller programmieren und einen Roboter sicher verkabeln."
   },
   {
    "id": "robotik",
    "title": "Robotik",
    "icon": "🤖",
-   "text": "ROS 2, Navigation und Simulation."
+   "text": "ROS 2, Navigation und Simulation.",
+   "wofuer": "Wofür: Roboter mit ROS 2 steuern, autonom navigieren lassen und vorher in der Simulation testen."
   },
   {
    "id": "werkzeuge",
    "title": "Werkzeuge",
    "icon": "🧰",
-   "text": "Editor, Build-Werkzeuge und 3D-Modellierung."
+   "text": "Editor, Build-Werkzeuge und 3D-Modellierung.",
+   "wofuer": "Wofür: die Programme, mit denen du täglich arbeitest: Editor, Build-System für Mikrocontroller und 3D-Modelle."
   }
  ],
  "aktuell": {

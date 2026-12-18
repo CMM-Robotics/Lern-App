@@ -252,17 +252,16 @@ async function viewHome() {
       <p class="muted small">Was du jetzt angehen willst. Neue Fragen in der Runde kommen zuerst von hier. Anheften und lösen im Thema über 📌.</p></div></div>
       <div class="grid">${akt.map(t => tile(t, true)).join('')}${slots}</div>
       ${!akt.length && !slots ? '<p class="muted small">Noch nichts angeheftet.</p>' : ''}</section>`;
-  const order = kategorien.map(k => k.id).concat('weitere');
-  const groups = new Map(order.map(k => [k, []]));
-  topics.forEach(t => { const k = kategorieOf(t).id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
-  const katBoxes = [...groups.entries()].filter(([, list]) => list.length).map(([k, list]) => {
+  const groups = katGroups();
+  const katCards = [...groups.entries()].filter(([, list]) => list.length).map(([k, list]) => {
     const kat = kategorieOf(list[0]);
     const readyList = list.filter(t => readyLevels(t).length);
     const avg = readyList.length ? Math.round(readyList.reduce((a, t) => a + (mastered.get(t.id) || 0), 0) / readyList.length) : 0;
-    const open = store.zu && store.zu[k] ? '' : ' open';
-    return `<details class="kat" data-kat="${esc(k)}"${open}><summary class="kat-head"><span class="kat-ic">${esc(kat.icon)}</span>
-      <div><h3>${esc(kat.title)} <span class="muted small">${list.length} · ${avg} %</span></h3><p class="muted small">${esc(kat.text || '')}</p></div></summary>
-      <div class="grid">${list.slice().sort(byPrio).map(t => tile(t, false)).join('')}</div></details>`;
+    return `<div class="katcard" data-go="#/k/${esc(k)}"><div class="kat-ic">${esc(kat.icon)}</div>
+      <div class="kc-body"><h3>${esc(kat.title)}</h3><p class="muted small">${esc(kat.text || '')}</p>
+      <div class="kc-icons">${list.slice().sort(byPrio).map(t => `<span title="${esc(t.title)}">${esc(t.icon)}</span>`).join('')}</div>
+      <div class="kc-meta muted small">${list.length} Lerngebiete · ${avg} % sicher</div><div class="bar"><i style="width:${avg}%"></i></div></div>
+      <span class="kc-go">›</span></div>`;
   }).join('');
 
   h(`<div class="hero">
@@ -273,22 +272,47 @@ async function viewHome() {
       <button class="btn" data-go="#/terminal" style="margin-top:10px">🐧 Terminal-Training mit Kreismenü</button>
     </div>
     ${aktBox}
-    <h2>Alle Lernbereiche</h2>
-    ${katBoxes}
+    <h2>Lernbereiche</h2>
+    <div class="katgrid">${katCards}</div>
     <h2>Mehr</h2>
     <button class="btn" data-go="#/module">📦 Module verwalten und hinzufügen</button>
     <button class="btn" data-go="#/daten" style="margin-top:10px">Fortschritt sichern oder zurücksetzen</button>
     <p class="muted small" style="margin-top:14px">Alles bleibt auf diesem Gerät. Graue Themen sind geplant. Neue Module kommen automatisch mit Updates der App oder per Link unter „Module“.</p>`);
-  $view.querySelectorAll('details.kat').forEach(d => d.addEventListener('toggle', () => {
-    store.zu = Object.assign({}, store.zu, { [d.dataset.kat]: !d.open }); save();
-  }));
+}
+
+/* Topics nach Kategorie, in der Reihenfolge der Kategorien. */
+function katGroups() {
+  const groups = new Map(kategorien.map(k => k.id).concat('weitere').map(k => [k, []]));
+  topics.forEach(t => { const k = kategorieOf(t).id; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); });
+  return groups;
+}
+
+/* Sammelfenster einer Kategorie: wofür sie steht, darin die Lerngebiete. */
+async function viewKategorie(k) {
+  const list = katGroups().get(k) || [];
+  if (!list.length) return viewHome();
+  const kat = kategorieOf(list[0]);
+  setHeader(kat.title, '#/');
+  const ready = list.filter(t => readyLevels(t).length);
+  const contents = new Map((await Promise.all(ready.map(t => loadContent(t.id)))).map(c => [c.id, c]));
+  const rows = list.slice().sort((a, b) => a.prio - b.prio).map(t => {
+    const c = contents.get(t.id), ok = !!c, pct = ok ? mastery(itemsOf(c)) : 0;
+    const kurz = ok ? String(c.intro || '').replace(/\*\*|`/g, '').split(/(?<=[.!?])\s/)[0] : 'Kommt bald.';
+    return `<div class="card lg ${ok ? '' : 'locked'}" ${ok ? `data-go="#/t/${t.id}"` : ''}>
+      <div class="lg-head"><span class="lg-ic">${esc(t.icon)}</span><b>${esc(t.title)}</b>${isAktuell(t.id) ? '<span class="badge akt">📌 aktuell</span>' : ''}<span class="muted small lg-pct">${ok ? pct + ' %' : 'bald'}</span></div>
+      <p class="muted small">${esc(kurz)}</p>${ok ? `<div class="bar"><i style="width:${pct}%"></i></div>` : ''}</div>`;
+  }).join('');
+  h(`<div class="kat-intro"><div class="kat-ic big">${esc(kat.icon)}</div><div><h3>${esc(kat.title)}</h3><p>${esc(kat.text || '')}</p>
+      ${kat.wofuer ? `<p class="muted small">${esc(kat.wofuer)}</p>` : ''}</div></div>
+    <h2>${list.length} Lerngebiete</h2>${rows}
+    <button class="btn" data-go="#/">Zur Übersicht</button>`);
 }
 
 async function viewTopic(id, tab = 'leitfaden') {
   const t = topicById(id);
   if (!t) return viewHome();
   const c = await loadContent(id);
-  setHeader(t.title, '#/');
+  setHeader(t.title, `#/k/${kategorieOf(t).id}`);
   const tabs = c.tree
     ? [['leitfaden', 'Leitfaden'], ['baum', 'Befehlsbaum'], ['bauen', 'Befehle bauen'], ['karten', 'Lernkarten'], ['quiz', 'Quiz'], ['spickliste', 'Spickliste']]
     : [['leitfaden', 'Leitfaden'], ['karten', 'Lernkarten'], ['quiz', 'Quiz'], ['spickliste', 'Spickliste']];
@@ -512,6 +536,7 @@ async function route() {
   try {
     if (parts[0] === 'terminal') await (parts[1] ? viewTerminal(parts[1]) : viewTerminalList());
     else if (parts[0] === 't' && parts[1]) await viewTopic(parts[1], parts[2]);
+    else if (parts[0] === 'k' && parts[1]) await viewKategorie(parts[1]);
     else if (parts[0] === 'mix') await viewMix();
     else if (parts[0] === 'daten') viewData();
     else if (parts[0] === 'module') viewModules();

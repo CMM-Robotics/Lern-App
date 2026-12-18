@@ -209,3 +209,21 @@ details.kat:not([open]) .kat-head::after { transform: rotate(-90deg); }
 .tile.slot { padding: 8px 10px; display: flex; gap: 8px; align-items: center; }
 .tile.slot .ic { font-size: 1.2rem; }
 .tile.slot .name { margin-top: 0; font-size: .9rem; }
+
+/* ---------- Lernbereiche als Sammelfenster ---------- */
+.katgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.katcard { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid #2b3a52; border-radius: var(--radius); padding: 14px; cursor: pointer; }
+.katcard:active { border-color: var(--accent); }
+.katcard h3 { margin: 0; }
+.katcard .kc-body { flex: 1; min-width: 0; }
+.kc-icons { font-size: 1.25rem; letter-spacing: 4px; margin: 6px 0 2px; }
+.kc-go { font-size: 1.8rem; color: var(--muted); align-self: center; }
+.kat-intro { display: flex; gap: 12px; align-items: flex-start; background: linear-gradient(135deg, #0c4a6e, #1e293b); border-radius: var(--radius); padding: 16px; margin-bottom: 6px; }
+.kat-intro h3 { margin: 0 0 4px; }
+.kat-ic.big { font-size: 2.4rem; }
+.card.lg { cursor: pointer; }
+.card.lg.locked { opacity: .45; cursor: default; }
+.lg-head { display: flex; align-items: center; gap: 8px; }
+.lg-ic { font-size: 1.5rem; }
+.lg-pct { margin-left: auto; }
+.badge.akt { background: #3b2f0b; color: var(--warn); }

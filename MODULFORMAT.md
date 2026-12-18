@@ -10,13 +10,13 @@
 - `id`: Kleinbuchstaben, Ziffern, Bindestriche. Gleich dem Ordnernamen. Nie ändern, der Lernfortschritt hängt daran.
 - `levels`: `fertig` = Datei `<stufe>.json` existiert und ist sichtbar, `geplant` = Kachel „bald“.
 - `baum: true`: Modul hat `tree.json`, damit stehen Befehlsbaum, „Befehle bauen“ und das Terminal zur Verfügung.
-- `kategorie`: Box auf der Startseite, eine `id` aus `kategorien` in `content/topics.json` (`grundlagen`, `software`, `systeme`, `hardware`, `robotik`, `werkzeuge`). Fehlt sie, wird sie aus `group` abgeleitet, sonst landet das Modul unter „Weitere Module“.
+- `kategorie`: Lernbereich (Sammelfenster) auf der Startseite, eine `id` aus `kategorien` in `content/topics.json` (`grundlagen`, `software`, `systeme`, `hardware`, `robotik`, `werkzeuge`). Fehlt sie, wird sie aus `group` abgeleitet, sonst landet das Modul unter „Weitere Module“.
 - `group`: frei, z. B. `Prüfung` für Prüfungsmodule. Importierte Pakete mit `group: "Prüfung"` oder `aktuell: true` erscheinen automatisch in „Aktuell dran“.
 
 ## Kategorien und „Aktuell dran“ (`content/topics.json`)
 
 ```json
-"kategorien": [ { "id": "grundlagen", "title": "Ingenieur-Grundlagen", "icon": "🧮", "text": "…" } ],
+"kategorien": [ { "id": "grundlagen", "title": "Ingenieur-Grundlagen", "icon": "🧮", "text": "kurz", "wofuer": "länger, im Sammelfenster" } ],
 "aktuell": { "ids": ["mathe", "elektrotechnik"], "platzhalter": [ { "title": "Prüfung 1", "icon": "🎓", "text": "Name fehlt noch" } ] }
 ```
 
