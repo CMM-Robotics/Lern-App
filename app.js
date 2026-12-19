@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v20 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v21 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -322,6 +322,7 @@ async function viewHome() {
     <h2>Mehr</h2>
     <button class="btn" data-go="#/module">📦 Module verwalten und hinzufügen</button>
     <button class="btn" data-go="#/kommentare" style="margin-top:10px">💬 Meine Kommentare zur App (${typeof Kommentare !== 'undefined' ? Kommentare.anzahl() : 0})</button>
+    ${typeof Hilfreich !== 'undefined' ? `<button class="btn" data-go="#/hilfreich" style="margin-top:10px">${Hilfreich.BALKEN(3)} Wie gut hilft es? (${Hilfreich.anzahl()} bewertet${Hilfreich.kaum() ? `<span class="hf-kaum"> · ${Hilfreich.kaum()} ${Hilfreich.kaum() === 1 ? 'Stelle hilft' : 'Stellen helfen'} kaum</span>` : ''})</button>` : ''}
     <button class="btn" data-go="#/daten" style="margin-top:10px">Fortschritt sichern oder zurücksetzen</button>
     <p class="muted small" style="margin-top:14px">Alles bleibt auf diesem Gerät. Graue Themen sind geplant. Neue Module kommen automatisch mit Updates der App oder per Link unter „Module“.</p>
     <p class="muted small">App-Stand ${esc(APP_STAND)}</p>`);
@@ -493,7 +494,7 @@ function runSession(queue, restartHash, header) {
     h(top + `<div class="card flash" id="fc" data-mk-ref="${esc(it.key)}">${mkStern(it.key, mkInfo(it))}<div class="front">${front}</div><div class="muted small tap">Tippen zum Umdrehen</div></div><div id="ans"></div>`);
     document.getElementById('fc').onclick = e => {
       const fc = document.getElementById('fc');
-      if (e.target.closest('.fig, .mk-stern, mark.mk-mark')) return;
+      if (e.target.closest('.fig, .mk-stern, .hf-knopf, mark.mk-mark')) return;
       if (fc.querySelector('.back')) return;
       fc.querySelector('.tap').remove();
       fc.insertAdjacentHTML('beforeend', `<div class="back">${back}</div>`);
@@ -555,8 +556,8 @@ function viewData() {
   setHeader('Fortschritt', '#/');
   const n = Object.keys(store.items).length;
   h(`<div class="card"><h3>Sichern</h3>
-      <p class="muted small">${n} Einheiten mit Fortschritt${typeof Markieren !== 'undefined' ? ` und ${Markieren.anzahl()} Markierungen` : ''}, dazu dein Wochenplan. Kopiere den Text und bewahre ihn auf, zum Beispiel beim Wechsel des Handys.</p>
-      <textarea id="exp" readonly>${esc(JSON.stringify(Object.assign({}, store, typeof Markieren !== 'undefined' ? { markierungen: Markieren.liste() } : {}, typeof Wochenplan !== 'undefined' && Wochenplan.sicherung() ? { wochenplan: Wochenplan.sicherung() } : {})))}</textarea></div>
+      <p class="muted small">${n} Einheiten mit Fortschritt${typeof Markieren !== 'undefined' ? `, ${Markieren.anzahl()} Markierungen` : ''}${typeof Hilfreich !== 'undefined' ? `, ${Hilfreich.anzahl()} Bewertungen` : ''}, dazu dein Wochenplan. Kopiere den Text und bewahre ihn auf, zum Beispiel beim Wechsel des Handys.</p>
+      <textarea id="exp" readonly>${esc(JSON.stringify(Object.assign({}, store, typeof Markieren !== 'undefined' ? { markierungen: Markieren.liste() } : {}, typeof Hilfreich !== 'undefined' ? { bewertungen: Hilfreich.liste() } : {}, typeof Wochenplan !== 'undefined' && Wochenplan.sicherung() ? { wochenplan: Wochenplan.sicherung() } : {})))}</textarea></div>
     <div class="card"><h3>Wiederherstellen</h3>
       <textarea id="imp" placeholder="Gesicherten Text hier einfügen"></textarea>
       <button class="btn" id="doimp">Übernehmen</button><p id="impmsg" class="small"></p></div>
@@ -567,9 +568,10 @@ function viewData() {
     try {
       const s = JSON.parse(document.getElementById('imp').value);
       if (!s || typeof s.items !== 'object') throw new Error();
-      const { markierungen, wochenplan, ...rest } = s;
+      const { markierungen, bewertungen, wochenplan, ...rest } = s;
       store = Object.assign({ items: {}, days: [], version: 1 }, rest); save(); renderStreak();
       if (markierungen && typeof Markieren !== 'undefined') Markieren.setzeAlle(markierungen);
+      if (bewertungen && typeof Hilfreich !== 'undefined') Hilfreich.setzeAlle(bewertungen);
       if (wochenplan && typeof Wochenplan !== 'undefined') { try { Wochenplan.ausSicherung(wochenplan); } catch { /* Wochenplan nicht lesbar: Rest gilt trotzdem */ } }
       document.getElementById('impmsg').textContent = 'Übernommen.';
     } catch { document.getElementById('impmsg').textContent = 'Das ist kein gültiger Sicherungstext.'; }
@@ -783,6 +785,7 @@ async function route() {
   document.body.classList.remove('term-mode');
   if (typeof Kommentare !== 'undefined') Kommentare.schliesse();
   if (typeof Markieren !== 'undefined') Markieren.schliesse();
+  if (typeof Hilfreich !== 'undefined') Hilfreich.schliesse();
   if (typeof Formeln !== 'undefined') Formeln.schliesse();
   if (typeof Glossar !== 'undefined') Glossar.schliesse();
   if (typeof Lexikon !== 'undefined') Lexikon.schliesse();
@@ -795,6 +798,7 @@ async function route() {
     else if (parts[0] === 'daten') viewData();
     else if (parts[0] === 'module') viewModules();
     else if (parts[0] === 'kommentare') Kommentare.ansicht($view, setHeader);
+    else if (parts[0] === 'hilfreich' && typeof Hilfreich !== 'undefined') Hilfreich.ansicht($view, setHeader);
     else if (parts[0] === 'markiert') await viewMarkiert(parts[1], parts[2]);
     else if (parts[0] === 'woche' && typeof Wochenplan !== 'undefined') await Wochenplan.ansicht($view, setHeader, parts[1]);
     else if (parts[0] === 'glossar' && typeof Glossar !== 'undefined') Glossar.ansicht($view, setHeader, parts[1]);

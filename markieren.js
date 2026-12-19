@@ -65,7 +65,9 @@ const Markieren = (() => {
   function stern(ref, info) {
     if (info) infos.set(ref, info);
     const n = stufe(ref);
-    return `<button type="button" class="mk-stern s${n}" data-mk="${esc(ref)}" title="Markieren (lange drücken: Notiz und Sammlung)" aria-label="Markieren, Stufe ${n}">${STERNE(n)}</button>`;
+    const s = `<button type="button" class="mk-stern s${n}" data-mk="${esc(ref)}" title="Markieren (lange drücken: Notiz und Sammlung)" aria-label="Markieren, Stufe ${n}">${STERNE(n)}</button>`;
+    // Daneben der Balken-Knopf „Wie gut hilft es?“ (hilfreich.js), gleicher Bezug.
+    return typeof Hilfreich !== 'undefined' ? `<span class="mk-knoepfe">${Hilfreich.knopf(ref, info)}${s}</span>` : s;
   }
   let langGedrueckt = false, timer = null;
   function wireSterne() {
@@ -140,7 +142,7 @@ const Markieren = (() => {
   }
   function markiereText(el, m) {
     const nodes = [];
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement.closest('.mk-stern, math, script, style, textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => (n.parentElement.closest('.mk-stern, .hf-knopf, math, script, style, textarea') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     let voll = '';
     for (let n; (n = w.nextNode());) { nodes.push({ n, von: voll.length }); voll += n.nodeValue; }
     const suche = m.text.replace(/\s+/g, ' ').trim();
@@ -174,7 +176,7 @@ const Markieren = (() => {
       if (text.length < 3) return;
       const node = sel.getRangeAt(0).commonAncestorContainer;
       const elx = node.nodeType === 1 ? node : node.parentElement;
-      if (!elx || elx.closest('#mk-panel, #kp-panel, textarea, input')) return;
+      if (!elx || elx.closest('#mk-panel, #kp-panel, #hf-panel, textarea, input')) return;
       const box = elx.closest('[data-mk-ref]');
       letzteAuswahl = { text: text.slice(0, 600), ref: box ? box.dataset.mkRef : `seite:${location.hash || '#/'}`, zeit: Date.now() };
     });
