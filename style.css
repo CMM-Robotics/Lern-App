@@ -641,3 +641,6 @@ body.wp-zieht { overscroll-behavior: none; }
 .lab-knoten.geplant { cursor: default; color: var(--muted); }
 .lab-kt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .lab-auf { flex: 0 0 auto; }
+
+/* Fehleranzeige (app.js) */
+.fehlerbox { position: fixed; left: 10px; right: 10px; top: 60px; z-index: 9999; background: #3a1616; color: #fecaca; border: 1px solid var(--bad); border-radius: 12px; padding: 10px 12px; font-size: .9rem; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
