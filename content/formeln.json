@@ -1,6 +1,6 @@
 {
- "stand": "2026-12-18",
- "hinweis": "Formelsammlung. Verweis im Text mit {f:<id>}, an Karten und Spicklisten-Einträgen mit dem Feld formel. verwandt.art: folgt-aus, geschwister, fuehrt-zu, spezialfall, analog. Die Gegenrichtung ergänzt die App selbst. Format siehe MODULFORMAT.md.",
+ "stand": "2026-12-19",
+ "hinweis": "Formelsammlung. Verweis im Text mit {f:<id>}, an Karten und Spicklisten-Einträgen mit dem Feld formel. verwandt.art: folgt-aus, geschwister, fuehrt-zu, spezialfall, analog. Die Gegenrichtung ergänzt die App selbst. Format siehe MODULFORMAT.md. gebiet: elektrik, mechanik, drehung, hydraulik, waerme (bei Brücken eine Liste). rolle: Zeile im Übersetzer, siehe content/gesetze.json.",
  "formeln": [
   {
    "id": "strom",
@@ -46,7 +46,9 @@
    ],
    "alias": [
     "Q = I · t"
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "menge"
   },
   {
    "id": "ohm",
@@ -93,13 +95,27 @@
     {
      "id": "drahtwiderstand",
      "art": "fuehrt-zu"
+    },
+    {
+     "id": "daempfer",
+     "art": "analog"
+    },
+    {
+     "id": "rohrwiderstand",
+     "art": "analog"
+    },
+    {
+     "id": "waermewiderstand",
+     "art": "analog"
     }
    ],
    "alias": [
     "I = U / R",
     "R = U / I",
     "U = I · R"
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "widerstand"
   },
   {
    "id": "leistung",
@@ -146,11 +162,25 @@
     {
      "id": "strom",
      "art": "folgt-aus"
+    },
+    {
+     "id": "mech-leistung",
+     "art": "analog"
+    },
+    {
+     "id": "dreh-leistung",
+     "art": "analog"
+    },
+    {
+     "id": "hydr-leistung",
+     "art": "analog"
     }
    ],
    "alias": [
     "P = I · U"
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "leistung"
   },
   {
    "id": "leistung-widerstand",
@@ -210,7 +240,9 @@
     "P = I² · R",
     "P = I^2 · R",
     "P = R · I^2"
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "verlust"
   },
   {
    "id": "leistung-spannung",
@@ -267,7 +299,9 @@
    ],
    "alias": [
     "P = U^2 / R"
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "verlust"
   },
   {
    "id": "energie",
@@ -316,7 +350,8 @@
    "alias": [
     "t = E / P",
     "P = E / t"
-   ]
+   ],
+   "gebiet": "elektrik"
   },
   {
    "id": "akku-energie",
@@ -365,7 +400,8 @@
    ],
    "alias": [
     "E = U · Q"
-   ]
+   ],
+   "gebiet": "elektrik"
   },
   {
    "id": "drahtwiderstand",
@@ -420,7 +456,8 @@
      "id": "parallelschaltung",
      "art": "folgt-aus"
     }
-   ]
+   ],
+   "gebiet": "elektrik"
   },
   {
    "id": "knotenregel",
@@ -457,8 +494,18 @@
     {
      "id": "maschenregel",
      "art": "geschwister"
+    },
+    {
+     "id": "kontinuitaet",
+     "art": "analog"
+    },
+    {
+     "id": "waermebilanz",
+     "art": "analog"
     }
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "knoten"
   },
   {
    "id": "maschenregel",
@@ -492,7 +539,9 @@
      "id": "knotenregel",
      "art": "geschwister"
     }
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "masche"
   },
   {
    "id": "reihenschaltung",
@@ -547,7 +596,8 @@
    ],
    "alias": [
     "R_ges = R1 + R2"
-   ]
+   ],
+   "gebiet": "elektrik"
   },
   {
    "id": "parallelschaltung",
@@ -603,7 +653,8 @@
    ],
    "alias": [
     "1/R_ges = 1/R1 + 1/R2"
-   ]
+   ],
+   "gebiet": "elektrik"
   },
   {
    "id": "spannungsteiler",
@@ -653,7 +704,8 @@
    ],
    "alias": [
     "U_a = U_e · R2 / (R1 + R2)"
-   ]
+   ],
+   "gebiet": "elektrik"
   },
   {
    "id": "kondensator",
@@ -695,11 +747,25 @@
     {
      "id": "zeitkonstante",
      "art": "fuehrt-zu"
+    },
+    {
+     "id": "feder",
+     "art": "analog"
+    },
+    {
+     "id": "hydr-speicher",
+     "art": "analog"
+    },
+    {
+     "id": "waermekapazitaet",
+     "art": "analog"
     }
    ],
    "alias": [
     "C = Q / U"
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "speicher"
   },
   {
    "id": "zeitkonstante",
@@ -747,11 +813,21 @@
     {
      "id": "ohm",
      "art": "folgt-aus"
+    },
+    {
+     "id": "ausroll-zeitkonstante",
+     "art": "analog"
+    },
+    {
+     "id": "waerme-zeitkonstante",
+     "art": "analog"
     }
    ],
    "alias": [
     "τ = RC"
-   ]
+   ],
+   "gebiet": "elektrik",
+   "rolle": "zeitkonstante"
   },
   {
    "id": "leistungsanpassung",
@@ -803,7 +879,8 @@
      "id": "maschenregel",
      "art": "folgt-aus"
     }
-   ]
+   ],
+   "gebiet": "elektrik"
   },
   {
    "id": "effektivwert",
@@ -845,6 +922,1553 @@
    ],
    "alias": [
     "U_rms = Û / √2"
+   ],
+   "gebiet": "elektrik"
+  },
+  {
+   "id": "daempfer",
+   "formel": "F = d · v",
+   "name": "Dämpfer: Kraft wächst mit der Geschwindigkeit",
+   "gebiet": "mechanik",
+   "rolle": "widerstand",
+   "groessen": [
+    {
+     "sym": "F",
+     "name": "Kraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "d",
+     "name": "Dämpfungskonstante",
+     "einheit": "N·s/m"
+    },
+    {
+     "sym": "v",
+     "name": "Geschwindigkeit",
+     "einheit": "m/s"
+    }
+   ],
+   "kurz": "Ein Dämpfer bremst umso stärker, je schneller man ihn bewegt.",
+   "warum": "Das ist das **Ohm der Mechanik**: Antrieb (Kraft) = Widerstand (d) × Fluss (Geschwindigkeit). Die Energie, die man hineinsteckt, kommt nie zurück, sie wird Wärme.",
+   "vorstellen": "Löffel durch Honig ziehen. Langsam geht es leicht, schnell wird es zäh. Genauso ein Stoßdämpfer am Auto.",
+   "beispiel": "d = 20 N·s/m, v = 0,5 m/s → F = 10 N Bremskraft.",
+   "robotik": "Reibung in Lagern und Getrieben wirkt wie ein Dämpfer: Bei doppelter Geschwindigkeit braucht der Motor mehr Moment, nur um gegen die Reibung anzukommen.",
+   "gilt": "Für zähe (viskose) Reibung. Trockene Reibung (Klotz auf Tisch) ist fast unabhängig von der Geschwindigkeit.",
+   "verwandt": [
+    {
+     "id": "ohm",
+     "art": "analog"
+    },
+    {
+     "id": "rohrwiderstand",
+     "art": "analog"
+    },
+    {
+     "id": "waermewiderstand",
+     "art": "analog"
+    },
+    {
+     "id": "drehdaempfer",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "drehdaempfer",
+   "formel": "M = d_r · ω",
+   "name": "Drehdämpfung: Moment wächst mit der Drehzahl",
+   "gebiet": "drehung",
+   "rolle": "widerstand",
+   "groessen": [
+    {
+     "sym": "M",
+     "name": "Drehmoment",
+     "einheit": "N·m"
+    },
+    {
+     "sym": "d_r",
+     "name": "Drehdämpfung",
+     "einheit": "N·m·s"
+    },
+    {
+     "sym": "ω",
+     "name": "Winkelgeschwindigkeit",
+     "einheit": "1/s"
+    }
+   ],
+   "kurz": "Lagerreibung und Luftwiderstand am Rad bremsen umso mehr, je schneller es dreht.",
+   "warum": "Gleiche Form wie Ohm und der Dämpfer, nur für Drehung: Moment ist der Antrieb, Winkelgeschwindigkeit der Fluss.",
+   "vorstellen": "Ein Rührbesen in dickem Teig: Je schneller du drehst, desto mehr musst du drücken.",
+   "beispiel": "d_r = 0,002 N·m·s, ω = 100 1/s → M = 0,2 N·m nur für die Reibung.",
+   "robotik": "Darum zieht ein Motor im Leerlauf trotzdem etwas Strom: Er muss die Reibung in Lager und Getriebe überwinden.",
+   "verwandt": [
+    {
+     "id": "daempfer",
+     "art": "analog"
+    },
+    {
+     "id": "ohm",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "rohrwiderstand",
+   "formel": "Δp = R_h · V̇",
+   "name": "Rohrwiderstand (Hagen-Poiseuille, vereinfacht)",
+   "gebiet": "hydraulik",
+   "rolle": "widerstand",
+   "groessen": [
+    {
+     "sym": "Δp",
+     "name": "Druckunterschied",
+     "einheit": "Pa"
+    },
+    {
+     "sym": "R_h",
+     "name": "hydraulischer Widerstand",
+     "einheit": "Pa·s/m³"
+    },
+    {
+     "sym": "V̇",
+     "name": "Volumenstrom",
+     "einheit": "m³/s"
+    }
+   ],
+   "kurz": "Je mehr Wasser pro Sekunde durch ein Rohr soll, desto mehr Druck braucht man.",
+   "warum": "Das Wasser-Bild, das man für Ohm benutzt, ist hier wörtlich wahr: Druck treibt, Volumenstrom fließt, das enge Rohr bremst.",
+   "vorstellen": "Gartenschlauch zudrücken: Der Widerstand steigt, bei gleichem Druck kommt weniger heraus.",
+   "beispiel": "Ein halb so dickes Rohr hat bei laminarer Strömung den 16-fachen Widerstand (R_h ∝ 1/r⁴).",
+   "robotik": "Hydraulik an Baggern und großen Robotern, Kühlwasser-Kreisläufe, Pneumatik-Greifer (dort mit Luft).",
+   "gilt": "Linear nur bei ruhiger (laminarer) Strömung. Bei Wirbeln wächst der Druckverlust etwa mit dem Quadrat des Stroms.",
+   "verwandt": [
+    {
+     "id": "ohm",
+     "art": "analog"
+    },
+    {
+     "id": "daempfer",
+     "art": "analog"
+    },
+    {
+     "id": "waermewiderstand",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "waermewiderstand",
+   "formel": "ΔT = R_th · Φ",
+   "name": "Wärmewiderstand: Ohm für Wärme",
+   "gebiet": "waerme",
+   "rolle": "widerstand",
+   "groessen": [
+    {
+     "sym": "ΔT",
+     "name": "Temperaturunterschied",
+     "einheit": "K"
+    },
+    {
+     "sym": "R_th",
+     "name": "Wärmewiderstand",
+     "einheit": "K/W"
+    },
+    {
+     "sym": "Φ",
+     "name": "Wärmestrom",
+     "einheit": "W"
+    }
+   ],
+   "kurz": "Je mehr Wärme durch etwas fließen muss, desto heißer wird die warme Seite.",
+   "warum": "Wärme fließt von warm nach kalt, so wie Strom von hohem zu niedrigem Potenzial. Der Wärmewiderstand sagt, wie viele Kelvin Unterschied man pro Watt braucht.",
+   "vorstellen": "Eine dicke Daunenjacke hat einen großen Wärmewiderstand: Innen bleibt es warm, obwohl wenig Wärme hinausfließt.",
+   "beispiel": "Ein Motortreiber verheizt 3 W, Kühlkörper mit 10 K/W → 30 K wärmer als die Luft. Bei 25 °C Luft also 55 °C.",
+   "robotik": "Kühlkörper auf Motortreibern und Spannungsreglern auswählen: Datenblatt in K/W, Verlustleistung in W, dann ΔT ausrechnen.",
+   "merke": "Kühlkörper rechnen wie Widerstände: in Reihe addieren (Chip → Gehäuse → Kühlkörper → Luft).",
+   "verwandt": [
+    {
+     "id": "ohm",
+     "art": "analog"
+    },
+    {
+     "id": "rohrwiderstand",
+     "art": "analog"
+    },
+    {
+     "id": "daempfer",
+     "art": "analog"
+    },
+    {
+     "id": "waerme-zeitkonstante",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "mech-leistung",
+   "formel": "P = F · v",
+   "name": "Mechanische Leistung (geradlinig)",
+   "gebiet": "mechanik",
+   "rolle": "leistung",
+   "groessen": [
+    {
+     "sym": "P",
+     "name": "Leistung",
+     "einheit": "W"
+    },
+    {
+     "sym": "F",
+     "name": "Kraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "v",
+     "name": "Geschwindigkeit",
+     "einheit": "m/s"
+    }
+   ],
+   "kurz": "Leistung ist Kraft mal Geschwindigkeit.",
+   "warum": "Arbeit ist Kraft mal Weg. Pro Sekunde gerechnet wird aus dem Weg die Geschwindigkeit. Wie bei `P = U · I`: Antrieb × Fluss.",
+   "vorstellen": "Eine Kiste schieben: Gleiche Kraft, aber doppelt so schnell gelaufen, heißt doppelte Leistung.",
+   "beispiel": "Roboter mit 20 N Fahrwiderstand bei 1,5 m/s → 30 W am Rad.",
+   "robotik": "Mit `P = F · v` rechnest du aus, welche Motorleistung dein Fahrroboter mindestens braucht.",
+   "verwandt": [
+    {
+     "id": "leistung",
+     "art": "analog"
+    },
+    {
+     "id": "dreh-leistung",
+     "art": "analog"
+    },
+    {
+     "id": "hydr-leistung",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "dreh-leistung",
+   "formel": "P = M · ω",
+   "name": "Mechanische Leistung (Drehung)",
+   "gebiet": "drehung",
+   "rolle": "leistung",
+   "groessen": [
+    {
+     "sym": "P",
+     "name": "Leistung",
+     "einheit": "W"
+    },
+    {
+     "sym": "M",
+     "name": "Drehmoment",
+     "einheit": "N·m"
+    },
+    {
+     "sym": "ω",
+     "name": "Winkelgeschwindigkeit",
+     "einheit": "1/s"
+    }
+   ],
+   "kurz": "Leistung an einer Welle ist Drehmoment mal Winkelgeschwindigkeit.",
+   "warum": "Drehmoment ist die „Drehkraft“, ω die „Drehgeschwindigkeit“. Antrieb × Fluss, wie überall.",
+   "vorstellen": "Fahrrad: Im kleinen Gang trittst du schnell mit wenig Kraft, im großen langsam mit viel Kraft. Die Leistung kann gleich sein.",
+   "beispiel": "0,5 N·m bei 3000 U/min (ω ≈ 314 1/s) → rund 157 W.",
+   "robotik": "Motor-Datenblatt: Die maximale Leistung liegt bei halbem Haltemoment und halber Leerlaufdrehzahl.",
+   "merke": "U/min in 1/s: mal 2π, geteilt durch 60.",
+   "verwandt": [
+    {
+     "id": "leistung",
+     "art": "analog"
+    },
+    {
+     "id": "mech-leistung",
+     "art": "analog"
+    },
+    {
+     "id": "hydr-leistung",
+     "art": "analog"
+    },
+    {
+     "id": "getriebe",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "hydr-leistung",
+   "formel": "P = Δp · V̇",
+   "name": "Hydraulische Leistung",
+   "gebiet": "hydraulik",
+   "rolle": "leistung",
+   "groessen": [
+    {
+     "sym": "P",
+     "name": "Leistung",
+     "einheit": "W"
+    },
+    {
+     "sym": "Δp",
+     "name": "Druckunterschied",
+     "einheit": "Pa"
+    },
+    {
+     "sym": "V̇",
+     "name": "Volumenstrom",
+     "einheit": "m³/s"
+    }
+   ],
+   "kurz": "Leistung einer Pumpe ist Druck mal Volumenstrom.",
+   "warum": "Druck ist Kraft pro Fläche, Volumenstrom ist Fläche mal Geschwindigkeit. Multipliziert bleibt Kraft mal Geschwindigkeit übrig.",
+   "vorstellen": "Eine Spritze: Fest drücken (Druck) und schnell drücken (Volumenstrom) gibt viel Leistung.",
+   "beispiel": "100 bar (10⁷ Pa) und 1 Liter pro Sekunde (10⁻³ m³/s) → 10 kW.",
+   "robotik": "Hydraulische Beine (z. B. bei großen Laufrobotern) liefern sehr viel Leistung auf kleinem Raum.",
+   "verwandt": [
+    {
+     "id": "leistung",
+     "art": "analog"
+    },
+    {
+     "id": "mech-leistung",
+     "art": "analog"
+    },
+    {
+     "id": "dreh-leistung",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "feder",
+   "formel": "F = k · x",
+   "name": "Federgesetz (Hooke)",
+   "gebiet": "mechanik",
+   "rolle": "speicher",
+   "groessen": [
+    {
+     "sym": "F",
+     "name": "Kraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "k",
+     "name": "Federkonstante",
+     "einheit": "N/m"
+    },
+    {
+     "sym": "x",
+     "name": "Auslenkung",
+     "einheit": "m"
+    }
+   ],
+   "kurz": "Je weiter man eine Feder spannt, desto stärker drückt sie zurück.",
+   "warum": "Die Feder speichert Weg und antwortet mit Kraft, so wie der Kondensator Ladung speichert und mit Spannung antwortet: `Q = C · U` ↔ `x = (1/k) · F`. Die weiche Feder (kleines k) ist der große Kondensator.",
+   "vorstellen": "Ein Trampolin: Je tiefer du einsinkst, desto stärker schiebt es dich zurück.",
+   "beispiel": "k = 500 N/m, 2 cm gedrückt → 10 N.",
+   "robotik": "Serienelastische Aktoren (Feder zwischen Motor und Gelenk) machen Roboter weich und sicher und messen über die Auslenkung die Kraft.",
+   "verwandt": [
+    {
+     "id": "kondensator",
+     "art": "analog"
+    },
+    {
+     "id": "hydr-speicher",
+     "art": "analog"
+    },
+    {
+     "id": "waermekapazitaet",
+     "art": "analog"
+    },
+    {
+     "id": "feder-energie",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "hydr-speicher",
+   "formel": "ΔV = C_h · Δp",
+   "name": "Hydraulischer Speicher (Tank, Druckspeicher)",
+   "gebiet": "hydraulik",
+   "rolle": "speicher",
+   "groessen": [
+    {
+     "sym": "ΔV",
+     "name": "gespeichertes Volumen",
+     "einheit": "m³"
+    },
+    {
+     "sym": "C_h",
+     "name": "hydraulische Kapazität",
+     "einheit": "m³/Pa"
+    },
+    {
+     "sym": "Δp",
+     "name": "Druck",
+     "einheit": "Pa"
+    }
+   ],
+   "kurz": "Ein Tank oder Druckspeicher nimmt umso mehr Flüssigkeit auf, je höher der Druck steigt.",
+   "warum": "Beim offenen Tank ist der Druck am Boden proportional zur Füllhöhe. Ein breiter Tank (große Kapazität) steigt langsamer. Genau wie `Q = C · U`.",
+   "vorstellen": "Ein breiter und ein schmaler Messbecher, beide bekommen dieselbe Menge: Im schmalen steigt das Wasser viel höher.",
+   "beispiel": "Offener Tank mit 1 m² Grundfläche: 1 Liter mehr hebt den Spiegel um 1 mm (rund 10 Pa).",
+   "robotik": "Druckspeicher in Hydraulik und Pneumatik puffern Stöße, so wie der Elko am Motortreiber.",
+   "verwandt": [
+    {
+     "id": "kondensator",
+     "art": "analog"
+    },
+    {
+     "id": "feder",
+     "art": "analog"
+    },
+    {
+     "id": "waermekapazitaet",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "waermekapazitaet",
+   "formel": "Q = C_th · ΔT",
+   "name": "Wärmekapazität",
+   "gebiet": "waerme",
+   "rolle": "speicher",
+   "groessen": [
+    {
+     "sym": "Q",
+     "name": "gespeicherte Wärme",
+     "einheit": "J"
+    },
+    {
+     "sym": "C_th",
+     "name": "Wärmekapazität",
+     "einheit": "J/K"
+    },
+    {
+     "sym": "ΔT",
+     "name": "Temperaturänderung",
+     "einheit": "K"
+    }
+   ],
+   "kurz": "Ein Körper braucht umso mehr Wärme für ein Grad, je größer seine Wärmekapazität ist.",
+   "warum": "Der Wärmespeicher funktioniert wie ein Kondensator: Hineingeflossene Wärme hebt die Temperatur, so wie hineingeflossene Ladung die Spannung hebt.",
+   "vorstellen": "Ein großer Topf Wasser braucht lange, bis er kocht. Er hat eine große Wärmekapazität.",
+   "beispiel": "1 kg Wasser hat rund 4200 J/K. 10 Grad wärmer → 42 kJ.",
+   "robotik": "Ein schwerer Motor wird bei kurzer Überlast nicht sofort heiß, weil seine Masse Wärme puffert. Darum dürfen Motoren kurz über Nennstrom laufen.",
+   "gilt": "Q ist hier Wärmeenergie, nicht Ladung. Wärme ist die Ausnahme: Der Fluss (Wärmestrom) ist schon selbst eine Leistung.",
+   "verwandt": [
+    {
+     "id": "kondensator",
+     "art": "analog"
+    },
+    {
+     "id": "feder",
+     "art": "analog"
+    },
+    {
+     "id": "hydr-speicher",
+     "art": "analog"
+    },
+    {
+     "id": "waerme-zeitkonstante",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "spule",
+   "formel": "U = L · dI/dt",
+   "name": "Spule: Spannung gegen Stromänderung",
+   "gebiet": "elektrik",
+   "rolle": "traegheit",
+   "groessen": [
+    {
+     "sym": "U",
+     "name": "Spannung an der Spule",
+     "einheit": "V"
+    },
+    {
+     "sym": "L",
+     "name": "Induktivität",
+     "einheit": "H"
+    },
+    {
+     "sym": "dI/dt",
+     "name": "Änderung des Stroms pro Zeit",
+     "einheit": "A/s"
+    }
+   ],
+   "kurz": "Eine Spule wehrt sich gegen jede Änderung des Stroms.",
+   "warum": "Die Spule baut mit dem Strom ein Magnetfeld auf. Ändert sich der Strom, ändert sich das Feld, und das induziert eine Gegenspannung. Wie eine Masse, die sich gegen Beschleunigung wehrt.",
+   "vorstellen": "Ein schweres Wasserrad im Rohr: Es läuft nur langsam an, und wenn man das Rohr plötzlich zudreht, schlägt es mit Wucht nach.",
+   "beispiel": "L = 1 mH, Strom fällt in 1 µs um 1 A → 1000 V Spannungsspitze.",
+   "robotik": "Darum braucht jeder Motor und jedes Relais eine Freilaufdiode: Beim Abschalten will der Strom weiterfließen und erzeugt sonst eine Spannungsspitze, die den Transistor zerstört.",
+   "merke": "Spule = Schwungrad = Masse: hasst Änderungen des Flusses.",
+   "verwandt": [
+    {
+     "id": "newton",
+     "art": "analog"
+    },
+    {
+     "id": "drall",
+     "art": "analog"
+    },
+    {
+     "id": "spulen-energie",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "elektrotechnik"
+   ]
+  },
+  {
+   "id": "newton",
+   "formel": "F = m · a",
+   "name": "Grundgesetz der Mechanik (Newton)",
+   "gebiet": "mechanik",
+   "rolle": "traegheit",
+   "groessen": [
+    {
+     "sym": "F",
+     "name": "Kraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "m",
+     "name": "Masse",
+     "einheit": "kg"
+    },
+    {
+     "sym": "a",
+     "name": "Beschleunigung = Änderung der Geschwindigkeit",
+     "einheit": "m/s²"
+    }
+   ],
+   "kurz": "Kraft braucht man, um die Geschwindigkeit zu ändern, nicht um sie zu halten.",
+   "warum": "Die Masse ist die Trägheit der Mechanik. Sie wehrt sich gegen jede Änderung des Flusses (der Geschwindigkeit), genau wie die Spule gegen die Änderung des Stroms: `U = L · dI/dt` ↔ `F = m · dv/dt`.",
+   "vorstellen": "Einkaufswagen: leer leicht anzuschieben, voll schwer. Rollt er erst, läuft er von allein weiter.",
+   "beispiel": "Roboter 5 kg, in 0,5 s von 0 auf 1 m/s → a = 2 m/s², F = 10 N.",
+   "robotik": "Beschleunigungsgrenzen im Fahrprofil (Nav2, `max_accel`) schützen vor Durchdrehen und Kippen, weil die Kraft am Rad begrenzt ist.",
+   "verwandt": [
+    {
+     "id": "spule",
+     "art": "analog"
+    },
+    {
+     "id": "drall",
+     "art": "analog"
+    },
+    {
+     "id": "kinetische-energie",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "drall",
+   "formel": "M = J · α",
+   "name": "Grundgesetz der Drehung",
+   "gebiet": "drehung",
+   "rolle": "traegheit",
+   "groessen": [
+    {
+     "sym": "M",
+     "name": "Drehmoment",
+     "einheit": "N·m"
+    },
+    {
+     "sym": "J",
+     "name": "Trägheitsmoment",
+     "einheit": "kg·m²"
+    },
+    {
+     "sym": "α",
+     "name": "Winkelbeschleunigung",
+     "einheit": "1/s²"
+    }
+   ],
+   "kurz": "Um etwas schneller drehen zu lassen, braucht man Drehmoment, je nach Trägheitsmoment.",
+   "warum": "Wie `F = m · a`, nur für Drehung. Das Trägheitsmoment hängt nicht nur von der Masse ab, sondern auch davon, wie weit außen sie sitzt (J ∝ m · r²).",
+   "vorstellen": "Eiskunstläuferin: Arme außen, schwer zu drehen. Arme innen, plötzlich sehr schnell.",
+   "beispiel": "Schwungrad J = 0,01 kg·m², in 1 s auf 100 1/s → α = 100 1/s², M = 1 N·m.",
+   "robotik": "Leichte Räder und Arme (Masse nah an der Achse) machen einen Roboter wendig und sparen Motorstrom.",
+   "verwandt": [
+    {
+     "id": "newton",
+     "art": "analog"
+    },
+    {
+     "id": "spule",
+     "art": "analog"
+    },
+    {
+     "id": "rotationsenergie",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "kondensator-energie",
+   "formel": "E = ½ · C · U²",
+   "name": "Energie im Kondensator",
+   "gebiet": "elektrik",
+   "rolle": "energie",
+   "alias": [
+    "E = 1/2 · C · U²",
+    "E = C · U² / 2"
+   ],
+   "groessen": [
+    {
+     "sym": "E",
+     "name": "Energie",
+     "einheit": "J"
+    },
+    {
+     "sym": "C",
+     "name": "Kapazität",
+     "einheit": "F"
+    },
+    {
+     "sym": "U",
+     "name": "Spannung",
+     "einheit": "V"
+    }
+   ],
+   "kurz": "Ein Kondensator speichert Energie im elektrischen Feld, sie wächst mit dem Quadrat der Spannung.",
+   "warum": "Beim Laden steigt die Spannung von 0 bis U. Im Mittel schiebt man jede Ladung also gegen die halbe Spannung, daher das ½. Und mehr Spannung heißt mehr Ladung **und** mehr Energie pro Ladung, daher das Quadrat.",
+   "vorstellen": "Wie eine Feder: Je weiter gespannt, desto schwerer wird jeder weitere Millimeter.",
+   "beispiel": "1000 µF bei 12 V → 0,072 J. Bei 24 V viermal so viel.",
+   "robotik": "Elkos am Motortreiber puffern Stromspitzen. Superkondensatoren können kurz sehr viel Leistung liefern, speichern aber wenig Energie.",
+   "verwandt": [
+    {
+     "id": "feder-energie",
+     "art": "analog"
+    },
+    {
+     "id": "spulen-energie",
+     "art": "geschwister"
+    },
+    {
+     "id": "kondensator",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "elektrotechnik"
+   ]
+  },
+  {
+   "id": "spulen-energie",
+   "formel": "E = ½ · L · I²",
+   "name": "Energie in der Spule",
+   "gebiet": "elektrik",
+   "rolle": "energie",
+   "alias": [
+    "E = 1/2 · L · I²"
+   ],
+   "groessen": [
+    {
+     "sym": "E",
+     "name": "Energie",
+     "einheit": "J"
+    },
+    {
+     "sym": "L",
+     "name": "Induktivität",
+     "einheit": "H"
+    },
+    {
+     "sym": "I",
+     "name": "Strom",
+     "einheit": "A"
+    }
+   ],
+   "kurz": "Eine Spule speichert Energie im Magnetfeld, sie wächst mit dem Quadrat des Stroms.",
+   "warum": "Gleiche Form wie die Bewegungsenergie `½ · m · v²`: Trägheit mal Fluss zum Quadrat.",
+   "vorstellen": "Wie ein rollender Wagen: Er hat Schwung gespeichert, und den muss man irgendwo lassen, wenn er gestoppt wird.",
+   "beispiel": "L = 10 mH, I = 2 A → 0,02 J. Beim Abschalten muss diese Energie irgendwohin, z. B. über die Freilaufdiode.",
+   "robotik": "Schaltregler (Buck, Boost) speichern Energie kurz in einer Spule und geben sie bei einer anderen Spannung wieder ab.",
+   "verwandt": [
+    {
+     "id": "kinetische-energie",
+     "art": "analog"
+    },
+    {
+     "id": "rotationsenergie",
+     "art": "analog"
+    },
+    {
+     "id": "spule",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "elektrotechnik"
+   ]
+  },
+  {
+   "id": "kinetische-energie",
+   "formel": "E = ½ · m · v²",
+   "name": "Bewegungsenergie",
+   "gebiet": "mechanik",
+   "rolle": "energie",
+   "alias": [
+    "E = 1/2 · m · v²",
+    "E_kin = ½ · m · v²"
+   ],
+   "groessen": [
+    {
+     "sym": "E",
+     "name": "Energie",
+     "einheit": "J"
+    },
+    {
+     "sym": "m",
+     "name": "Masse",
+     "einheit": "kg"
+    },
+    {
+     "sym": "v",
+     "name": "Geschwindigkeit",
+     "einheit": "m/s"
+    }
+   ],
+   "kurz": "Ein bewegter Körper trägt Energie, die mit dem Quadrat der Geschwindigkeit wächst.",
+   "warum": "Beim Beschleunigen wächst die Geschwindigkeit von 0 bis v, im Mittel also v/2 (das ½). Doppelt so schnell heißt doppelt so viel Kraft über doppelt so langen Bremsweg: vierfache Energie.",
+   "vorstellen": "Bremsweg beim Auto: Doppelte Geschwindigkeit, vierfacher Bremsweg.",
+   "beispiel": "Roboter 20 kg bei 2 m/s → 40 J. Bei 4 m/s 160 J.",
+   "robotik": "Darum fahren Roboter in der Nähe von Menschen langsam: Die Aufprallenergie sinkt mit dem Quadrat.",
+   "verwandt": [
+    {
+     "id": "spulen-energie",
+     "art": "analog"
+    },
+    {
+     "id": "rotationsenergie",
+     "art": "analog"
+    },
+    {
+     "id": "feder-energie",
+     "art": "geschwister"
+    },
+    {
+     "id": "newton",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "feder-energie",
+   "formel": "E = ½ · k · x²",
+   "name": "Energie in der Feder",
+   "gebiet": "mechanik",
+   "rolle": "energie",
+   "alias": [
+    "E = 1/2 · k · x²"
+   ],
+   "groessen": [
+    {
+     "sym": "E",
+     "name": "Energie",
+     "einheit": "J"
+    },
+    {
+     "sym": "k",
+     "name": "Federkonstante",
+     "einheit": "N/m"
+    },
+    {
+     "sym": "x",
+     "name": "Auslenkung",
+     "einheit": "m"
+    }
+   ],
+   "kurz": "Eine gespannte Feder speichert Energie, die mit dem Quadrat der Auslenkung wächst.",
+   "warum": "Die Kraft steigt beim Spannen von 0 bis k · x, im Mittel ist sie halb so groß. Mal Weg x gibt ½ · k · x². Gleiche Form wie `½ · C · U²`.",
+   "vorstellen": "Bogen spannen: Die letzten Zentimeter sind die schwersten, dort steckt die meiste Energie.",
+   "beispiel": "k = 1000 N/m, 5 cm → 1,25 J.",
+   "robotik": "Springende Roboter und Greifer mit Federn speichern Energie und geben sie schlagartig ab.",
+   "verwandt": [
+    {
+     "id": "kondensator-energie",
+     "art": "analog"
+    },
+    {
+     "id": "kinetische-energie",
+     "art": "geschwister"
+    },
+    {
+     "id": "feder",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "rotationsenergie",
+   "formel": "E = ½ · J · ω²",
+   "name": "Drehenergie",
+   "gebiet": "drehung",
+   "rolle": "energie",
+   "alias": [
+    "E = 1/2 · J · ω²"
+   ],
+   "groessen": [
+    {
+     "sym": "E",
+     "name": "Energie",
+     "einheit": "J"
+    },
+    {
+     "sym": "J",
+     "name": "Trägheitsmoment",
+     "einheit": "kg·m²"
+    },
+    {
+     "sym": "ω",
+     "name": "Winkelgeschwindigkeit",
+     "einheit": "1/s"
+    }
+   ],
+   "kurz": "Ein drehendes Rad speichert Energie, die mit dem Quadrat der Drehzahl wächst.",
+   "warum": "Genau wie `½ · m · v²`, mit Trägheitsmoment statt Masse und Winkelgeschwindigkeit statt Geschwindigkeit.",
+   "vorstellen": "Kreisel: Einmal angedreht, läuft er lange, weil er Energie gespeichert hat.",
+   "beispiel": "J = 0,01 kg·m², 300 1/s → 450 J.",
+   "robotik": "Schwungräder und Reaktionsräder in Satelliten und balancierenden Robotern.",
+   "verwandt": [
+    {
+     "id": "kinetische-energie",
+     "art": "analog"
+    },
+    {
+     "id": "spulen-energie",
+     "art": "analog"
+    },
+    {
+     "id": "drall",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "ausroll-zeitkonstante",
+   "formel": "τ = m / d",
+   "name": "Zeitkonstante beim Ausrollen",
+   "gebiet": "mechanik",
+   "rolle": "zeitkonstante",
+   "groessen": [
+    {
+     "sym": "τ",
+     "name": "Zeitkonstante",
+     "einheit": "s"
+    },
+    {
+     "sym": "m",
+     "name": "Masse",
+     "einheit": "kg"
+    },
+    {
+     "sym": "d",
+     "name": "Dämpfung",
+     "einheit": "N·s/m"
+    }
+   ],
+   "kurz": "Ein Körper, der nur durch zähe Reibung gebremst wird, verliert nach τ rund 63 % seiner Geschwindigkeit.",
+   "warum": "Trägheit will weiterrollen, Dämpfung bremst. Wie bei der Spule mit Widerstand (`τ = L / R`) entsteht eine e-Kurve: schwer und reibungsarm heißt lange.",
+   "vorstellen": "Ein Boot nach dem Abstellen des Motors: Es gleitet aus, erst schnell langsamer, dann immer gemächlicher.",
+   "beispiel": "m = 10 kg, d = 5 N·s/m → τ = 2 s, nach 10 s steht es praktisch.",
+   "robotik": "Wie schnell ein Roboter ohne Motorbremse ausrollt, und wie träge die Geschwindigkeitsregelung reagiert.",
+   "verwandt": [
+    {
+     "id": "zeitkonstante",
+     "art": "analog"
+    },
+    {
+     "id": "waerme-zeitkonstante",
+     "art": "analog"
+    },
+    {
+     "id": "newton",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "daempfer",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "waerme-zeitkonstante",
+   "formel": "τ = R_th · C_th",
+   "name": "Thermische Zeitkonstante",
+   "gebiet": "waerme",
+   "rolle": "zeitkonstante",
+   "groessen": [
+    {
+     "sym": "τ",
+     "name": "Zeitkonstante",
+     "einheit": "s"
+    },
+    {
+     "sym": "R_th",
+     "name": "Wärmewiderstand",
+     "einheit": "K/W"
+    },
+    {
+     "sym": "C_th",
+     "name": "Wärmekapazität",
+     "einheit": "J/K"
+    }
+   ],
+   "kurz": "Nach τ hat ein Körper 63 % des Weges zu seiner Endtemperatur geschafft.",
+   "warum": "Exakt dieselbe Rechnung wie `τ = R · C`: Der Wärmewiderstand ist der dünne Zulauf, die Wärmekapazität der Eimer.",
+   "vorstellen": "Eine Tasse Tee kühlt ab: am Anfang schnell, dann immer langsamer, bis sie Zimmertemperatur hat.",
+   "beispiel": "Motor mit C_th = 300 J/K und R_th = 2 K/W → τ = 600 s = 10 min. Nach 50 min ist er auf Endtemperatur.",
+   "robotik": "Motor-Datenblätter nennen die thermische Zeitkonstante. Kurz darf der Motor viel mehr Strom ziehen, weil er Minuten braucht, um heiß zu werden.",
+   "verwandt": [
+    {
+     "id": "zeitkonstante",
+     "art": "analog"
+    },
+    {
+     "id": "ausroll-zeitkonstante",
+     "art": "analog"
+    },
+    {
+     "id": "waermewiderstand",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "waermekapazitaet",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "kontinuitaet",
+   "formel": "Σ V̇ = 0",
+   "name": "Kontinuität: Was reinfließt, fließt raus",
+   "gebiet": "hydraulik",
+   "rolle": "knoten",
+   "groessen": [
+    {
+     "sym": "V̇",
+     "name": "Volumenströme an einer Verzweigung (rein positiv, raus negativ)",
+     "einheit": "m³/s"
+    }
+   ],
+   "kurz": "An jeder Verzweigung eines Rohrs fließt genau so viel hinein wie hinaus.",
+   "warum": "Wasser verschwindet nicht und entsteht nicht. Genauso Ladung an einem Knoten: Das ist die Knotenregel.",
+   "vorstellen": "Eine Kreuzung: So viele Autos, wie hineinfahren, fahren auch wieder hinaus (wenn keiner parkt).",
+   "beispiel": "Ein Rohr mit 3 l/s teilt sich in zwei: Fließen links 1 l/s, dann rechts 2 l/s.",
+   "robotik": "Pneumatik-Verteiler, Kühlkreisläufe. Die gleiche Regel steckt hinter der Strombilanz am Akku.",
+   "verwandt": [
+    {
+     "id": "knotenregel",
+     "art": "analog"
+    },
+    {
+     "id": "waermebilanz",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "waermebilanz",
+   "formel": "Σ Φ = 0",
+   "name": "Wärmebilanz im Gleichgewicht",
+   "gebiet": "waerme",
+   "rolle": "knoten",
+   "groessen": [
+    {
+     "sym": "Φ",
+     "name": "Wärmeströme in einen Körper hinein und hinaus",
+     "einheit": "W"
+    }
+   ],
+   "kurz": "Ist die Temperatur stabil, fließt genau so viel Wärme hinaus, wie entsteht.",
+   "warum": "Energieerhaltung. Fließt mehr hinein als hinaus, steigt die Temperatur (der Wärmespeicher füllt sich).",
+   "vorstellen": "Badewanne mit offenem Abfluss: Der Pegel bleibt gleich, wenn Zulauf und Ablauf gleich sind.",
+   "beispiel": "Ein Chip verheizt 2 W. Im Gleichgewicht gibt der Kühlkörper genau 2 W an die Luft ab.",
+   "robotik": "Gleichgewichtstemperatur von Motor und Treiber: Verlustleistung = Wärmeabgabe.",
+   "verwandt": [
+    {
+     "id": "knotenregel",
+     "art": "analog"
+    },
+    {
+     "id": "kontinuitaet",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "schwingkreis",
+   "formel": "ω₀ = 1 / √(L · C)",
+   "name": "Eigenfrequenz des Schwingkreises",
+   "gebiet": "elektrik",
+   "rolle": "schwingung",
+   "alias": [
+    "ω0 = 1/√(L · C)",
+    "ω₀ = 1/√(LC)"
+   ],
+   "groessen": [
+    {
+     "sym": "ω₀",
+     "name": "Eigen-Kreisfrequenz",
+     "einheit": "1/s"
+    },
+    {
+     "sym": "L",
+     "name": "Induktivität",
+     "einheit": "H"
+    },
+    {
+     "sym": "C",
+     "name": "Kapazität",
+     "einheit": "F"
+    }
+   ],
+   "kurz": "Spule und Kondensator schieben Energie hin und her, mit dieser Kreisfrequenz.",
+   "warum": "Der Kondensator entlädt sich über die Spule. Die Spule ist träge und treibt den Strom weiter, bis der Kondensator umgekehrt geladen ist. Dann geht es zurück. Große Trägheit oder großer Speicher machen es langsamer.",
+   "vorstellen": "Wie eine Masse an einer Feder: Die Feder (Kondensator) drückt, die Masse (Spule) schießt über das Ziel hinaus.",
+   "beispiel": "L = 1 mH, C = 1 µF → ω₀ ≈ 31600 1/s, f ≈ 5 kHz.",
+   "robotik": "Funk, Filter, und ungewolltes Klingeln an langen Motorkabeln (Kabel haben L und C).",
+   "merke": "f₀ = ω₀ / (2π).",
+   "verwandt": [
+    {
+     "id": "feder-masse",
+     "art": "analog"
+    },
+    {
+     "id": "spule",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "kondensator",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "elektrotechnik"
+   ]
+  },
+  {
+   "id": "feder-masse",
+   "formel": "ω₀ = √(k / m)",
+   "name": "Eigenfrequenz Feder und Masse",
+   "gebiet": "mechanik",
+   "rolle": "schwingung",
+   "alias": [
+    "ω0 = √(k/m)"
+   ],
+   "groessen": [
+    {
+     "sym": "ω₀",
+     "name": "Eigen-Kreisfrequenz",
+     "einheit": "1/s"
+    },
+    {
+     "sym": "k",
+     "name": "Federkonstante",
+     "einheit": "N/m"
+    },
+    {
+     "sym": "m",
+     "name": "Masse",
+     "einheit": "kg"
+    }
+   ],
+   "kurz": "Eine Masse an einer Feder schwingt mit dieser Kreisfrequenz.",
+   "warum": "Steife Feder treibt kräftig zurück (schneller), schwere Masse ist träge (langsamer). Schreibt man die Feder als Nachgiebigkeit 1/k, steht da `1 / √(m · (1/k))`, genau wie beim Schwingkreis.",
+   "vorstellen": "Auto auf weichen Federn schaukelt langsam, ein Rennwagen mit harten Federn zittert schnell.",
+   "beispiel": "k = 400 N/m, m = 1 kg → ω₀ = 20 1/s, f ≈ 3,2 Hz.",
+   "robotik": "Ein langer, leichter Roboterarm schwingt nach, wenn er zu ruckartig anhält. Die Regelung muss unter der Eigenfrequenz bleiben.",
+   "verwandt": [
+    {
+     "id": "schwingkreis",
+     "art": "analog"
+    },
+    {
+     "id": "feder",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "newton",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "motor-moment",
+   "formel": "M = k_M · I",
+   "name": "Motor: Strom wird Drehmoment",
+   "gebiet": [
+    "elektrik",
+    "drehung"
+   ],
+   "rolle": "bruecke",
+   "groessen": [
+    {
+     "sym": "M",
+     "name": "Drehmoment",
+     "einheit": "N·m"
+    },
+    {
+     "sym": "k_M",
+     "name": "Motorkonstante",
+     "einheit": "N·m/A"
+    },
+    {
+     "sym": "I",
+     "name": "Strom",
+     "einheit": "A"
+    }
+   ],
+   "kurz": "Im Gleichstrommotor ist das Drehmoment proportional zum Strom.",
+   "warum": "Auf jeden stromdurchflossenen Leiter im Magnetfeld wirkt eine Kraft (Lorentzkraft). Mehr Strom, mehr Kraft an den Wicklungen, mehr Drehmoment.",
+   "vorstellen": "Der Strom ist die „Muskelkraft“ des Motors. Wer viel Moment will, muss viel Strom liefern.",
+   "beispiel": "k_M = 0,05 N·m/A, 2 A → 0,1 N·m.",
+   "robotik": "Strom messen heißt Drehmoment messen: So erkennen Roboterarme eine Kollision oder einen blockierten Greifer.",
+   "merke": "Strom → Moment, Drehzahl → Gegenspannung. Dieselbe Zahl k_M in beide Richtungen.",
+   "verwandt": [
+    {
+     "id": "motor-gegenspannung",
+     "art": "geschwister"
+    },
+    {
+     "id": "lorentzkraft",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "dreh-leistung",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "motor-gegenspannung",
+   "formel": "U_i = k_M · ω",
+   "name": "Motor: Drehzahl wird Gegenspannung",
+   "gebiet": [
+    "elektrik",
+    "drehung"
+   ],
+   "rolle": "bruecke",
+   "groessen": [
+    {
+     "sym": "U_i",
+     "name": "induzierte Gegenspannung",
+     "einheit": "V"
+    },
+    {
+     "sym": "k_M",
+     "name": "Motorkonstante",
+     "einheit": "V·s"
+    },
+    {
+     "sym": "ω",
+     "name": "Winkelgeschwindigkeit",
+     "einheit": "1/s"
+    }
+   ],
+   "kurz": "Ein drehender Motor erzeugt eine Spannung gegen die Versorgung, proportional zur Drehzahl.",
+   "warum": "Der Motor ist gleichzeitig Generator. Die Gegenspannung bremst den Strom. Darum dreht ein Motor im Leerlauf nur so schnell, bis U_i fast so groß ist wie die Versorgungsspannung. Leistung bleibt erhalten: `U_i · I = M · ω`.",
+   "vorstellen": "Je schneller das Rad, desto stärker „drückt“ der Motor elektrisch zurück, wie ein Fahrraddynamo.",
+   "beispiel": "k_M = 0,05 V·s, 200 1/s → 10 V Gegenspannung.",
+   "robotik": "Beim Bremsen wird der Motor zum Generator: Rekuperation, und der Grund, warum ein schiebender Roboter Spannung zurück in den Treiber drückt.",
+   "verwandt": [
+    {
+     "id": "motor-moment",
+     "art": "geschwister"
+    },
+    {
+     "id": "leistung",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "getriebe",
+   "formel": "M₂ = i · M₁",
+   "name": "Getriebe: Moment hoch, Drehzahl runter",
+   "gebiet": [
+    "drehung"
+   ],
+   "rolle": "bruecke",
+   "alias": [
+    "ω₂ = ω₁ / i"
+   ],
+   "groessen": [
+    {
+     "sym": "M₂",
+     "name": "Moment am Abtrieb",
+     "einheit": "N·m"
+    },
+    {
+     "sym": "i",
+     "name": "Übersetzung",
+     "einheit": "1"
+    },
+    {
+     "sym": "M₁",
+     "name": "Moment am Motor",
+     "einheit": "N·m"
+    },
+    {
+     "sym": "ω₂",
+     "name": "Drehzahl am Abtrieb = ω₁ / i",
+     "einheit": "1/s"
+    }
+   ],
+   "kurz": "Ein Getriebe tauscht Drehzahl gegen Drehmoment. Die Leistung bleibt (minus Verluste).",
+   "warum": "`P = M · ω` bleibt gleich. Wird ω durch i geteilt, muss M mit i malgenommen werden. Genau so arbeitet ein Transformator mit Spannung und Strom.",
+   "vorstellen": "Fahrradschaltung: Am Berg kleiner Gang, die Beine drehen schnell, das Rad langsam, aber mit viel Kraft.",
+   "beispiel": "Motor 0,05 N·m bei 6000 U/min, Getriebe 1:50 → 2,5 N·m bei 120 U/min (ohne Verluste).",
+   "robotik": "Fast jeder Robotermotor hat ein Getriebe, weil kleine Motoren schnell drehen, Räder und Gelenke aber langsam und kräftig sein müssen.",
+   "gilt": "Ohne Verluste. Real kommt ein Wirkungsgrad η dazu: `M₂ = η · i · M₁`.",
+   "verwandt": [
+    {
+     "id": "transformator",
+     "art": "analog"
+    },
+    {
+     "id": "dreh-leistung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "wirkungsgrad",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "transformator",
+   "formel": "U₂ = ü · U₁",
+   "name": "Transformator: Spannung hoch, Strom runter",
+   "gebiet": [
+    "elektrik"
+   ],
+   "rolle": "bruecke",
+   "alias": [
+    "I₂ = I₁ / ü"
+   ],
+   "groessen": [
+    {
+     "sym": "U₂",
+     "name": "Ausgangsspannung",
+     "einheit": "V"
+    },
+    {
+     "sym": "ü",
+     "name": "Übersetzung (Windungsverhältnis N₂/N₁)",
+     "einheit": "1"
+    },
+    {
+     "sym": "U₁",
+     "name": "Eingangsspannung",
+     "einheit": "V"
+    },
+    {
+     "sym": "I₂",
+     "name": "Ausgangsstrom = I₁ / ü",
+     "einheit": "A"
+    }
+   ],
+   "kurz": "Ein Transformator tauscht Spannung gegen Strom. Die Leistung bleibt.",
+   "warum": "`P = U · I` bleibt gleich. Das ist das Getriebe der Elektrik.",
+   "vorstellen": "Wie ein Getriebe: viel Spannung und wenig Strom oder wenig Spannung und viel Strom, bei gleicher Leistung.",
+   "beispiel": "230 V auf 12 V (ü ≈ 1/19): Für 1 A auf der 12-V-Seite fließen auf der 230-V-Seite nur rund 0,05 A.",
+   "robotik": "Netzteile, Ladegeräte. Schaltregler (Buck, Boost) machen das Gleiche mit Gleichspannung, mit Spule statt Trafo.",
+   "gilt": "Nur für Wechselspannung, idealer Trafo ohne Verluste.",
+   "verwandt": [
+    {
+     "id": "getriebe",
+     "art": "analog"
+    },
+    {
+     "id": "leistung",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "rad",
+   "formel": "v = ω · r",
+   "name": "Rad: Drehung wird Fahrt",
+   "gebiet": [
+    "drehung",
+    "mechanik"
+   ],
+   "rolle": "bruecke",
+   "alias": [
+    "F = M / r"
+   ],
+   "groessen": [
+    {
+     "sym": "v",
+     "name": "Fahrgeschwindigkeit",
+     "einheit": "m/s"
+    },
+    {
+     "sym": "ω",
+     "name": "Winkelgeschwindigkeit",
+     "einheit": "1/s"
+    },
+    {
+     "sym": "r",
+     "name": "Radradius",
+     "einheit": "m"
+    },
+    {
+     "sym": "F",
+     "name": "Vortriebskraft = M / r",
+     "einheit": "N"
+    }
+   ],
+   "kurz": "Ein Rad übersetzt Drehung in Geradeausfahrt: Großer Radius heißt schnell, aber wenig Kraft.",
+   "warum": "Auch das Rad ist ein Getriebe: `P = M · ω = F · v`. Der Radius ist die Übersetzung zwischen Drehung und Strecke.",
+   "vorstellen": "Mit großen Rädern fährt man schneller, braucht aber mehr Moment zum Anfahren.",
+   "beispiel": "Rad r = 5 cm bei 20 1/s → 1 m/s. Mit 0,5 N·m → 10 N Vortrieb.",
+   "robotik": "Odometrie: Aus den Encoder-Ticks wird über `v = ω · r` die gefahrene Strecke. Ein falsch eingetragener Radius verfälscht die Karte.",
+   "verwandt": [
+    {
+     "id": "getriebe",
+     "art": "analog"
+    },
+    {
+     "id": "mech-leistung",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "dreh-leistung",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "zylinder",
+   "formel": "F = p · A",
+   "name": "Hydraulikzylinder: Druck wird Kraft",
+   "gebiet": [
+    "hydraulik",
+    "mechanik"
+   ],
+   "rolle": "bruecke",
+   "alias": [
+    "v = V̇ / A"
+   ],
+   "groessen": [
+    {
+     "sym": "F",
+     "name": "Kraft am Kolben",
+     "einheit": "N"
+    },
+    {
+     "sym": "p",
+     "name": "Druck",
+     "einheit": "Pa"
+    },
+    {
+     "sym": "A",
+     "name": "Kolbenfläche",
+     "einheit": "m²"
+    },
+    {
+     "sym": "v",
+     "name": "Kolbengeschwindigkeit = V̇ / A",
+     "einheit": "m/s"
+    }
+   ],
+   "kurz": "Ein Zylinder macht aus Druck Kraft und aus Volumenstrom Geschwindigkeit.",
+   "warum": "Druck ist Kraft pro Fläche. Große Kolbenfläche heißt viel Kraft, aber langsam. Wieder ein Getriebe: `p · V̇ = F · v`.",
+   "vorstellen": "Hebebühne in der Werkstatt: Mit einer kleinen Pumpe hebt ein großer Kolben ein Auto.",
+   "beispiel": "100 bar auf 10 cm² → 10 000 N, genug für eine Tonne.",
+   "robotik": "Hydraulische Greifer und Bagger, pneumatische Zylinder in der Fertigung.",
+   "verwandt": [
+    {
+     "id": "hydr-leistung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "rad",
+     "art": "analog"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "lorentzkraft",
+   "formel": "F = B · I · l",
+   "name": "Lorentzkraft auf einen Leiter",
+   "gebiet": [
+    "elektrik",
+    "mechanik"
+   ],
+   "rolle": "bruecke",
+   "groessen": [
+    {
+     "sym": "F",
+     "name": "Kraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "B",
+     "name": "magnetische Flussdichte",
+     "einheit": "T"
+    },
+    {
+     "sym": "I",
+     "name": "Strom",
+     "einheit": "A"
+    },
+    {
+     "sym": "l",
+     "name": "Leiterlänge im Feld",
+     "einheit": "m"
+    }
+   ],
+   "kurz": "Ein stromdurchflossener Leiter im Magnetfeld wird zur Seite gedrückt.",
+   "warum": "Bewegte Ladungen im Magnetfeld erfahren eine Kraft quer zur Bewegung und quer zum Feld. Das ist die Grundbrücke zwischen Elektrik und Mechanik.",
+   "vorstellen": "UVW-Regel mit der rechten Hand: Daumen = Ursache (Strom), Zeigefinger = Vermittlung (Magnetfeld), Mittelfinger = Wirkung (Kraft).",
+   "beispiel": "B = 0,5 T, 2 A, 10 cm Leiter → 0,1 N.",
+   "robotik": "Jeder Elektromotor, Lautsprecher und Schwingspulen-Aktor beruht darauf.",
+   "gilt": "Leiter steht senkrecht zum Feld. Sonst kommt der Sinus des Winkels dazu.",
+   "merke": "UVW: Ursache, Vermittlung, Wirkung = Daumen, Zeigefinger, Mittelfinger.",
+   "verwandt": [
+    {
+     "id": "motor-moment",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "wirkungsgrad",
+   "formel": "η = P_ab / P_zu",
+   "name": "Wirkungsgrad",
+   "gebiet": [
+    "elektrik",
+    "mechanik",
+    "drehung",
+    "hydraulik",
+    "waerme"
+   ],
+   "rolle": "bruecke",
+   "groessen": [
+    {
+     "sym": "η",
+     "name": "Wirkungsgrad",
+     "einheit": "1 bzw. %"
+    },
+    {
+     "sym": "P_ab",
+     "name": "abgegebene (nützliche) Leistung",
+     "einheit": "W"
+    },
+    {
+     "sym": "P_zu",
+     "name": "zugeführte Leistung",
+     "einheit": "W"
+    }
+   ],
+   "kurz": "Der Wirkungsgrad sagt, welcher Anteil der Leistung an einer Brücke nützlich ankommt. Der Rest wird Wärme.",
+   "warum": "Jede Brücke hat Widerstände, und jeder Widerstand ist ein Heizer. Hintereinander geschaltete Wirkungsgrade werden multipliziert.",
+   "vorstellen": "Eine undichte Wasserleitung: Was unterwegs heraustropft, kommt hinten nicht an.",
+   "beispiel": "Treiber 95 %, Motor 75 %, Getriebe 85 % → 0,95 · 0,75 · 0,85 ≈ 61 % kommen am Rad an.",
+   "robotik": "Damit schätzt du die Akkulaufzeit realistisch: Die Radleistung geteilt durch den Gesamtwirkungsgrad ist das, was der Akku liefern muss.",
+   "verwandt": [
+    {
+     "id": "getriebe",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "leistung-widerstand",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
    ]
   }
  ]

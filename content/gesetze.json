@@ -1,0 +1,707 @@
+{
+ "stand": "2026-12-19",
+ "hinweis": "Naturgesetze verknüpfen. gebiete: Spalten des Übersetzers. groessen: Zeilen mit den Größen je Gebiet. gesetze: Zeilen mit Formel-IDs aus content/formeln.json oder {text}. muster, bruecken, eselsbruecken: Sammlungen mit Verweisen auf Formeln (formeln) und Bildern (figur wie in anschauung.js). Bewertbar über den Bezug gesetz:<art>:<id>.",
+ "gebiete": [
+  {
+   "id": "elektrik",
+   "name": "Elektrik",
+   "icon": "⚡",
+   "farbe": "#38bdf8",
+   "kurz": "Ladung fließt, getrieben von Spannung."
+  },
+  {
+   "id": "mechanik",
+   "name": "Mechanik",
+   "icon": "🚗",
+   "farbe": "#fb923c",
+   "kurz": "Körper bewegen sich geradeaus, getrieben von Kraft."
+  },
+  {
+   "id": "drehung",
+   "name": "Drehung",
+   "icon": "🔄",
+   "farbe": "#c084fc",
+   "kurz": "Wellen und Räder drehen sich, getrieben von Drehmoment."
+  },
+  {
+   "id": "hydraulik",
+   "name": "Hydraulik",
+   "icon": "💧",
+   "farbe": "#4ade80",
+   "kurz": "Flüssigkeit fließt, getrieben von Druck. Pneumatik ist dasselbe mit Luft."
+  },
+  {
+   "id": "waerme",
+   "name": "Wärme",
+   "icon": "🔥",
+   "farbe": "#f87171",
+   "kurz": "Wärme fließt von warm nach kalt, getrieben vom Temperaturunterschied."
+  }
+ ],
+ "groessen": [
+  {
+   "id": "antrieb",
+   "name": "Antrieb",
+   "frage": "Was drückt?",
+   "kurz": "Ein Unterschied, der etwas in Bewegung setzt. Man misst ihn immer zwischen zwei Punkten.",
+   "zellen": {
+    "elektrik": {
+     "sym": "U",
+     "name": "Spannung",
+     "einheit": "V"
+    },
+    "mechanik": {
+     "sym": "F",
+     "name": "Kraft",
+     "einheit": "N"
+    },
+    "drehung": {
+     "sym": "M",
+     "name": "Drehmoment",
+     "einheit": "N·m"
+    },
+    "hydraulik": {
+     "sym": "Δp",
+     "name": "Druckunterschied",
+     "einheit": "Pa"
+    },
+    "waerme": {
+     "sym": "ΔT",
+     "name": "Temperaturunterschied",
+     "einheit": "K"
+    }
+   }
+  },
+  {
+   "id": "fluss",
+   "name": "Fluss",
+   "frage": "Was fließt pro Sekunde?",
+   "kurz": "Wie viel pro Zeit durchkommt. Man misst ihn an einer Stelle.",
+   "zellen": {
+    "elektrik": {
+     "sym": "I",
+     "name": "Strom",
+     "einheit": "A"
+    },
+    "mechanik": {
+     "sym": "v",
+     "name": "Geschwindigkeit",
+     "einheit": "m/s"
+    },
+    "drehung": {
+     "sym": "ω",
+     "name": "Winkelgeschwindigkeit",
+     "einheit": "1/s"
+    },
+    "hydraulik": {
+     "sym": "V̇",
+     "name": "Volumenstrom",
+     "einheit": "m³/s"
+    },
+    "waerme": {
+     "sym": "Φ",
+     "name": "Wärmestrom",
+     "einheit": "W"
+    }
+   }
+  },
+  {
+   "id": "menge",
+   "name": "Menge",
+   "frage": "Was hat sich angesammelt?",
+   "kurz": "Der Fluss über die Zeit aufsummiert.",
+   "zellen": {
+    "elektrik": {
+     "sym": "Q",
+     "name": "Ladung",
+     "einheit": "C"
+    },
+    "mechanik": {
+     "sym": "x",
+     "name": "Weg",
+     "einheit": "m"
+    },
+    "drehung": {
+     "sym": "φ",
+     "name": "Drehwinkel",
+     "einheit": "rad"
+    },
+    "hydraulik": {
+     "sym": "V",
+     "name": "Volumen",
+     "einheit": "m³"
+    },
+    "waerme": {
+     "sym": "Q",
+     "name": "Wärmemenge",
+     "einheit": "J",
+     "hinweis": "Bei Wärme ist die Menge schon eine Energie."
+    }
+   }
+  },
+  {
+   "id": "widerstand",
+   "name": "Widerstand",
+   "frage": "Was bremst den Fluss?",
+   "kurz": "Braucht Antrieb, damit etwas fließt, und macht daraus Wärme.",
+   "zellen": {
+    "elektrik": {
+     "sym": "R",
+     "name": "Widerstand",
+     "einheit": "Ω"
+    },
+    "mechanik": {
+     "sym": "d",
+     "name": "Dämpfung",
+     "einheit": "N·s/m"
+    },
+    "drehung": {
+     "sym": "d_r",
+     "name": "Drehdämpfung",
+     "einheit": "N·m·s"
+    },
+    "hydraulik": {
+     "sym": "R_h",
+     "name": "Rohrwiderstand",
+     "einheit": "Pa·s/m³"
+    },
+    "waerme": {
+     "sym": "R_th",
+     "name": "Wärmewiderstand",
+     "einheit": "K/W"
+    }
+   }
+  },
+  {
+   "id": "speicher",
+   "name": "Speicher",
+   "frage": "Was puffert den Antrieb?",
+   "kurz": "Sammelt Menge an und baut dabei Antrieb auf. Glättet Sprünge im Antrieb.",
+   "zellen": {
+    "elektrik": {
+     "sym": "C",
+     "name": "Kondensator",
+     "einheit": "F"
+    },
+    "mechanik": {
+     "sym": "1/k",
+     "name": "Feder (Nachgiebigkeit)",
+     "einheit": "m/N"
+    },
+    "drehung": {
+     "sym": "1/k_φ",
+     "name": "Drehfeder",
+     "einheit": "rad/(N·m)"
+    },
+    "hydraulik": {
+     "sym": "C_h",
+     "name": "Tank, Druckspeicher",
+     "einheit": "m³/Pa"
+    },
+    "waerme": {
+     "sym": "C_th",
+     "name": "Wärmekapazität",
+     "einheit": "J/K"
+    }
+   }
+  },
+  {
+   "id": "traegheit",
+   "name": "Trägheit",
+   "frage": "Was wehrt sich gegen Änderung des Flusses?",
+   "kurz": "Hält den Fluss am Laufen. Glättet Sprünge im Fluss.",
+   "zellen": {
+    "elektrik": {
+     "sym": "L",
+     "name": "Spule",
+     "einheit": "H"
+    },
+    "mechanik": {
+     "sym": "m",
+     "name": "Masse",
+     "einheit": "kg"
+    },
+    "drehung": {
+     "sym": "J",
+     "name": "Trägheitsmoment",
+     "einheit": "kg·m²"
+    },
+    "hydraulik": {
+     "sym": "L_h",
+     "name": "Wassersäule im Rohr",
+     "einheit": "kg/m⁴"
+    },
+    "waerme": {
+     "sym": "–",
+     "name": "gibt es nicht",
+     "einheit": "",
+     "hinweis": "Wärme hat keine Trägheit. Darum schwingt Wärme nie, sie gleicht sich nur aus."
+    }
+   }
+  }
+ ],
+ "gesetze": [
+  {
+   "id": "widerstand",
+   "name": "Widerstandsgesetz",
+   "kurz": "Antrieb = Widerstand × Fluss.",
+   "zellen": {
+    "elektrik": "ohm",
+    "mechanik": "daempfer",
+    "drehung": "drehdaempfer",
+    "hydraulik": "rohrwiderstand",
+    "waerme": "waermewiderstand"
+   }
+  },
+  {
+   "id": "leistung",
+   "name": "Leistung",
+   "kurz": "Leistung = Antrieb × Fluss.",
+   "zellen": {
+    "elektrik": "leistung",
+    "mechanik": "mech-leistung",
+    "drehung": "dreh-leistung",
+    "hydraulik": "hydr-leistung",
+    "waerme": {
+     "text": "Der Wärmestrom Φ ist selbst schon die Leistung."
+    }
+   }
+  },
+  {
+   "id": "speicher",
+   "name": "Speicher",
+   "kurz": "Menge = Speicher × Antrieb.",
+   "zellen": {
+    "elektrik": "kondensator",
+    "mechanik": "feder",
+    "drehung": {
+     "text": "Drehfeder: M = k_φ · φ"
+    },
+    "hydraulik": "hydr-speicher",
+    "waerme": "waermekapazitaet"
+   }
+  },
+  {
+   "id": "traegheit",
+   "name": "Trägheit",
+   "kurz": "Antrieb = Trägheit × Änderung des Flusses.",
+   "zellen": {
+    "elektrik": "spule",
+    "mechanik": "newton",
+    "drehung": "drall",
+    "hydraulik": {
+     "text": "Wassersäule: Δp = L_h · dV̇/dt (Wasserschlag beim schnellen Zudrehen)"
+    },
+    "waerme": {
+     "text": "Gibt es nicht."
+    }
+   }
+  },
+  {
+   "id": "energie",
+   "name": "Energie im Speicher",
+   "kurz": "½ · Speicher · Antrieb² oder ½ · Trägheit · Fluss².",
+   "zellen": {
+    "elektrik": [
+     "kondensator-energie",
+     "spulen-energie"
+    ],
+    "mechanik": [
+     "feder-energie",
+     "kinetische-energie"
+    ],
+    "drehung": "rotationsenergie",
+    "hydraulik": {
+     "text": "Druckspeicher: E = ½ · C_h · Δp²"
+    },
+    "waerme": {
+     "text": "Q = C_th · ΔT (ohne ½: die Menge ist hier schon Energie)"
+    }
+   }
+  },
+  {
+   "id": "zeitkonstante",
+   "name": "Zeitkonstante",
+   "kurz": "τ = Widerstand × Speicher oder Trägheit / Widerstand.",
+   "zellen": {
+    "elektrik": "zeitkonstante",
+    "mechanik": "ausroll-zeitkonstante",
+    "drehung": {
+     "text": "Rad läuft aus: τ = J / d_r"
+    },
+    "hydraulik": {
+     "text": "Tank über dünnes Rohr: τ = R_h · C_h"
+    },
+    "waerme": "waerme-zeitkonstante"
+   }
+  },
+  {
+   "id": "knoten",
+   "name": "Erhaltung am Knoten",
+   "kurz": "Was reinfließt, fließt raus.",
+   "zellen": {
+    "elektrik": "knotenregel",
+    "mechanik": {
+     "text": "Impulserhaltung: Σ p = konstant"
+    },
+    "drehung": {
+     "text": "Drehimpulserhaltung: Σ L = konstant"
+    },
+    "hydraulik": "kontinuitaet",
+    "waerme": "waermebilanz"
+   }
+  },
+  {
+   "id": "masche",
+   "name": "Erhaltung im Umlauf",
+   "kurz": "Einmal rundherum summieren sich alle Antriebe zu null.",
+   "zellen": {
+    "elektrik": "maschenregel",
+    "mechanik": {
+     "text": "Kräftegleichgewicht: Σ F = m · a"
+    },
+    "drehung": {
+     "text": "Momentengleichgewicht: Σ M = J · α"
+    },
+    "hydraulik": {
+     "text": "Druck einmal rundherum: Σ Δp = 0"
+    },
+    "waerme": {
+     "text": "Temperatur einmal rundherum: Σ ΔT = 0"
+    }
+   }
+  },
+  {
+   "id": "schwingung",
+   "name": "Schwingung",
+   "kurz": "Speicher und Trägheit tauschen Energie: ω₀ = 1 / √(Trägheit · Speicher).",
+   "zellen": {
+    "elektrik": "schwingkreis",
+    "mechanik": "feder-masse",
+    "drehung": {
+     "text": "Drehpendel: ω₀ = √(k_φ / J)"
+    },
+    "hydraulik": {
+     "text": "Wasser im U-Rohr schwappt hin und her"
+    },
+    "waerme": {
+     "text": "Schwingt nie, es fehlt die Trägheit."
+    }
+   }
+  }
+ ],
+ "muster": [
+  {
+   "id": "antrieb-fluss",
+   "name": "Antrieb treibt Fluss",
+   "icon": "➡️",
+   "kurz": "In jedem Gebiet gibt es ein Paar: einen Unterschied, der drückt, und etwas, das fließt.",
+   "text": "Spannung, Kraft, Drehmoment, Druck und Temperaturunterschied sind **Antriebe**. Man misst sie immer **zwischen** zwei Punkten. Strom, Geschwindigkeit, Winkelgeschwindigkeit, Volumenstrom und Wärmestrom sind **Flüsse**. Man misst sie **an** einer Stelle. Wer das Paar in einem Gebiet erkennt, kennt die Rechnung in allen anderen.",
+   "formeln": [
+    "ohm",
+    "daempfer",
+    "rohrwiderstand",
+    "waermewiderstand"
+   ],
+   "robotik": "Multimeter: Spannung parallel (zwischen zwei Punkten), Strom in Reihe (an einer Stelle). Kraftsensor misst zwischen zwei Teilen, Encoder misst die Drehzahl an der Welle."
+  },
+  {
+   "id": "leistung",
+   "name": "Leistung = Antrieb × Fluss",
+   "icon": "⚙️",
+   "kurz": "Überall ist Leistung das Produkt aus dem, was drückt, und dem, was fließt.",
+   "text": "`P = U · I`, `P = F · v`, `P = M · ω`, `P = Δp · V̇`. An jeder Brücke (Motor, Getriebe, Pumpe) bleibt die Leistung gleich, nur das Verhältnis von Antrieb zu Fluss ändert sich. Was fehlt, wurde Wärme.",
+   "formeln": [
+    "leistung",
+    "mech-leistung",
+    "dreh-leistung",
+    "hydr-leistung",
+    "wirkungsgrad"
+   ],
+   "figur": {
+    "typ": "energiekette"
+   },
+   "robotik": "Leistungsbilanz vom Akku bis zum Rad. So findest du heraus, wo die Energie bleibt und wie lange der Akku reicht."
+  },
+  {
+   "id": "ausgleich",
+   "name": "Ausgleich mit Zeitkonstante",
+   "icon": "📈",
+   "kurz": "Widerstand und Speicher zusammen ergeben immer dieselbe e-Kurve: nach τ 63 %, nach 5 τ fertig.",
+   "text": "Kondensator laden, Tank füllen, Tasse abkühlen, Roboter ausrollen lassen: Am Anfang geht es schnell, dann immer langsamer, weil der treibende Unterschied immer kleiner wird. Die Zeitkonstante ist Widerstand × Speicher (oder Trägheit / Widerstand).",
+   "formeln": [
+    "zeitkonstante",
+    "ausroll-zeitkonstante",
+    "waerme-zeitkonstante"
+   ],
+   "figur": {
+    "typ": "ausgleich"
+   },
+   "robotik": "Tiefpass für Sensorwerte, Erwärmung des Motors, Ausrollen ohne Bremse, Glätten der Versorgungsspannung."
+  },
+  {
+   "id": "schwingung",
+   "name": "Schwingung",
+   "icon": "〰️",
+   "kurz": "Ein Speicher und eine Trägheit schieben Energie hin und her.",
+   "text": "Die Feder (der Kondensator) drückt, die Masse (die Spule) schießt über das Ziel hinaus, dann geht es zurück. Ein Widerstand dämpft das Hin und Her. Ohne Trägheit (Wärme) gibt es keine Schwingung.",
+   "formeln": [
+    "schwingkreis",
+    "feder-masse"
+   ],
+   "figur": {
+    "typ": "schwingung"
+   },
+   "robotik": "Nachschwingen eines Roboterarms, Regler, die zu scharf eingestellt sind, und Klingeln an langen Motorkabeln."
+  },
+  {
+   "id": "quadrat",
+   "name": "Doppelter Fluss, vierfacher Verlust",
+   "icon": "²",
+   "kurz": "Verluste und gespeicherte Energie wachsen mit dem Quadrat.",
+   "text": "`P = R · I²`: Doppelter Strom heißt vierfache Wärme. `E = ½ · m · v²`: Doppelte Geschwindigkeit heißt vierfache Aufprallenergie. Das Quadrat kommt jedes Mal daher, dass der Fluss zweimal mitwirkt: einmal als Menge, einmal als Antrieb, den er selbst erzeugt.",
+   "formeln": [
+    "leistung-widerstand",
+    "kinetische-energie",
+    "kondensator-energie",
+    "spulen-energie"
+   ],
+   "robotik": "Dicke Kabel zum Motor, kurze Leitungen am Akku, langsam fahren in der Nähe von Menschen."
+  },
+  {
+   "id": "erhaltung",
+   "name": "Nichts geht verloren",
+   "icon": "♻️",
+   "kurz": "Was in einen Knoten hineinfließt, fließt hinaus. Energie wird nur umgewandelt.",
+   "text": "Knotenregel, Kontinuität und Wärmebilanz sind dieselbe Aussage: Die Menge bleibt erhalten. Die Maschenregel sagt: Einmal im Kreis herum ist man wieder auf derselben Höhe. Darüber steht die Energieerhaltung, die alle Gebiete verbindet.",
+   "formeln": [
+    "knotenregel",
+    "kontinuitaet",
+    "waermebilanz",
+    "maschenregel"
+   ],
+   "robotik": "Strombilanz am Akku (alle Verbraucher zusammen), Wärmebilanz am Motortreiber."
+  }
+ ],
+ "bruecken": [
+  {
+   "id": "motor",
+   "name": "Elektromotor",
+   "von": "elektrik",
+   "nach": "drehung",
+   "formeln": [
+    "motor-moment",
+    "motor-gegenspannung",
+    "lorentzkraft"
+   ],
+   "kurz": "Strom wird Drehmoment, Drehzahl wird Gegenspannung, mit derselben Zahl k_M.",
+   "merke": "Der Motor ist ein Übersetzer mit einer einzigen Zahl.",
+   "figur": {
+    "typ": "motor"
+   },
+   "robotik": "Strom messen heißt Moment messen. Beim Bremsen wird der Motor zum Generator."
+  },
+  {
+   "id": "getriebe",
+   "name": "Getriebe und Transformator",
+   "von": "drehung",
+   "nach": "drehung",
+   "formeln": [
+    "getriebe",
+    "transformator"
+   ],
+   "kurz": "Tauschen Antrieb gegen Fluss bei gleicher Leistung: mehr Moment, weniger Drehzahl, oder mehr Spannung, weniger Strom.",
+   "merke": "Leistung bleibt, nur das Verhältnis ändert sich.",
+   "robotik": "Fast jeder Robotermotor hat ein Getriebe. Schaltregler sind das Getriebe für Gleichspannung."
+  },
+  {
+   "id": "rad",
+   "name": "Rad und Hebel",
+   "von": "drehung",
+   "nach": "mechanik",
+   "formeln": [
+    "rad"
+   ],
+   "kurz": "Der Radius übersetzt Drehung in Strecke: v = ω · r und F = M / r.",
+   "merke": "Großes Rad: schnell, aber schwach.",
+   "robotik": "Odometrie aus Encoder-Ticks. Ein falscher Radius verzerrt die ganze Karte."
+  },
+  {
+   "id": "pumpe",
+   "name": "Pumpe und Zylinder",
+   "von": "drehung",
+   "nach": "hydraulik",
+   "formeln": [
+    "zylinder",
+    "hydr-leistung"
+   ],
+   "kurz": "Die Pumpe macht aus Drehung Druck und Volumenstrom, der Zylinder daraus wieder Kraft und Geschwindigkeit.",
+   "merke": "Große Kolbenfläche: viel Kraft, aber langsam.",
+   "robotik": "Hydraulische Greifer, Bagger, Laufroboter mit Hydraulikbeinen."
+  },
+  {
+   "id": "heizer",
+   "name": "Jeder Widerstand ist ein Heizer",
+   "von": "elektrik",
+   "nach": "waerme",
+   "formeln": [
+    "leistung-widerstand",
+    "waermewiderstand",
+    "wirkungsgrad"
+   ],
+   "kurz": "In jedem Gebiet wird die Leistung am Widerstand zu Wärme: R · I², d · v², R_h · V̇².",
+   "merke": "Wo ein Widerstand ist, ist eine Heizung. Der Kühlkörper ist der Widerstand auf der Wärmeseite.",
+   "robotik": "Kühlkörper für Motortreiber auslegen, Motor-Überhitzung bei Dauerlast verstehen."
+  }
+ ],
+ "eselsbruecken": [
+  {
+   "id": "hoch-nach-tief",
+   "titel": "Alles fließt von hoch nach tief",
+   "text": "Ein Antrieb ist immer ein **Unterschied**: Spannung zwischen zwei Punkten, Druck zwischen zwei Seiten, Temperatur zwischen warm und kalt. Ohne Unterschied fließt nichts.",
+   "beispiel": "Zwei Akkus mit gleicher Spannung parallel: Es fließt kein Ausgleichsstrom.",
+   "robotik": "Darum misst man Spannung immer gegen einen Bezugspunkt (Masse, GND).",
+   "formeln": [
+    "ohm",
+    "waermewiderstand"
+   ]
+  },
+  {
+   "id": "antrieb-mal-fluss",
+   "titel": "Leistung = Antrieb × Fluss",
+   "text": "U · I, F · v, M · ω, Δp · V̇. Eine Rechnung für alles.",
+   "beispiel": "12 V · 2 A = 24 W = 0,24 N·m · 100 1/s.",
+   "robotik": "Von der Radleistung zurück zum Akkustrom rechnen.",
+   "formeln": [
+    "leistung",
+    "mech-leistung",
+    "dreh-leistung",
+    "hydr-leistung"
+   ]
+  },
+  {
+   "id": "halb-mal-quadrat",
+   "titel": "Speicher-Energie = ½ · Ding · Größe²",
+   "text": "½ · C · U², ½ · L · I², ½ · m · v², ½ · k · x², ½ · J · ω². Das ½ kommt daher, dass man beim Aufladen im Mittel nur gegen die Hälfte arbeitet.",
+   "beispiel": "Doppelte Geschwindigkeit: vierfache Energie.",
+   "robotik": "Aufprallenergie, Energie im Elko, im Schwungrad.",
+   "formeln": [
+    "kondensator-energie",
+    "spulen-energie",
+    "kinetische-energie",
+    "feder-energie",
+    "rotationsenergie"
+   ]
+  },
+  {
+   "id": "traegheit-hasst",
+   "titel": "Trägheit hasst Änderung des Flusses",
+   "text": "Spule = Masse = Schwungrad. Sie halten den Fluss am Laufen und wehren sich gegen jede schnelle Änderung.",
+   "beispiel": "Relais abschalten ohne Freilaufdiode: Funke, Spannungsspitze.",
+   "robotik": "Freilaufdiode an jedem Motor und Relais.",
+   "formeln": [
+    "spule",
+    "newton",
+    "drall"
+   ],
+   "figur": {
+    "typ": "schwingung",
+    "start": "elektrik"
+   }
+  },
+  {
+   "id": "speicher-hasst",
+   "titel": "Kondensator = Feder = Tank",
+   "text": "Speicher wehren sich gegen Sprünge im Antrieb. Sie puffern und glätten.",
+   "beispiel": "Elko an der Versorgung fängt Spannungseinbrüche ab, wenn der Motor anläuft.",
+   "robotik": "Pufferkondensatoren am Motortreiber und am Raspberry Pi.",
+   "formeln": [
+    "kondensator",
+    "feder",
+    "hydr-speicher",
+    "waermekapazitaet"
+   ]
+  },
+  {
+   "id": "fuenf-tau",
+   "titel": "5 τ und fertig",
+   "text": "Nach einer Zeitkonstante sind 63 % geschafft, nach drei 95 %, nach fünf 99 %. Das gilt für Kondensator, Tasse Tee und ausrollenden Roboter gleich.",
+   "beispiel": "τ = 1 s → nach 5 s gilt der Kondensator als voll.",
+   "robotik": "Wie lange ein Tiefpass braucht, bis der Sensorwert stimmt.",
+   "formeln": [
+    "zeitkonstante",
+    "waerme-zeitkonstante",
+    "ausroll-zeitkonstante"
+   ],
+   "figur": {
+    "typ": "ausgleich"
+   }
+  },
+  {
+   "id": "was-reingeht",
+   "titel": "Was reingeht, geht raus",
+   "text": "Ladung, Wasser und Autos an der Kreuzung: Am Knoten verschwindet nichts.",
+   "beispiel": "Akku liefert 3 A, Motor zieht 2,5 A → für den Rest bleiben 0,5 A.",
+   "robotik": "Strombudget am Akku planen.",
+   "formeln": [
+    "knotenregel",
+    "kontinuitaet",
+    "waermebilanz"
+   ]
+  },
+  {
+   "id": "vierfach",
+   "titel": "Doppelter Fluss, vierfacher Verlust",
+   "text": "Der Verlust am Widerstand wächst mit dem Quadrat des Flusses.",
+   "beispiel": "Kabel mit 0,1 Ω: 5 A → 2,5 W, 10 A → 10 W.",
+   "robotik": "Darum dicke, kurze Kabel zwischen Akku und Motortreiber.",
+   "formeln": [
+    "leistung-widerstand"
+   ]
+  },
+  {
+   "id": "uvw",
+   "titel": "UVW-Regel der rechten Hand",
+   "text": "Daumen = **U**rsache (Strom), Zeigefinger = **V**ermittlung (Magnetfeld), Mittelfinger = **W**irkung (Kraft).",
+   "beispiel": "Strom nach vorn, Feld nach unten → Kraft zeigt zur Seite.",
+   "robotik": "Drehrichtung eines Motors verstehen, Lautsprecher, Schwingspulen.",
+   "formeln": [
+    "lorentzkraft",
+    "motor-moment"
+   ]
+  },
+  {
+   "id": "einheiten",
+   "titel": "Einheiten-Probe",
+   "text": "Stimmen die Einheiten links und rechts nicht überein, ist die Formel falsch. Das ist der schnellste Fehlertest.",
+   "beispiel": "P = M · ω: N·m · 1/s = J/s = W. Stimmt.",
+   "robotik": "Datenblätter mischen U/min, rad/s und Grad. Erst in SI umrechnen.",
+   "formeln": [
+    "dreh-leistung"
+   ]
+  },
+  {
+   "id": "grenzfaelle",
+   "titel": "Grenzfälle durchdenken",
+   "text": "Was passiert, wenn der Widerstand null oder unendlich wird? Wenn die Masse null ist? Meist sieht man dann sofort, ob eine Formel Sinn ergibt.",
+   "beispiel": "τ = R · C mit R → 0: Der Kondensator lädt sofort. Passt.",
+   "robotik": "Kurzschluss (R → 0) und offene Leitung (R → ∞) als Fehlerbilder erkennen.",
+   "formeln": [
+    "zeitkonstante",
+    "ohm"
+   ]
+  },
+  {
+   "id": "wasser-bild",
+   "titel": "Wasser-Bild für alles",
+   "text": "Druck = Spannung, Volumenstrom = Strom, enges Rohr = Widerstand, Tank = Kondensator, schweres Wasserrad = Spule. In der Hydraulik ist das Bild keine Analogie, sondern die Sache selbst.",
+   "beispiel": "Parallel geschaltete Rohre: Der Widerstand sinkt wie bei parallelen Widerständen.",
+   "robotik": "Wenn eine Schaltung verwirrt, als Wasserleitung zeichnen.",
+   "formeln": [
+    "rohrwiderstand",
+    "hydr-speicher",
+    "ohm"
+   ]
+  }
+ ]
+}

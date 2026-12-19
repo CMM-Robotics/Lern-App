@@ -532,3 +532,9 @@ body.wp-zieht { overscroll-behavior: none; }
 .hf-text { background: #1f2937; border-left: 4px solid var(--hf2); padding: 6px 10px; border-radius: 8px; margin-top: 8px; font-size: .92rem; }
 .hf-kaum { color: var(--hf1); }
 #hf-frage[hidden], #hf-toast[hidden] { display: none; }
+
+/* ---------- Naturgesetze (gesetze.js) ---------- */
+.gz-etikett { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 4px; }
+.gz-tag { display: inline-block; font-size: .72rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--gz, #475569); color: var(--gz, var(--muted)); background: #0b1220; }
+.gz-gleich { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+.gz-gl-gebiet { flex: 0 0 104px; font-size: .8rem; font-weight: 700; color: var(--gz); }

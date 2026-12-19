@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v21 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v22 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -241,7 +241,7 @@ function inline(s) {
 }
 const formelZeile = (feld, text) => (typeof Formeln !== 'undefined' ? Formeln.zeile(feld, text) : '');
 const begriffZeile = (feld, text) => (typeof Glossar !== 'undefined' ? Glossar.zeile(feld, text) : '');
-const formelnNeu = () => Promise.all([typeof Formeln !== 'undefined' ? Formeln.laden(packs) : null, typeof Glossar !== 'undefined' ? Glossar.laden(packs) : null]);
+const formelnNeu = () => Promise.all([typeof Formeln !== 'undefined' ? Formeln.laden(packs) : null, typeof Glossar !== 'undefined' ? Glossar.laden(packs) : null, typeof Gesetze !== 'undefined' ? Gesetze.laden() : null]);
 /* Markieren: Stern ☆ an einer Einheit, Bezug eines Leitfaden-Abschnitts. */
 const mkStern = (ref, info) => (typeof Markieren !== 'undefined' ? Markieren.stern(ref, info) : '');
 const slug = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
