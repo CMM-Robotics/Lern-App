@@ -409,6 +409,7 @@ const Anschauung = (() => {
         <input type="range" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.k]}"></label>`).join('')}</div>` +
       (def.play ? `<button type="button" class="fig-play">▶ Abspielen</button>` : '') +
       (fig.text ? `<div class="fig-cap">${esc(fig.text)}</div>` : '');
+    if (typeof Hilfreich !== 'undefined') Hilfreich.anBild(el, fig);
     const $d = el.querySelector('.fig-draw'), $i = el.querySelector('.fig-info');
     const redraw = () => {
       const r = def.draw(st);

@@ -109,6 +109,8 @@ const Kommentare = (() => {
       for (const x of teil) s += `- [${x.erledigt ? 'x' : ' '}] ${x.text.replace(/\n+/g, ' ')}\n  - Wo: ${x.ansicht || '?'} (\`${x.pfad}\`)${x.stelle ? `, ${x.stelle}` : ''}\n  - Wann: ${x.zeit}\n`;
       s += '\n';
     }
+    // Bewertungen „Wie gut hilft es?“ gehören zur gleichen Arbeitsliste.
+    if (typeof Hilfreich !== 'undefined' && Hilfreich.anzahl()) s += Hilfreich.alsMarkdown(true);
     return s;
   }
   function datei(name, inhalt, typ) {
@@ -125,7 +127,7 @@ const Kommentare = (() => {
     const zeile = x => `<div class="card kp-item ${x.erledigt ? 'done-k' : ''}"><div class="kp-meta small"><span>${esc(ARTEN[x.art] || x.art)}</span><span class="muted">${esc(x.zeit)}</span></div>
       <div>${esc(x.text)}</div><div class="muted small">${esc(x.ansicht)}${x.stelle ? ' · ' + esc(x.stelle) : ''}</div>
       <div class="row" style="margin-top:8px"><button class="btn" data-hin="${esc(x.pfad)}">Hingehen</button><button class="btn" data-ok="${x.id}">${x.erledigt ? 'Wieder offen' : 'Erledigt'}</button><button class="btn bad" data-del="${x.id}">Löschen</button></div></div>`;
-    $view.innerHTML = `<div class="card"><h3>Sammeln und weitergeben</h3>
+    $view.innerHTML = `${typeof Hilfreich !== 'undefined' ? Hilfreich.reiter('k') : ''}<div class="card"><h3>Sammeln und weitergeben</h3>
         <p class="muted small">Unten rechts ist immer 💬: Damit hältst du an jeder Stelle fest, was dir auffällt. Hier exportierst du alles als Datei, zum Beispiel nach <span class="mono">S:\\AI_Workspace\\_eingang</span>, damit wir daraus die nächsten Verbesserungen machen.</p>
         <div class="row"><button class="btn primary" id="kp-md">Als Markdown speichern</button><button class="btn" id="kp-json">Als JSON</button></div>
         ${navigator.share ? '<button class="btn" id="kp-share" style="margin-top:10px">Teilen …</button>' : ''}
