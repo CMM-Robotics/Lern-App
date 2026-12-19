@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v25 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v26 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -785,13 +785,10 @@ async function viewMarkiert(tab = 'liste', modus) {
 async function route() {
   const parts = (location.hash || '#/').slice(2).split('/').filter(Boolean);
   document.body.classList.remove('term-mode');
-  if (typeof Kommentare !== 'undefined') Kommentare.schliesse();
-  if (typeof Markieren !== 'undefined') Markieren.schliesse();
-  if (typeof Hilfreich !== 'undefined') Hilfreich.schliesse();
-  if (typeof Formeln !== 'undefined') Formeln.schliesse();
-  if (typeof Glossar !== 'undefined') Glossar.schliesse();
-  if (typeof Lexikon !== 'undefined') Lexikon.schliesse();
-  if (typeof Wochenplan !== 'undefined') Wochenplan.schliesse();
+  // Offene Fenster schließen. Ein Fehler hier darf die Navigation nicht blockieren.
+  const fenster = [typeof Kommentare !== 'undefined' && Kommentare, typeof Markieren !== 'undefined' && Markieren, typeof Hilfreich !== 'undefined' && Hilfreich,
+    typeof Formeln !== 'undefined' && Formeln, typeof Glossar !== 'undefined' && Glossar, typeof Lexikon !== 'undefined' && Lexikon, typeof Wochenplan !== 'undefined' && Wochenplan];
+  for (const o of fenster) { try { if (o && o.schliesse) o.schliesse(); } catch (e) { zeigeFehler(e); } }
   try {
     if (parts[0] === 'terminal') await (parts[1] ? viewTerminal(parts[1]) : viewTerminalList());
     else if (parts[0] === 't' && parts[1]) await viewTopic(parts[1], parts[2]);
@@ -809,7 +806,7 @@ async function route() {
     else await viewHome();
   } catch (e) {
     console.error(e);
-    h(`<div class="card"><h3>Das hat nicht geklappt</h3><p class="muted small">${esc(e.message)}</p></div><button class="btn" data-go="#/">Zur Übersicht</button>`);
+    h(`<div class="card"><h3>Das hat nicht geklappt</h3><p class="muted small">${esc(e.message)}</p><p class="muted small">${esc(fehlerOrt(e))} · App-Stand ${esc(APP_STAND)}</p></div><button class="btn" data-go="#/">Zur Übersicht</button>`);
   }
 }
 document.addEventListener('click', e => {
@@ -818,6 +815,25 @@ document.addEventListener('click', e => {
   if (location.hash === el.dataset.go) route(); else location.hash = el.dataset.go;
 });
 window.addEventListener('hashchange', route);
+
+/* Fehleranzeige: Unerwartete Fehler erscheinen als Hinweis oben, damit man sie auf dem Handy sieht und melden kann. */
+function fehlerOrt(e) {
+  const zeile = String((e && e.stack) || '').split('\n').find(l => /\.js/.test(l)) || '';
+  const m = zeile.match(/([a-z]+\.js)[^:]*:(\d+):(\d+)/i);
+  return m ? `${m[1]} Zeile ${m[2]}` : '';
+}
+function zeigeFehler(e) {
+  const msg = (e && (e.message || e.reason && e.reason.message)) || String(e);
+  let box = document.getElementById('fehlerbox');
+  if (!box) {
+    box = document.createElement('div'); box.id = 'fehlerbox'; box.className = 'fehlerbox';
+    box.addEventListener('click', () => box.remove());
+    document.body.appendChild(box);
+  }
+  box.innerHTML = `<b>Fehler:</b> ${esc(msg)}<br><span class="small">${esc(fehlerOrt(e && e.reason ? e.reason : e))} · ${esc(location.hash || '#/')} · App-Stand ${esc(APP_STAND)} · Antippen schließt</span>`;
+}
+window.addEventListener('error', ev => zeigeFehler(ev.error || ev));
+window.addEventListener('unhandledrejection', ev => zeigeFehler(ev.reason || ev));
 
 (async function start() {
   renderStreak();

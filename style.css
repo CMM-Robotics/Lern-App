@@ -194,8 +194,8 @@ details.kat:not([open]) .kat-head::after { transform: rotate(-90deg); }
 .fig-svg { display: block; width: 100%; height: auto; max-height: 340px; }
 .fig-info { font-size: .92rem; margin: 8px 2px; line-height: 1.7; }
 .fig-cap { font-size: .85rem; color: var(--muted); margin-top: 6px; }
-.fig-ctrl label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 8px; margin: 6px 0; font-size: .85rem; color: var(--muted); }
-.fig-ctrl output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fig-ctrl label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; margin: 6px 0; font-size: .85rem; color: var(--muted); }
+.fig-ctrl output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; justify-self: start; } /* Wert direkt neben der Beschriftung, nicht unter ⭐ und 💬 */
 .fig-ctrl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); height: 28px; }
 .fig-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .fig-presets button, .fig-play { background: var(--panel-2); color: var(--text); border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
@@ -641,3 +641,12 @@ body.wp-zieht { overscroll-behavior: none; }
 .lab-knoten.geplant { cursor: default; color: var(--muted); }
 .lab-kt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .lab-auf { flex: 0 0 auto; }
+
+/* Fehleranzeige (app.js) */
+.fehlerbox { position: fixed; left: 10px; right: 10px; top: 60px; z-index: 9999; background: #3a1616; color: #fecaca; border: 1px solid var(--bad); border-radius: 12px; padding: 10px 12px; font-size: .9rem; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.lab-fig { padding-top: 36px; }
+.lab-neben { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+.lab-neben:empty { display: none; }
+.lab-neben-bild { flex: 1 1 150px; max-width: 220px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 6px 8px; }
+.lab-neben-titel { font-size: .75rem; color: var(--muted); margin-bottom: 2px; }
+.lab-neben-bild svg { display: block; width: 100%; height: auto; overflow: visible; }

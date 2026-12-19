@@ -32,7 +32,6 @@ const Labor = (() => {
   }
   /* Kraft in Weltrichtung (y nach oben) als Bildschirmpfeil. */
   const kraft = (x, y, fx, fy, k, c, w, label, dash) => arrow(x, y, x + fx * k, y - fy * k, c, w, label, dash);
-  const kasten = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#0f172a" fill-opacity=".85" stroke="${C.dim}"/>`;
 
   /* ---------- Simulationen ----------
    * Jede: W, H, state, controls (Regler), presets (optional), griffe(st) → [{k, x, y}], ziehe(st, k, x, y),
@@ -69,22 +68,22 @@ const Labor = (() => {
         if (Math.abs(fy) > 8) s += txt(ax + fx * K + 6, ay - fy * K / 2 + 4, `F_y ${n(fy, 0)}`, C.r, 11, 'start');
         s += arrow(ax, ay, st.px, st.py, C.a, 4);
         // Kleine Kurve: Mindestkraft je Winkel F_min(α) = μG / (cos α + μ sin α)
-        const bx = 192, by = 28, bw = 138, bh = 80;
-        s += kasten(bx, by, bw, bh) + txt(bx + 6, by + 14, 'nötige Kraft je Winkel', C.muted, 10, 'start', 500);
+        const bx = 0, by = -14, bw = 170, bh = 104;
+        let g = line(8, bh + by - 8, bw - 8, bh + by - 8, C.axis, 1) + line(8, 4, 8, bh + by - 8, C.axis, 1) + txt(bw - 8, bh + by + 4, '80°', C.muted, 9, 'end', 500) + txt(10, bh + by + 4, '0°', C.muted, 9, 'start', 500);
         const fmin = a => st.mu * G / (Math.cos(a) + st.mu * Math.sin(a)), f0 = fmin(0), fmax = fmin(80 * DEG);
         const top = Math.max(f0, fmax) * 1.08, X = a => bx + 8 + (a / (80 * DEG)) * (bw - 16), Y = f => by + bh - 8 - (f / top) * (bh - 26);
         const pts = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * 80 * DEG; pts.push([X(a), Y(fmin(a))]); }
-        s += path(pts, C.a, 2);
+        g += path(pts, C.a, 2);
         const aopt = Math.atan(st.mu);
-        s += line(X(aopt), by + 20, X(aopt), by + bh - 8, C.g, 1, '3 3') + txt(X(aopt), by + bh - 1, `${n(aopt / DEG, 0)}°`, C.g, 9);
-        if (al >= 0 && al <= 80 * DEG) s += circ(X(al), Y(fmin(al)), 4, C.w);
+        g += line(X(aopt), 4, X(aopt), by + bh - 8, C.g, 1, '3 3') + txt(X(aopt), 12, `best ${n(aopt / DEG, 0)}°`, C.g, 9);
+        if (al >= 0 && al <= 80 * DEG) g += circ(X(al), Y(fmin(al)), 4, C.w);
         const status = hebt ? { art: 'warn', text: 'Die Kiste hebt ab: Das Seil hebt mehr, als sie wiegt.' }
           : rutscht ? { art: 'ok', text: `Die Kiste rutscht: Vortrieb ${n(fx, 0)} N ist größer als die Haftreibung ${n(haft, 0)} N.` }
             : { art: 'bad', text: `Die Kiste bleibt stehen: Die Reibung hält mit ${n(R, 0)} N dagegen, möglich wären bis ${n(haft, 0)} N.` };
         const info = `Seilkraft <b style="color:${C.a}">F = ${n(F, 0)} N</b> unter <b>${n(al / DEG, 0)}°</b>. Vorne <b style="color:${C.b}">F_x = F·cos α = ${n(fx, 0)} N</b>, nach oben <b style="color:${C.r}">F_y = F·sin α = ${n(fy, 0)} N</b>.<br>
           Gewicht <b style="color:${C.w}">G = ${n(G, 0)} N</b>, Andruck <b style="color:${C.g}">F_N = G − F_y = ${n(Math.max(N, 0), 0)} N</b>, Reibung höchstens μ·F_N = <b style="color:${C.bad}">${n(haft, 0)} N</b>.<br>
           <span class="muted">Mindestkraft bei diesem Winkel: ${al >= 0 && al < 89 * DEG ? n(fmin(al), 0) + ' N' : '–'}, am wenigsten bei ${n(aopt / DEG, 0)}° (${n(fmin(aopt), 0)} N).</span>`;
-        return { svg: s, info, status };
+        return { svg: s, info, status, neben: [{ titel: 'Nötige Kraft je Zugwinkel', W: 170, H: 100, svg: g }] };
       }
     },
 
@@ -124,16 +123,17 @@ const Labor = (() => {
           s += pfeil(T1, u1, C.a, 'T1') + pfeil(T2, u2, C.b, 'T2');
         }
         s += arrow(st.kx, st.ky, st.kx, st.ky + st.G * K * 0.6, C.w, 3) + circ(st.kx, st.ky, 6, '#0b1220', C.text, 1, 2.5);
-        // Krafteck unten rechts: G, dann T1, dann T2 zurück zum Start
+        // Krafteck unter dem Spielfeld: G, dann T1, dann T2 zurück zum Start
+        let eck = '';
         if (ok) {
-          const bx = 228, by = 196, bw = 108, bh = 90;
+          const bx = 0, by = -14, bw = 150, bh = 124;
           // Welt-Punkte (y nach oben): Start, nach G (unten), nach T1, zurück über T2
           const w = [[0, 0], [0, -st.G], [T1 * u1[0], -st.G + T1 * u1[1]]];
           const xs = w.map(q => q[0]), ys = w.map(q => q[1]);
           const k2 = Math.min((bw - 24) / (Math.max(...xs) - Math.min(...xs) + 1e-9), (bh - 30) / (Math.max(...ys) - Math.min(...ys) + 1e-9), 1.4);
           const mx = (Math.max(...xs) + Math.min(...xs)) / 2, my = (Math.max(...ys) + Math.min(...ys)) / 2;
           const [p0, p1, p2] = w.map(q => [bx + bw / 2 + (q[0] - mx) * k2, by + 18 + (bh - 26) / 2 - (q[1] - my) * k2]);
-          s += arrow(p0[0], p0[1], p1[0], p1[1], C.w, 2.5) + arrow(p1[0], p1[1], p2[0], p2[1], C.a, 2.5) + arrow(p2[0], p2[1], p0[0], p0[1], C.b, 2.5);
+          eck = arrow(p0[0], p0[1], p1[0], p1[1], C.w, 2.5) + arrow(p1[0], p1[1], p2[0], p2[1], C.a, 2.5) + arrow(p2[0], p2[1], p0[0], p0[1], C.b, 2.5);
         }
         const status = !ok ? { art: 'bad', text: 'Ein Seil müsste drücken. Seile können nur ziehen, der Ring würde zur Seite schwingen.' }
           : (T1 + T2) > 3 * st.G ? { art: 'warn', text: `Achtung: Die Seile ziehen zusammen mit ${n(T1 + T2, 0)} N, das ist ${n((T1 + T2) / st.G, 1)}-mal die Last.` }
@@ -141,7 +141,7 @@ const Labor = (() => {
         const info = ok ? `Seil links <b style="color:${C.a}">T1 = ${n(T1, 0)} N</b> (${n(b1, 0)}° über waagerecht), Seil rechts <b style="color:${C.b}">T2 = ${n(T2, 0)} N</b> (${n(b2, 0)}°), Last <b style="color:${C.w}">G = ${st.G} N</b>.<br>
           Senkrechte Teile: ${n(T1 * u1[1], 0)} + ${n(T2 * u2[1], 0)} = <b style="color:${C.g}">${n(T1 * u1[1] + T2 * u2[1], 0)} N</b> = G. Waagerechte Teile: ${n(T1 * u1[0], 0)} + ${n(T2 * u2[0], 0)} = 0.`
           : '<span class="muted">Zieh den Ring zwischen die beiden Haken.</span>';
-        return { svg: s, info, status };
+        return { svg: s, info, status, neben: eck ? [{ titel: 'Krafteck: Pfeil an Pfeil', W: 150, H: 110, svg: eck }] : [] };
       }
     },
 
@@ -151,36 +151,36 @@ const Labor = (() => {
       state: { x1: 60, y1: 0, x2: 0, y2: 80, x3: -40, y3: -40 },
       controls: [],
       presets: { gg: { label: 'Gleichgewicht herstellen', fn: st => { st.x3 = -(st.x1 + st.x2); st.y3 = -(st.y1 + st.y2); } }, bsp: { label: '30 N und 40 N', set: { x1: 60, y1: 0, x2: 0, y2: 80, x3: -40, y3: -40 } }, drei: { label: 'Drei gleiche', set: { x1: 80, y1: 0, x2: -40, y2: 70, x3: -40, y3: -70 } } },
-      O: [118, 150], K: 2, // 2 px pro Newton, Raster 10 px = 5 N
+      O: [170, 145], K: 2, // 2 px pro Newton, Raster 10 px = 5 N
       griffe(st) { const [ox, oy] = this.O; return [1, 2, 3].map(i => ({ k: i, x: ox + st['x' + i], y: oy - st['y' + i] })); },
-      ziehe(st, k, x, y) { const [ox, oy] = this.O; st['x' + k] = clamp(Math.round((x - ox) / 10) * 10, -110, 200); st['y' + k] = clamp(Math.round((oy - y) / 10) * 10, -130, 140); },
+      ziehe(st, k, x, y) { const [ox, oy] = this.O; st['x' + k] = clamp(Math.round((x - ox) / 10) * 10, -160, 160); st['y' + k] = clamp(Math.round((oy - y) / 10) * 10, -130, 130); },
       draw(st) {
         const [ox, oy] = this.O, K = this.K, F = [1, 2, 3].map(i => [st['x' + i] / K, st['y' + i] / K]);
         const cols = [C.a, C.b, C.r], Rx = F.reduce((a, f) => a + f[0], 0), Ry = F.reduce((a, f) => a + f[1], 0), R = Math.hypot(Rx, Ry);
         let s = '';
-        for (let x = ox % 20; x < 228; x += 20) s += line(x, 0, x, 290, C.grid, 1);
-        for (let y = oy % 20; y < 290; y += 20) s += line(0, y, 226, y, C.grid, 1);
+        for (let x = ox % 20; x < 340; x += 20) s += line(x, 0, x, 290, C.grid, 1);
+        for (let y = oy % 20; y < 290; y += 20) s += line(0, y, 340, y, C.grid, 1);
         F.forEach((f, i) => { s += kraft(ox, oy, f[0], f[1], K, cols[i], 3.5, `F${i + 1}`); });
         if (R > 0.5) s += kraft(ox, oy, Rx, Ry, K, C.bad, 2.5, 'R', '6 4');
         s += circ(ox, oy, 7, '#0b1220', C.text, 1, 2.5);
         // Krafteck rechts, halber Maßstab
-        const bx = 230, bw = 106;
-        s += kasten(bx, 4, bw, 282) + txt(bx + 6, 18, 'Pfeil an Pfeil', C.muted, 10, 'start', 500);
+        const bx = 0, bw = 160, EH = 150;
+        let eck = '';
         let pts = [[0, 0]]; F.forEach(f => { const p = pts[pts.length - 1]; pts.push([p[0] + f[0], p[1] + f[1]]); });
         const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-        const k2 = Math.min(0.9, (bw - 24) / ((Math.max(...xs) - Math.min(...xs)) * K + 1e-9), 240 / ((Math.max(...ys) - Math.min(...ys)) * K + 1e-9));
-        const cx = bx + bw / 2 - (Math.min(...xs) + Math.max(...xs)) / 2 * K * k2, cy = 150 + (Math.min(...ys) + Math.max(...ys)) / 2 * K * k2;
+        const k2 = Math.min(0.9, (bw - 24) / ((Math.max(...xs) - Math.min(...xs)) * K + 1e-9), (EH - 40) / ((Math.max(...ys) - Math.min(...ys)) * K + 1e-9));
+        const cx = bx + bw / 2 - (Math.min(...xs) + Math.max(...xs)) / 2 * K * k2, cy = EH / 2 - 6 + (Math.min(...ys) + Math.max(...ys)) / 2 * K * k2;
         const P = p => [cx + p[0] * K * k2, cy - p[1] * K * k2];
-        for (let i = 0; i < 3; i++) { const a = P(pts[i]), b = P(pts[i + 1]); s += arrow(a[0], a[1], b[0], b[1], cols[i], 2.5); }
+        for (let i = 0; i < 3; i++) { const a = P(pts[i]), b = P(pts[i + 1]); eck += arrow(a[0], a[1], b[0], b[1], cols[i], 2.5); }
         const st0 = P(pts[0]), en = P(pts[3]);
-        s += circ(st0[0], st0[1], 3.5, C.text);
-        if (R > 0.5) s += arrow(st0[0], st0[1], en[0], en[1], C.bad, 2, '', '4 3');
-        else s += txt(bx + bw / 2, 278, 'geschlossen ✓', C.g, 12);
+        eck += circ(st0[0], st0[1], 3.5, C.text);
+        if (R > 0.5) eck += arrow(st0[0], st0[1], en[0], en[1], C.bad, 2, '', '4 3');
+        else eck += txt(bx + bw / 2, EH - 6, 'geschlossen ✓', C.g, 12);
         const status = R < 0.5 ? { art: 'ok', text: 'Gleichgewicht! Die Pfeilkette kommt wieder am Start an, der Ring bleibt stehen.' }
           : { art: 'bad', text: `Rest ${n(R, 1)} N: Der Ring würde in Richtung des roten Pfeils losgehen.` };
         const zeile = (f, i) => `<span style="color:${cols[i]}">F${i + 1} = (${n(f[0], 0)} | ${n(f[1], 0)}) N, Länge ${n(Math.hypot(...f), 1)} N</span>`;
         const info = `${F.map(zeile).join('<br>')}<br>Σx = <b>${n(Rx, 0)} N</b>, Σy = <b>${n(Ry, 0)} N</b> → Rest <b style="color:${R < 0.5 ? C.g : C.bad}">${n(R, 1)} N</b><br><span class="muted">Zwei getrennte Gleichungen: alle x-Teile zusammen null und alle y-Teile zusammen null.</span>`;
-        return { svg: s, info, status };
+        return { svg: s, info, status, neben: [{ titel: 'Pfeil an Pfeil', W: bw, H: EH, svg: eck }] };
       }
     },
 
@@ -287,13 +287,13 @@ const Labor = (() => {
     if (!def) { el.innerHTML = `<p class="muted small">Simulation „${esc(typ)}“ gibt es in dieser App-Version noch nicht.</p>`; return; }
     const st = Object.assign({}, def.state);
     const fmt = c => n(st[c.k], c.d ?? 1) + (c.unit || '');
-    el.innerHTML = `<div class="lab-draw"></div><div class="lab-status"></div><div class="fig-info"></div>` +
+    el.innerHTML = `<div class="lab-draw"></div><div class="lab-neben"></div><div class="lab-status"></div><div class="fig-info"></div>` +
       (def.presets ? `<div class="fig-presets">${Object.entries(def.presets).map(([k, p]) => `<button type="button" data-p="${k}">${esc(p.label)}</button>`).join('')}</div>` : '') +
       (def.controls.length ? `<div class="fig-ctrl">${def.controls.map(c => `<label><span>${esc(c.label)}</span><output data-o="${c.k}"></output>
         <input type="range" data-k="${c.k}" min="${c.min}" max="${c.max}" step="${c.step}" value="${st[c.k]}"></label>`).join('')}</div>` : '');
     if (ref) el.dataset.hfRef = ref;
     if (typeof Hilfreich !== 'undefined') Hilfreich.anBild(el, { titel: titel || 'Spielfeld' });
-    const $d = el.querySelector('.lab-draw'), $s = el.querySelector('.lab-status'), $i = el.querySelector('.fig-info');
+    const $n = el.querySelector('.lab-neben'), $d = el.querySelector('.lab-draw'), $s = el.querySelector('.lab-status'), $i = el.querySelector('.fig-info');
     let aktiv = null;
     const redraw = () => {
       const r = def.draw(st);
@@ -301,6 +301,7 @@ const Labor = (() => {
       const griffe = gr.map(g => `<g class="lab-griff${aktiv && aktiv.k === g.k ? ' an' : ''}">${circ(g.x, g.y, 17, C.a, 'none', 0.14)}${circ(g.x, g.y, 7, '#0b1220', C.a, 1, 2.5)}</g>`).join('');
       $d.innerHTML = `<svg viewBox="0 0 ${def.W} ${def.H}" class="fig-svg lab-svg" xmlns="http://www.w3.org/2000/svg">${r.svg}${griffe}</svg>`;
       $i.innerHTML = r.info || '';
+      $n.innerHTML = (r.neben || []).map(x => `<div class="lab-neben-bild"><div class="lab-neben-titel">${esc(x.titel)}</div><svg viewBox="0 0 ${x.W} ${x.H}" xmlns="http://www.w3.org/2000/svg">${x.svg}</svg></div>`).join('');
       $s.className = `lab-status ${r.status ? r.status.art : ''}`;
       $s.textContent = r.status ? r.status.text : '';
       for (const c of def.controls) { el.querySelector(`[data-o="${c.k}"]`).textContent = fmt(c); el.querySelector(`[data-k="${c.k}"]`).value = st[c.k]; }
