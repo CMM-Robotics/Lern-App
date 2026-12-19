@@ -194,8 +194,8 @@ details.kat:not([open]) .kat-head::after { transform: rotate(-90deg); }
 .fig-svg { display: block; width: 100%; height: auto; max-height: 340px; }
 .fig-info { font-size: .92rem; margin: 8px 2px; line-height: 1.7; }
 .fig-cap { font-size: .85rem; color: var(--muted); margin-top: 6px; }
-.fig-ctrl label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 8px; margin: 6px 0; font-size: .85rem; color: var(--muted); }
-.fig-ctrl output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fig-ctrl label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; margin: 6px 0; font-size: .85rem; color: var(--muted); }
+.fig-ctrl output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; justify-self: start; }
 .fig-ctrl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); height: 28px; }
 .fig-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .fig-presets button, .fig-play { background: var(--panel-2); color: var(--text); border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
@@ -641,3 +641,10 @@ body.wp-zieht { overscroll-behavior: none; }
 .lab-knoten.geplant { cursor: default; color: var(--muted); }
 .lab-kt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .lab-auf { flex: 0 0 auto; }
+/* Labor: Kopfzeile über dem Spielfeld trägt den Hilfreich-Knopf, Auswertungen stehen in einem eigenen Feld darunter. */
+.lab-kopf { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; margin-bottom: 4px; font-size: .8rem; color: var(--muted); }
+.fig.hf-fig.lab-fig > .lab-kopf > .hf-knopf { position: static; background: var(--panel-2); }
+.lab-neben { margin: 8px 0 2px; padding: 6px 8px 4px; border-radius: 10px; background: var(--panel-2); }
+.lab-neben[hidden] { display: none; }
+.lab-neben-titel { font-size: .8rem; color: var(--muted); margin-bottom: 2px; }
+.lab-neben .fig-svg { max-height: 200px; }
