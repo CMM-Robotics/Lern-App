@@ -14,6 +14,7 @@ Auf dem Android-Handy in Chrome öffnen, Menü ⋮ → „Zum Startbildschirm hi
 | Modulliste, Kategorien, „Aktuell dran“ | `content/topics.json` | bei jedem neuen Modul |
 | Eingebaute Module | `content/<id>/<stufe>.json`, optional `tree.json` | laufend |
 | Terminal-Storylines | `content/terminal/szenarien.json` | laufend |
+| Wochenplan, Startwert | `content/wochenplan.json` | selten (danach auf dem Gerät) |
 | Importierbare Modulpakete | `pakete/<id>.json` | bei Bedarf |
 
 Es gibt zwei Wege, Module in die App zu bringen:
@@ -37,6 +38,12 @@ Nach Änderungen am Gerüst (JS, CSS, HTML) in `sw.js` die Zahl in `CACHE` hochz
 Oben rechts an jeder Lernkarte, Quizfrage, jedem Spicklisten-Eintrag, Leitfaden-Abschnitt und im Fenster einer Formel oder eines Glossar-Begriffs sitzt ein ☆. Antippen erhöht die Stufe: ★ wichtig, ★★ sehr wichtig, ★★★ Kern / Prüfung, danach wieder ☆. Lange drücken öffnet die Palette. Unten rechts über 💬 öffnet ⭐ dieselbe Palette für die Stelle in der Bildschirmmitte oder für ausgewählten Text (lange drücken, Text markieren, dann ⭐): Stufe, Zweck (Übungsdeck, Zusammenfassung, öfter in der Runde, fürs Glossar ausarbeiten), Notiz und Sammlung.
 
 Wirkung: In jeder Runde ist ein einstellbarer Anteil Markiertes (Start 30 %), und nach einer richtigen Antwort kommt Markiertes früher wieder (★ 70 %, ★★ 50 %, ★★★ 35 % des üblichen Abstands). Abschnitte, Textstellen, Formeln und Begriffe kommen als Merk-Karten. Unter „⭐ Markiert“ (Startseite) gibt es Liste, Zusammenfassung mit Markdown-Export und ein eigenes Übungsdeck, jeweils filterbar nach Modul, Stufe, Sammlung und Zweck. Markierungen liegen in `localStorage` (`robolernen.markierungen.v1`) und kommen mit in die Sicherung unter „Fortschritt“.
+
+## Wochenplan 🗓️
+
+Startseite → „🗓️ Wochenplan“ (`#/woche`, Engine `wochenplan.js`). Der frühere Wochenplaner als Teil der App: Raster Mo bis So mit Zeitlinie, Liste je Tag, Stunden je Kategorie, Affirmation des Tages. Block antippen öffnet das Bearbeiten-Fenster (Zeit, Tage, Kategorie, Raum, Notiz, Duplizieren, Löschen). Lange drücken und ziehen verschiebt einen Block auf einen anderen Tag oder eine andere Zeit (15-Minuten-Raster); bei Blöcken mit mehreren Tagen nur den gezogenen Tag. Freie Stelle antippen legt einen neuen Block an.
+
+Startwert ist `content/wochenplan.json` (Export des Wochenplaners, Format `version: 1`). Danach gilt die Fassung auf dem Gerät (`localStorage` `robolernen.wochenplan.v1`), sie kommt mit in die Sicherung unter „Fortschritt“. Import und Export unter „⚙️ Einstellungen“ im selben Format wie `Wochenplaner.html`.
 
 ## Kommentare zur App
 

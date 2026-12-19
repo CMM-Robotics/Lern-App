@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v19 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v20 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -273,6 +273,8 @@ async function viewHome() {
   const due = all.filter(i => !isNew(i.key) && isDue(i.key)).length;
   const fresh = all.filter(i => isNew(i.key)).length;
   const mastered = new Map(contents.map(c => [c.id, mastery(itemsOf(c))]));
+  let wpInfo = '';
+  if (typeof Wochenplan !== 'undefined') { try { await Wochenplan.laden(); wpInfo = Wochenplan.kurzinfo(); } catch { /* Wochenplan ist optional */ } }
 
   const tile = (t, showKat) => {
     const ok = readyLevels(t).length > 0;
@@ -311,6 +313,7 @@ async function viewHome() {
       <button class="btn primary" data-go="#/mix">Runde starten</button>
       <button class="btn" data-go="#/terminal" style="margin-top:10px">🐧 Terminal-Training mit Kreismenü</button>
       <button class="btn" data-go="#/markiert" style="margin-top:10px">⭐ Markiert: Liste, Zusammenfassung, Üben (${typeof Markieren !== 'undefined' ? Markieren.anzahl() : 0})</button>
+      <button class="btn" data-go="#/woche" style="margin-top:10px">🗓️ Wochenplan${wpInfo ? `<span class="muted small wp-home"> · ${esc(wpInfo)}</span>` : ''}</button>
       <button class="btn" data-go="#/glossar" style="margin-top:10px">📖 Glossar und Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()} offen)` : ''}</button>
     </div>
     ${aktBox}
@@ -552,8 +555,8 @@ function viewData() {
   setHeader('Fortschritt', '#/');
   const n = Object.keys(store.items).length;
   h(`<div class="card"><h3>Sichern</h3>
-      <p class="muted small">${n} Einheiten mit Fortschritt${typeof Markieren !== 'undefined' ? ` und ${Markieren.anzahl()} Markierungen` : ''}. Kopiere den Text und bewahre ihn auf, zum Beispiel beim Wechsel des Handys.</p>
-      <textarea id="exp" readonly>${esc(JSON.stringify(Object.assign({}, store, typeof Markieren !== 'undefined' ? { markierungen: Markieren.liste() } : {})))}</textarea></div>
+      <p class="muted small">${n} Einheiten mit Fortschritt${typeof Markieren !== 'undefined' ? ` und ${Markieren.anzahl()} Markierungen` : ''}, dazu dein Wochenplan. Kopiere den Text und bewahre ihn auf, zum Beispiel beim Wechsel des Handys.</p>
+      <textarea id="exp" readonly>${esc(JSON.stringify(Object.assign({}, store, typeof Markieren !== 'undefined' ? { markierungen: Markieren.liste() } : {}, typeof Wochenplan !== 'undefined' && Wochenplan.sicherung() ? { wochenplan: Wochenplan.sicherung() } : {})))}</textarea></div>
     <div class="card"><h3>Wiederherstellen</h3>
       <textarea id="imp" placeholder="Gesicherten Text hier einfügen"></textarea>
       <button class="btn" id="doimp">Übernehmen</button><p id="impmsg" class="small"></p></div>
@@ -564,9 +567,10 @@ function viewData() {
     try {
       const s = JSON.parse(document.getElementById('imp').value);
       if (!s || typeof s.items !== 'object') throw new Error();
-      const { markierungen, ...rest } = s;
+      const { markierungen, wochenplan, ...rest } = s;
       store = Object.assign({ items: {}, days: [], version: 1 }, rest); save(); renderStreak();
       if (markierungen && typeof Markieren !== 'undefined') Markieren.setzeAlle(markierungen);
+      if (wochenplan && typeof Wochenplan !== 'undefined') { try { Wochenplan.ausSicherung(wochenplan); } catch { /* Wochenplan nicht lesbar: Rest gilt trotzdem */ } }
       document.getElementById('impmsg').textContent = 'Übernommen.';
     } catch { document.getElementById('impmsg').textContent = 'Das ist kein gültiger Sicherungstext.'; }
   };
@@ -782,6 +786,7 @@ async function route() {
   if (typeof Formeln !== 'undefined') Formeln.schliesse();
   if (typeof Glossar !== 'undefined') Glossar.schliesse();
   if (typeof Lexikon !== 'undefined') Lexikon.schliesse();
+  if (typeof Wochenplan !== 'undefined') Wochenplan.schliesse();
   try {
     if (parts[0] === 'terminal') await (parts[1] ? viewTerminal(parts[1]) : viewTerminalList());
     else if (parts[0] === 't' && parts[1]) await viewTopic(parts[1], parts[2]);
@@ -791,6 +796,7 @@ async function route() {
     else if (parts[0] === 'module') viewModules();
     else if (parts[0] === 'kommentare') Kommentare.ansicht($view, setHeader);
     else if (parts[0] === 'markiert') await viewMarkiert(parts[1], parts[2]);
+    else if (parts[0] === 'woche' && typeof Wochenplan !== 'undefined') await Wochenplan.ansicht($view, setHeader, parts[1]);
     else if (parts[0] === 'glossar' && typeof Glossar !== 'undefined') Glossar.ansicht($view, setHeader, parts[1]);
     else await viewHome();
   } catch (e) {
