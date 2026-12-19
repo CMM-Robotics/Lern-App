@@ -404,3 +404,14 @@ mark.mk-mark.s3 { background: color-mix(in srgb, var(--mk3) 34%, transparent); }
 .lx-karte .row .link { width: auto; }
 .lx-add-row #lx-add { flex: 0 0 56px; text-align: center; }
 .lx-links { display: flex; gap: 18px; margin-top: 6px; }
+.gx-herkunft { display: flex; gap: 0; margin-bottom: 10px; border: 1px solid #334155; border-radius: 999px; overflow: hidden; }
+.gx-hk { flex: 1; background: var(--panel); border: 0; color: var(--text); padding: 10px 6px; font-size: .95rem; cursor: pointer; }
+.gx-hk + .gx-hk { border-left: 1px solid #334155; }
+.gx-hk.on { background: var(--accent); color: #062033; font-weight: 700; }
+.gx-mir { color: #a5f3fc; background: #0c3a4d; margin: 0; }
+.gx-etik { margin-top: 4px; }
+.gx-feld { font-weight: 700; color: var(--text); }
+.gx-h { margin: 18px 0 6px; text-transform: none; letter-spacing: 0; font-size: 1.05rem; color: var(--text); }
+.gx-feldtext { margin: 0 0 8px; }
+.gx-offen { border-left-style: dashed; }
+.gx-artbox > summary { cursor: pointer; margin: 4px 0 6px; }

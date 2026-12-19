@@ -1,6 +1,6 @@
 {
  "format": "robolernen-modul",
- "version": "2",
+ "version": "3",
  "topic": {
   "id": "verteilte-software",
   "title": "Verteilte Software",
@@ -355,7 +355,8 @@
      "id": "event-loop",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "threading",
@@ -382,7 +383,8 @@
      "id": "threading-lock",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "asyncio-run",
@@ -427,7 +429,8 @@
      "id": "await",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "asyncio-create-task",
@@ -477,7 +480,8 @@
      "id": "asyncio-taskgroup",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "asyncio-sleep",
@@ -522,7 +526,8 @@
      "id": "asyncio-to-thread",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "asyncio-gather",
@@ -572,7 +577,8 @@
      "id": "asyncio-taskgroup",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "asyncio-taskgroup",
@@ -607,7 +613,8 @@
      "id": "async-with",
      "art": "braucht"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "asyncio-as-completed",
@@ -651,7 +658,8 @@
      "id": "asyncio-wait",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "asyncio-wait",
@@ -704,7 +712,8 @@
      "id": "asyncio-create-task",
      "art": "braucht"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "asyncio-to-thread",
@@ -749,7 +758,8 @@
      "id": "asyncio-sleep",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "asyncio-lock",
@@ -785,7 +795,8 @@
      "id": "race-condition",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "await",
@@ -814,7 +825,8 @@
      "id": "event-loop",
      "art": "braucht"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "async-with",
@@ -842,7 +854,8 @@
      "id": "asyncio-lock",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "with",
@@ -874,7 +887,8 @@
      "id": "lock-acquire",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "threading-thread",
@@ -927,7 +941,8 @@
      "id": "threading-lock",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "threading-lock",
@@ -976,7 +991,8 @@
      "id": "asyncio-lock",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "lock-acquire",
@@ -1025,7 +1041,8 @@
      "id": "with",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "lock-release",
@@ -1057,7 +1074,8 @@
      "id": "with",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "socket",
@@ -1105,7 +1123,8 @@
      "id": "udp",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "netzwerk"
   },
   {
    "id": "tcp",
@@ -1133,7 +1152,8 @@
      "id": "quic",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "netzwerk"
   },
   {
    "id": "udp",
@@ -1161,7 +1181,8 @@
      "id": "quic",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "netzwerk"
   },
   {
    "id": "quic",
@@ -1180,7 +1201,8 @@
      "id": "tcp",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "netzwerk"
   },
   {
    "id": "port-80-443",
@@ -1203,7 +1225,8 @@
      "id": "localhost-8000",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "netzwerk"
   },
   {
    "id": "rpc",
@@ -1231,7 +1254,8 @@
      "id": "message-passing",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "entfernt"
   },
   {
    "id": "grpc",
@@ -1255,7 +1279,8 @@
      "id": "currency-proto",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "entfernt"
   },
   {
    "id": "currency-proto",
@@ -1274,7 +1299,8 @@
      "id": "grpc",
      "art": "teil-von"
     }
-   ]
+   ],
+   "feld": "entfernt"
   },
   {
    "id": "message-passing",
@@ -1290,7 +1316,8 @@
      "id": "rpc",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "entfernt"
   },
   {
    "id": "http-get",
@@ -1317,7 +1344,8 @@
      "id": "pfad-users",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "http"
   },
   {
    "id": "http-post",
@@ -1340,7 +1368,8 @@
      "id": "http-get",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "http"
   },
   {
    "id": "http-put",
@@ -1359,7 +1388,8 @@
      "id": "http-patch",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "http"
   },
   {
    "id": "http-patch",
@@ -1378,7 +1408,8 @@
      "id": "http-put",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "http"
   },
   {
    "id": "http-delete",
@@ -1397,7 +1428,8 @@
      "id": "http-post",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "http"
   },
   {
    "id": "http-head",
@@ -1416,7 +1448,8 @@
      "id": "http-get",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "http"
   },
   {
    "id": "statuscodes",
@@ -1438,7 +1471,8 @@
      "id": "http-get",
      "art": "teil-von"
     }
-   ]
+   ],
+   "feld": "http"
   },
   {
    "id": "text-event-stream",
@@ -1464,7 +1498,8 @@
      "id": "sse-felder",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "push"
   },
   {
    "id": "sse-felder",
@@ -1487,7 +1522,8 @@
      "id": "text-event-stream",
      "art": "teil-von"
     }
-   ]
+   ],
+   "feld": "push"
   },
   {
    "id": "sse",
@@ -1520,7 +1556,8 @@
      "id": "text-event-stream",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "push"
   },
   {
    "id": "websocket",
@@ -1544,7 +1581,8 @@
      "id": "polling",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "push"
   },
   {
    "id": "polling",
@@ -1564,7 +1602,8 @@
      "id": "websocket",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "push"
   },
   {
    "id": "pfad-users",
@@ -1590,7 +1629,8 @@
      "id": "pfad-verschachtelt",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "rest"
   },
   {
    "id": "pfad-verschachtelt",
@@ -1608,7 +1648,8 @@
      "id": "pfad-users",
      "art": "braucht"
     }
-   ]
+   ],
+   "feld": "rest"
   },
   {
    "id": "pfad-get-user",
@@ -1626,7 +1667,8 @@
      "id": "pfad-users",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "rest"
   },
   {
    "id": "pfad-query",
@@ -1643,7 +1685,8 @@
      "id": "pfad-users",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "rest"
   },
   {
    "id": "localhost-8000",
@@ -1671,7 +1714,8 @@
      "id": "port-80-443",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "rest"
   },
   {
    "id": "uvicorn",
@@ -1716,7 +1760,8 @@
      "id": "localhost-8000",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "rest"
   },
   {
    "id": "fastapi",
@@ -1742,7 +1787,8 @@
      "id": "openapi",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "rest"
   },
   {
    "id": "openapi",
@@ -1757,7 +1803,8 @@
      "id": "fastapi",
      "art": "teil-von"
     }
-   ]
+   ],
+   "feld": "rest"
   },
   {
    "id": "event-loop",
@@ -1779,7 +1826,8 @@
      "id": "koroutine",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "koroutine",
@@ -1810,7 +1858,8 @@
      "id": "thread",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "task",
@@ -1832,7 +1881,8 @@
      "id": "koroutine",
      "art": "braucht"
     }
-   ]
+   ],
+   "feld": "asyncio"
   },
   {
    "id": "thread",
@@ -1857,7 +1907,8 @@
      "id": "race-condition",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "prozess",
@@ -1875,7 +1926,8 @@
      "id": "thread",
      "art": "enthaelt"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "race-condition",
@@ -1898,7 +1950,8 @@
      "id": "threading-lock",
      "art": "gegenteil"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "deadlock",
@@ -1925,7 +1978,8 @@
      "id": "philosophenproblem",
      "art": "fuehrt-zu"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "philosophenproblem",
@@ -1944,7 +1998,8 @@
      "id": "deadlock",
      "art": "braucht"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "erzeuger-verbraucher",
@@ -1963,7 +2018,8 @@
      "id": "thread-pool",
      "art": "geschwister"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
   },
   {
    "id": "thread-pool",
@@ -1986,7 +2042,52 @@
      "id": "threading-thread",
      "art": "braucht"
     }
-   ]
+   ],
+   "feld": "nebenlaeufigkeit"
+  }
+ ],
+ "felder": [
+  {
+   "id": "nebenlaeufigkeit",
+   "name": "Nebenläufigkeit",
+   "icon": "🧵",
+   "text": "Threads, Locks und was dabei schiefgeht"
+  },
+  {
+   "id": "asyncio",
+   "name": "Asynchrone Programmierung",
+   "icon": "⚡",
+   "text": "Koroutinen und asyncio: viele Aufgaben, ein Thread"
+  },
+  {
+   "id": "netzwerk",
+   "name": "Netzwerk",
+   "icon": "🔌",
+   "text": "TCP, UDP, Sockets und Ports"
+  },
+  {
+   "id": "entfernt",
+   "name": "Entfernte Aufrufe",
+   "icon": "📞",
+   "text": "RPC, gRPC und Nachrichten"
+  },
+  {
+   "id": "http",
+   "name": "Web und HTTP",
+   "icon": "🌐",
+   "text": "Methoden, Statuscodes, Header"
+  },
+  {
+   "id": "rest",
+   "name": "REST und APIs",
+   "icon": "🧩",
+   "text": "Adressen, FastAPI, OpenAPI"
+  },
+  {
+   "id": "push",
+   "name": "Server-Push",
+   "icon": "📡",
+   "text": "SSE, WebSockets und Polling"
   }
  ]
 }

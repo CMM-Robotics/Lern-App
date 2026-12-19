@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v18 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v19 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -167,7 +167,8 @@ function checkPack(p, quelle) {
   const szen = Array.isArray(p.szenarien) ? p.szenarien.map(s => Object.assign({}, s, { id: `${t.id}-${s.id}` })) : [];
   const formeln = Array.isArray(p.formeln) ? p.formeln.filter(f => f && typeof f === 'object') : [];
   const begriffe = Array.isArray(p.begriffe) ? p.begriffe.filter(b => b && typeof b === 'object') : [];
-  return { topic: t, files: p.files, szenarien: szen, formeln, begriffe, version: String(p.version || '1'), quelle: quelle || '', importiert: today() };
+  const felder = Array.isArray(p.felder) ? p.felder.filter(f => f && typeof f === 'object') : [];
+  return { topic: t, files: p.files, szenarien: szen, formeln, begriffe, felder, version: String(p.version || '1'), quelle: quelle || '', importiert: today() };
 }
 function installPack(p, quelle) { const pk = checkPack(p, quelle); packs[pk.topic.id] = pk; savePacks(); mergeTopics(); formelnNeu(); return pk; }
 async function installFromUrl(url) {

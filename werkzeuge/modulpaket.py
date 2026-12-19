@@ -49,7 +49,10 @@ def main():
     if (d / "formeln.json").exists():
         pack["formeln"] = json.loads((d / "formeln.json").read_text(encoding="utf-8"))["formeln"]
     if (d / "begriffe.json").exists():
-        pack["begriffe"] = json.loads((d / "begriffe.json").read_text(encoding="utf-8"))["begriffe"]
+        gl = json.loads((d / "begriffe.json").read_text(encoding="utf-8"))
+        pack["begriffe"] = gl["begriffe"]
+        if gl.get("felder"):
+            pack["felder"] = gl["felder"]
     out = pathlib.Path(a.out or f"pakete/{topic['id']}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(pack, ensure_ascii=False, indent=1), encoding="utf-8")
