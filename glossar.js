@@ -167,6 +167,7 @@ const Glossar = (() => {
         ${verlauf.length > 1 ? '<button type="button" class="fx-back" aria-label="Zurück">‹</button>' : ''}
         <div class="fx-titel"><div class="gx-wort ${b.art === 'begriff' ? '' : 'mono'}">${esc(b.wort)}</div>
           <div class="small"><span class="gx-art">${esc(art.name)}</span> <span class="muted">${esc(b.name || '')}</span></div></div>
+        ${typeof Markieren !== 'undefined' ? Markieren.stern(`begriff:${id}`, { art: 'begriff', modul: b._modul || b.modul || '', titel: b.wort, text: b.kurz || '', pfad: location.hash || '#/' }) : ''}
         <button type="button" class="fx-x" aria-label="Schließen">✕</button></div>
       <div class="fx-body">
         ${b.kurz ? `<p class="fx-kurz">${inline(b.kurz)}</p>` : ''}

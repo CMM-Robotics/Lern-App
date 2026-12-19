@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v16 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v17 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -55,7 +55,9 @@ function grade(key, correct) {
   const it = store.items[key] || { box: 0, right: 0, wrong: 0 };
   if (correct) { it.box = Math.min(it.box + 1, INTERVALS.length - 1); it.right++; }
   else { it.box = 1; it.wrong++; }
-  it.due = addDays(today(), correct ? INTERVALS[it.box] : 0);
+  let tage = correct ? INTERVALS[it.box] : 0;
+  if (correct && typeof Markieren !== 'undefined') tage = Markieren.abstand(key, tage); // Markiertes kommt früher wieder
+  it.due = addDays(today(), tage);
   it.last = today();
   store.items[key] = it;
   save();
@@ -239,6 +241,19 @@ function inline(s) {
 const formelZeile = (feld, text) => (typeof Formeln !== 'undefined' ? Formeln.zeile(feld, text) : '');
 const begriffZeile = (feld, text) => (typeof Glossar !== 'undefined' ? Glossar.zeile(feld, text) : '');
 const formelnNeu = () => Promise.all([typeof Formeln !== 'undefined' ? Formeln.laden(packs) : null, typeof Glossar !== 'undefined' ? Glossar.laden(packs) : null]);
+/* Markieren: Stern ☆ an einer Einheit, Bezug eines Leitfaden-Abschnitts. */
+const mkStern = (ref, info) => (typeof Markieren !== 'undefined' ? Markieren.stern(ref, info) : '');
+const slug = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
+const guideRef = (c, s) => `${c.id}:${c.level}:guide:${s.id || slug(s.title)}`;
+const MK_ART = { card: 'karte', quiz: 'quiz', cheat: 'spick', build: 'befehl' };
+function mkInfo(it) {
+  const x = it.data;
+  const titel = it.kind === 'quiz' ? x.q : it.kind === 'cheat' ? x.cmd : it.kind === 'build' ? x.aufgabe : x.front;
+  const text = it.kind === 'quiz' ? x.explain : it.kind === 'cheat' ? x.what : it.kind === 'build' ? x.loesung : x.back;
+  const tab = it.kind === 'quiz' ? 'quiz' : it.kind === 'build' ? 'bauen' : it.kind === 'cheat' ? 'spickliste' : 'karten';
+  return { art: MK_ART[it.kind], modul: it.topic, titel, text, pfad: `#/t/${it.topic}/${tab}` };
+}
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function setHeader(title, backTo) {
   $title.textContent = title;
@@ -294,6 +309,7 @@ async function viewHome() {
       <p class="muted small">Eine Runde = ${SESSION_SIZE} Fragen, gemischt aus Karten, Quiz und Befehlen. Dauert etwa 3 Minuten.</p>
       <button class="btn primary" data-go="#/mix">Runde starten</button>
       <button class="btn" data-go="#/terminal" style="margin-top:10px">🐧 Terminal-Training mit Kreismenü</button>
+      <button class="btn" data-go="#/markiert" style="margin-top:10px">⭐ Markiert: Liste, Zusammenfassung, Üben (${typeof Markieren !== 'undefined' ? Markieren.anzahl() : 0})</button>
     </div>
     ${aktBox}
     <h2>Lernbereiche</h2>
@@ -353,7 +369,7 @@ async function viewTopic(id, tab = 'leitfaden') {
     const figs = [];
     const fig = f => (f && typeof Anschauung !== 'undefined') ? `<div class="fig" data-fig="${figs.push(f) - 1}"></div>` : '';
     h(nav + head + `<div class="card"><p>${md(c.intro)}</p></div>` +
-      (c.guide || []).map((s, i) => `<div class="card guide-sec"><h3>${i + 1}. ${esc(s.title)}</h3>${md(s.body)}${fig(s.figur)}${s.mehr ? md(s.mehr) : ''}
+      (c.guide || []).map((s, i) => `<div class="card guide-sec" data-mk-ref="${esc(guideRef(c, s))}">${mkStern(guideRef(c, s), { art: 'abschnitt', modul: c.id, titel: s.title, text: s.body, pfad: `#/t/${id}/leitfaden` })}<h3>${i + 1}. ${esc(s.title)}</h3>${md(s.body)}${fig(s.figur)}${s.mehr ? md(s.mehr) : ''}
         ${s.bezug ? `<div class="bezug">${md(s.bezug)}</div>` : ''}</div>`).join('') +
       `<button class="btn primary" data-go="#/t/${id}/karten">Weiter zu den Lernkarten</button>`);
     if (figs.length) Anschauung.mountAll($view, figs);
@@ -364,14 +380,14 @@ async function viewTopic(id, tab = 'leitfaden') {
     const renderList = (q = '') => {
       const ql = q.toLowerCase();
       const rows = (c.cheats || []).filter(x => !ql || JSON.stringify(x).toLowerCase().includes(ql));
-      document.getElementById('list').innerHTML = rows.map(x => `<div class="card cheat">
-        <div class="cmd mono">${esc(x.cmd)}</div>
+      document.getElementById('list').innerHTML = rows.map(x => { const key = `${c.id}:${c.level}:cheat:${x.id}`; return `<div class="card cheat" data-mk-ref="${esc(key)}">
+        ${mkStern(key, mkInfo({ kind: 'cheat', topic: c.id, data: x }))}<div class="cmd mono">${esc(x.cmd)}</div>
         <div>${esc(x.what)}</div>${formelZeile(x.formel, x.cmd)}${begriffZeile(x.begriff, x.cmd)}
         <div class="detail">
           ${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}
           ${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}
           ${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}
-        </div></div>`).join('') || '<p class="muted">Nichts gefunden.</p>';
+        </div></div>`; }).join('') || '<p class="muted">Nichts gefunden.</p>';
     };
     renderList();
     wirePin();
@@ -406,14 +422,39 @@ async function viewMix() {
   const byTopic = aktNew.some(l => l.length) ? aktNew.concat([interleave(restNew)]) : restNew;
   const fresh = [];
   for (let r = 0; byTopic.some(l => l.length > r); r++) byTopic.forEach(l => { if (l[r]) fresh.push(l[r]); });
-  const pick = due.slice(0, SESSION_SIZE);
-  for (const f of fresh) { if (pick.length >= SESSION_SIZE || pick.filter(p => isNew(p.key)).length >= NEW_PER_SESSION) break; pick.push(f); }
+  // Markiertes: fester Anteil der Runde (Regler unter „Markiert“), fällige und wichtigste zuerst.
+  const mk = markiertFuerRunde(all);
+  const mkKeys = new Set(mk.map(i => i.key));
+  const pick = mk.concat(due.filter(i => !mkKeys.has(i.key)).slice(0, SESSION_SIZE - mk.length));
+  for (const f of fresh) {
+    if (mkKeys.has(f.key)) continue;
+    if (pick.length >= SESSION_SIZE || pick.filter(p => isNew(p.key)).length >= NEW_PER_SESSION) break;
+    pick.push(f);
+  }
   if (!pick.length) {
     h(`<div class="done"><div class="big">✅</div><h3>Alles erledigt</h3><p class="muted">Heute ist nichts mehr fällig. Stöbere in der Spickliste oder lies einen Leitfaden.</p></div>
       <button class="btn primary" data-go="#/">Zur Übersicht</button>`);
     return;
   }
   runSession(shuffle(pick), '#/mix', '');
+}
+
+/* Markierte Einheiten und Merk-Karten für die Tagesrunde: fällige zuerst, dann höchste Stufe, dann am längsten nicht gesehen. */
+const MK_ANTEIL_START = 30;
+const mkAnteil = () => (typeof store.mkAnteil === 'number' ? store.mkAnteil : MK_ANTEIL_START);
+function mkStufe(i) {
+  if (typeof Markieren === 'undefined') return 0;
+  return i.kind === 'mark' ? i.data.stufe : Markieren.ziel(i.key, 'runde') ? Markieren.stufe(i.key) : 0;
+}
+function markiertFuerRunde(all) {
+  if (typeof Markieren === 'undefined') return [];
+  const quote = Math.round(SESSION_SIZE * mkAnteil() / 100);
+  if (!quote) return [];
+  const kand = all.filter(i => mkStufe(i) > 0).concat(Markieren.merkKarten('runde'))
+    .filter(i => isDue(i.key) || (store.items[i.key] || {}).last !== today());
+  const faellig = i => (isDue(i.key) ? 0 : 1);
+  return shuffle(kand).sort((a, b) => faellig(a) - faellig(b) || mkStufe(b) - mkStufe(a)
+    || String((store.items[a.key] || {}).last || '').localeCompare(String((store.items[b.key] || {}).last || ''))).slice(0, quote);
 }
 
 function interleave(lists) { const out = []; for (let r = 0; lists.some(l => l.length > r); r++) lists.forEach(l => { if (l[r]) out.push(l[r]); }); return out; }
@@ -427,9 +468,10 @@ function runSession(queue, restartHash, header) {
     if (idx >= queue.length) return finish();
     const it = queue[idx];
     const t = topicById(it.topic);
-    const top = header + `<div class="progress"><span>${idx + 1} / ${queue.length}</span><span>${esc(t ? t.icon + ' ' + t.title : '')}</span></div>`;
+    const top = header + `<div class="progress"><span>${idx + 1} / ${queue.length}</span><span>${esc(t ? t.icon + ' ' + t.title : it.kind === 'mark' ? '⭐ Markiert' : '')}</span></div>`;
     if (it.kind === 'quiz') showQuiz(it, top);
     else if (it.kind === 'build') showBuild(it, top);
+    else if (it.kind === 'mark') showMerk(it, top);
     else showFlash(it, top);
   };
   const answered = (it, ok) => {
@@ -443,10 +485,10 @@ function runSession(queue, restartHash, header) {
     const back = it.kind === 'cheat'
       ? `<div>${esc(x.what)}</div>${x.name ? `<div class="label">Warum heißt das so?</div><div>${esc(x.name)}</div>` : ''}${x.example ? `<div class="label">Beispiel</div><pre><code>${esc(x.example)}</code></pre>` : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel, x.cmd)}${begriffZeile(x.begriff, x.cmd)}`
       : `<div>${md(x.back)}</div>${x.figur && typeof Anschauung !== 'undefined' ? '<div class="fig" data-fig="0"></div>' : ''}${x.mnemonic ? `<div class="memo">${esc(x.mnemonic)}</div>` : ''}${formelZeile(x.formel)}${begriffZeile(x.begriff)}`;
-    h(top + `<div class="card flash" id="fc"><div class="front">${front}</div><div class="muted small tap">Tippen zum Umdrehen</div></div><div id="ans"></div>`);
+    h(top + `<div class="card flash" id="fc" data-mk-ref="${esc(it.key)}">${mkStern(it.key, mkInfo(it))}<div class="front">${front}</div><div class="muted small tap">Tippen zum Umdrehen</div></div><div id="ans"></div>`);
     document.getElementById('fc').onclick = e => {
       const fc = document.getElementById('fc');
-      if (e.target.closest('.fig')) return;
+      if (e.target.closest('.fig, .mk-stern, mark.mk-mark')) return;
       if (fc.querySelector('.back')) return;
       fc.querySelector('.tap').remove();
       fc.insertAdjacentHTML('beforeend', `<div class="back">${back}</div>`);
@@ -460,7 +502,7 @@ function runSession(queue, restartHash, header) {
   const showQuiz = (it, top) => {
     const x = it.data;
     const opts = shuffle(x.options.map((o, i) => ({ o, ok: i === x.answer })));
-    h(top + `<div class="card"><h3>${inline(x.q)}</h3>${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.o)}</button>`).join('')}<div id="ex"></div></div><div id="ans"></div>`);
+    h(top + `<div class="card mk-karte" data-mk-ref="${esc(it.key)}">${mkStern(it.key, mkInfo(it))}<h3>${inline(x.q)}</h3>${opts.map((o, i) => `<button class="opt" data-i="${i}">${esc(o.o)}</button>`).join('')}<div id="ex"></div></div><div id="ans"></div>`);
     $view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       const ok = opts[+b.dataset.i].ok;
       $view.querySelectorAll('.opt').forEach((bb, i) => { bb.disabled = true; if (opts[i].ok) bb.classList.add('right'); });
@@ -470,8 +512,26 @@ function runSession(queue, restartHash, header) {
       document.getElementById('go').onclick = () => answered(it, ok);
     });
   };
+  /* Merk-Karte: markierter Abschnitt, Textstelle, Formel oder Begriff. Vorne die Frage nach dem Wichtigen, hinten die Stelle. */
+  const showMerk = (it, top) => {
+    const m = it.data;
+    const v = merkInhalt(m);
+    h(top + `<div class="card flash merk" id="fc"><button type="button" class="mk-stern s${m.stufe} mk-fest" data-mk-edit="${m.id}" title="Markierung bearbeiten">${Markieren.STERNE(m.stufe)}</button><div class="label">⭐ Merk-Karte · ${esc(Markieren.ARTEN[m.art] || '')}</div><div class="front">${v.vorne}</div><div class="muted small tap">Tippen zum Umdrehen</div></div><div id="ans"></div>`);
+    document.getElementById('fc').onclick = e => {
+      const fc = document.getElementById('fc');
+      if (e.target.closest('[data-mk-edit]')) { Markieren.oeffne({ eintrag: m }); return; }
+      if (e.target.closest('.gchip, .fchip, [data-go]') || fc.querySelector('.back')) return;
+      fc.querySelector('.tap').remove();
+      fc.insertAdjacentHTML('beforeend', `<div class="back">${v.hinten}${m.notiz ? `<div class="mk-notiz">${esc(m.notiz)}</div>` : ''}
+        ${m.pfad ? `<button class="link" data-go="${esc(m.pfad)}">Im Zusammenhang öffnen</button>` : ''}</div>`);
+      fc.style.cursor = 'default';
+      document.getElementById('ans').innerHTML = `<div class="row"><button class="btn bad" id="no">Wusste ich nicht</button><button class="btn good" id="yes">Wusste ich</button></div>`;
+      document.getElementById('no').onclick = () => answered(it, false);
+      document.getElementById('yes').onclick = () => answered(it, true);
+    };
+  };
   const showBuild = (it, top) => {
-    h(top + '<div id="bld"></div>');
+    h(top + `<div class="mk-zeile">${mkStern(it.key, mkInfo(it))}</div><div id="bld"></div>`);
     mountBuilder(document.getElementById('bld'), it.tree, it.data, ok => answered(it, ok));
   };
   const finish = () => {
@@ -490,8 +550,8 @@ function viewData() {
   setHeader('Fortschritt', '#/');
   const n = Object.keys(store.items).length;
   h(`<div class="card"><h3>Sichern</h3>
-      <p class="muted small">${n} Einheiten mit Fortschritt. Kopiere den Text und bewahre ihn auf, zum Beispiel beim Wechsel des Handys.</p>
-      <textarea id="exp" readonly>${esc(JSON.stringify(store))}</textarea></div>
+      <p class="muted small">${n} Einheiten mit Fortschritt${typeof Markieren !== 'undefined' ? ` und ${Markieren.anzahl()} Markierungen` : ''}. Kopiere den Text und bewahre ihn auf, zum Beispiel beim Wechsel des Handys.</p>
+      <textarea id="exp" readonly>${esc(JSON.stringify(Object.assign({}, store, typeof Markieren !== 'undefined' ? { markierungen: Markieren.liste() } : {})))}</textarea></div>
     <div class="card"><h3>Wiederherstellen</h3>
       <textarea id="imp" placeholder="Gesicherten Text hier einfügen"></textarea>
       <button class="btn" id="doimp">Übernehmen</button><p id="impmsg" class="small"></p></div>
@@ -502,14 +562,16 @@ function viewData() {
     try {
       const s = JSON.parse(document.getElementById('imp').value);
       if (!s || typeof s.items !== 'object') throw new Error();
-      store = Object.assign({ items: {}, days: [], version: 1 }, s); save(); renderStreak();
+      const { markierungen, ...rest } = s;
+      store = Object.assign({ items: {}, days: [], version: 1 }, rest); save(); renderStreak();
+      if (markierungen && typeof Markieren !== 'undefined') Markieren.setzeAlle(markierungen);
       document.getElementById('impmsg').textContent = 'Übernommen.';
     } catch { document.getElementById('impmsg').textContent = 'Das ist kein gültiger Sicherungstext.'; }
   };
   let armed = false;
   document.getElementById('reset').onclick = () => {
     if (!armed) { armed = true; document.getElementById('resetmsg').textContent = 'Wirklich? Zum Bestätigen noch einmal tippen.'; return; }
-    store = { items: {}, days: [], version: 1 }; save(); renderStreak();
+    store = { items: {}, days: [], version: 1, mkAnteil: store.mkAnteil }; save(); renderStreak(); // Markierungen bleiben
     document.getElementById('resetmsg').textContent = 'Zurückgesetzt.';
   };
 }
@@ -555,11 +617,166 @@ function viewModules() {
   });
 }
 
+/* ---------- Markiert: Liste, Zusammenfassung, Üben ---------- */
+const mkFilter = { modul: '', stufe: 0, sammlung: '', ziel: '' };
+function mkGefiltert() {
+  return Markieren.liste().filter(m => (!mkFilter.modul || m.modul === mkFilter.modul) && m.stufe >= mkFilter.stufe
+    && (!mkFilter.sammlung || (m.sammlungen || []).includes(mkFilter.sammlung)) && (!mkFilter.ziel || (m.ziele || {})[mkFilter.ziel]))
+    .sort((a, b) => b.stufe - a.stufe || String(b.geaendert || b.erstellt).localeCompare(String(a.geaendert || a.erstellt)));
+}
+const mkModulName = id => { const t = topicById(id); return t ? `${t.icon} ${t.title}` : id ? id : 'Formeln und Glossar'; };
+/* Lerneinheit zu einem Schlüssel suchen (lädt das Modul). */
+async function mkEinheit(m) {
+  if (!['karte', 'quiz', 'spick', 'befehl', 'abschnitt'].includes(m.art) || !topicById(m.modul)) return null;
+  const [, level] = m.ref.split(':');
+  const c = await loadContent(m.modul, level).catch(() => null);
+  if (!c) return null;
+  if (m.art === 'abschnitt') { const s = (c.guide || []).find(g => guideRef(c, g) === m.ref); return s ? { kind: 'guide', data: s } : null; }
+  return itemsOf(c).find(i => i.key === m.ref) || null;
+}
+/* Merk-Karte: Vorder- und Rückseite. */
+function merkInhalt(m) {
+  if (m.art === 'formel') {
+    const id = m.ref.slice(7), f = typeof Formeln !== 'undefined' && Formeln.get(id);
+    return { vorne: `Wie lautet die Formel <b>${esc(f ? f.name : m.titel)}</b>, und was sagt sie?`,
+      hinten: `${f ? Formeln.chip(id) : esc(m.titel)}${f && f.kurz ? `<p>${esc(f.kurz)}</p>` : ''}` };
+  }
+  if (m.art === 'begriff') {
+    const id = m.ref.slice(8), b = typeof Glossar !== 'undefined' && Glossar.get(id);
+    return { vorne: `Was ist <b>${esc(b ? b.wort : m.titel)}</b>?`, hinten: `${b ? Glossar.chip(id) : ''}<p>${b && b.kurz ? inline(b.kurz) : esc(m.text)}</p>` };
+  }
+  if (m.art === 'textstelle') return { vorne: `Was war in <b>${esc(m.titel || 'diesem Abschnitt')}</b> wichtig?`, hinten: `<blockquote class="mk-zitat">${inline(m.text)}</blockquote>` };
+  if (m.art === 'abschnitt') return { vorne: `Was ist das Wichtigste zu <b>${esc(m.titel)}</b>?`, hinten: md(m.text) };
+  return { vorne: `Was hast du dir bei <b>${esc(m.titel || m.pfad)}</b> gemerkt?`, hinten: m.text ? md(m.text) : '' };
+}
+/* Zusammenfassung: ein Block je Markierung, mit dem echten Inhalt. */
+async function mkBlock(m) {
+  const it = await mkEinheit(m);
+  const x = it && it.data;
+  let html, mdText;
+  if (it && it.kind === 'guide') { html = `<h4>${esc(x.title)}</h4>${md(x.body)}`; mdText = `**${x.title}**\n\n${x.body}`; }
+  else if (it && it.kind === 'card') { html = `<h4>${inline(x.front)}</h4>${md(x.back)}`; mdText = `**${x.front}**\n\n${x.back}`; }
+  else if (it && it.kind === 'quiz') {
+    const a = x.options[x.answer];
+    html = `<h4>${inline(x.q)}</h4><p>✅ ${esc(a)}</p>${x.explain ? md(x.explain) : ''}`; mdText = `**${x.q}**\n\nAntwort: ${a}\n\n${x.explain || ''}`;
+  } else if (it && it.kind === 'cheat') { html = `<h4 class="mono">${esc(x.cmd)}</h4><p>${esc(x.what)}</p>${x.example ? `<pre><code>${esc(x.example)}</code></pre>` : ''}`; mdText = `\`${x.cmd}\`: ${x.what}`; }
+  else if (it && it.kind === 'build') { html = `<h4>${esc(x.aufgabe)}</h4><pre><code>${esc(x.loesung)}</code></pre>${x.erklaerung ? `<p>${esc(x.erklaerung)}</p>` : ''}`; mdText = `**${x.aufgabe}**\n\n\`${x.loesung}\`\n\n${x.erklaerung || ''}`; }
+  else { const v = merkInhalt(m); html = m.art === 'textstelle' ? `<h4>${esc(m.titel)}</h4>${v.hinten}` : `<h4>${esc(m.titel || '')}</h4>${v.hinten}`;
+    mdText = m.art === 'textstelle' ? `> ${m.text}\n\n(aus „${m.titel}“)` : `**${m.titel || ''}**${m.text ? `\n\n${m.text}` : ''}`; }
+  return { html, md: mdText.trim() };
+}
+function mkMarkdown(blocks) {
+  const d = today();
+  let s = `---\ntyp: lern-zusammenfassung\nquelle: RoboLernen Markierungen\nexportiert: ${d}\nanzahl: ${blocks.length}\n---\n\n# Meine Markierungen\n\n`;
+  let modul = null;
+  for (const { m, b } of blocks) {
+    if (m.modul !== modul) { modul = m.modul; s += `## ${mkModulName(modul).replace(/^\S+ /, '')}\n\n`; }
+    s += `### ${Markieren.STERNE(m.stufe)} ${Markieren.ARTEN[m.art] || ''}\n\n${b.md}\n\n`;
+    if (m.notiz) s += `Notiz: ${m.notiz}\n\n`;
+    if ((m.sammlungen || []).length) s += `Sammlung: ${m.sammlungen.join(', ')}\n\n`;
+  }
+  const gl = blocks.filter(({ m }) => (m.ziele || {}).glossar);
+  if (gl.length) s += `## Fürs Glossar ausarbeiten\n\n${gl.map(({ m }) => `- [ ] ${m.art === 'textstelle' ? m.text : m.titel}${m.notiz ? ` (${m.notiz})` : ''}`).join('\n')}\n`;
+  return s;
+}
+async function viewMarkiert(tab = 'liste', modus) {
+  setHeader('⭐ Markiert', '#/');
+  if (typeof Markieren === 'undefined') { h('<p class="muted">Markieren ist nicht geladen.</p>'); return; }
+  const alle = Markieren.liste();
+  const nav = `<div class="tabs">${[['liste', 'Liste'], ['zusammenfassung', 'Zusammenfassung'], ['ueben', 'Üben']].map(([k, l]) =>
+    `<button class="tab ${k === tab ? 'on' : ''}" data-go="#/markiert/${k}">${l}</button>`).join('')}</div>`;
+  const module = [...new Set(alle.map(m => m.modul))].filter(Boolean);
+  const opt = (wert, aktiv, text) => `<option value="${esc(wert)}" ${String(wert) === String(aktiv) ? 'selected' : ''}>${esc(text)}</option>`;
+  const filter = `<div class="mk-filter">
+      <select id="f-modul">${opt('', mkFilter.modul, 'Alle Module')}${module.map(id => opt(id, mkFilter.modul, mkModulName(id))).join('')}</select>
+      <select id="f-stufe">${[0, 1, 2, 3].map(n => opt(n, mkFilter.stufe, n ? `ab ${Markieren.STERNE(n)}` : 'Alle Stufen')).join('')}</select>
+      <select id="f-samml">${opt('', mkFilter.sammlung, 'Alle Sammlungen')}${Markieren.sammlungen().map(x => opt(x, mkFilter.sammlung, x)).join('')}</select>
+      <select id="f-ziel">${opt('', mkFilter.ziel, 'Jeder Zweck')}${Object.entries(Markieren.ZIELE).map(([k, l]) => opt(k, mkFilter.ziel, l)).join('')}</select>
+    </div>`;
+  const wireFilter = () => {
+    const set = (id, k, num) => { const el = document.getElementById(id); if (el) el.onchange = () => { mkFilter[k] = num ? +el.value : el.value; route(); }; };
+    set('f-modul', 'modul'); set('f-stufe', 'stufe', true); set('f-samml', 'sammlung'); set('f-ziel', 'ziel');
+  };
+  const leer = `<div class="card"><h3>Noch nichts markiert</h3><p class="muted small">Tippe auf das ☆ oben rechts an einer Lernkarte, Quizfrage, einem Spicklisten-Eintrag, Leitfaden-Abschnitt oder im Fenster einer Formel. Jedes Antippen erhöht die Stufe: ★ wichtig, ★★ sehr wichtig, ★★★ Kern. Für einen einzelnen Satz: Text lange drücken und auswählen, dann unten rechts ⭐ tippen.</p></div>`;
+  const liste = mkGefiltert();
+
+  if (tab === 'zusammenfassung') {
+    const teil = liste.filter(m => (m.ziele || {}).zusammenfassung);
+    h(nav + filter + '<p class="muted small">Wird zusammengestellt …</p>');
+    wireFilter();
+    const sortiert = teil.slice().sort((a, b) => String(a.modul).localeCompare(String(b.modul)) || b.stufe - a.stufe);
+    const blocks = await Promise.all(sortiert.map(async m => ({ m, b: await mkBlock(m) })));
+    let modul = null, inhalt = '';
+    for (const { m, b } of blocks) {
+      if (m.modul !== modul) { modul = m.modul; inhalt += `<h2>${esc(mkModulName(modul))}</h2>`; }
+      inhalt += `<div class="card mk-block mk-s${m.stufe}"><div class="kp-meta small"><span class="mk-st s${m.stufe}">${Markieren.STERNE(m.stufe)}</span><span class="muted">${esc(Markieren.ARTEN[m.art] || '')}</span></div>
+        ${b.html}${m.notiz ? `<div class="mk-notiz">${esc(m.notiz)}</div>` : ''}</div>`;
+    }
+    h(nav + filter + (blocks.length ? `<div class="card"><h3>Zusammenfassung</h3><p class="muted small">${blocks.length} markierte Stellen, ★★★ zuerst. Speichern zum Beispiel nach <span class="mono">S:\\AI_Workspace\\_eingang</span>.</p>
+        <div class="row"><button class="btn primary" id="mk-md">Als Markdown speichern</button><button class="btn" id="mk-copy">Text kopieren</button></div>
+        ${navigator.share ? '<button class="btn" id="mk-share" style="margin-top:10px">Teilen …</button>' : ''}<p class="small" id="mk-msg"></p></div>` + inhalt : leer));
+    wireFilter();
+    if (!blocks.length) return;
+    const text = mkMarkdown(blocks), name = `${today()}-robolernen-markierungen.md`;
+    const msg = t => { document.getElementById('mk-msg').textContent = t; };
+    document.getElementById('mk-md').onclick = () => Markieren.datei(name, text, 'text/markdown');
+    document.getElementById('mk-copy').onclick = async () => { try { await navigator.clipboard.writeText(text); msg('Kopiert.'); } catch { msg('Kopieren nicht erlaubt, bitte Datei speichern.'); } };
+    const sh = document.getElementById('mk-share');
+    if (sh) sh.onclick = async () => {
+      try {
+        const f = new File([text], name, { type: 'text/markdown' });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Meine Markierungen' });
+        else await navigator.share({ title: 'Meine Markierungen', text });
+      } catch (e) { if (e.name !== 'AbortError') msg('Teilen hat nicht geklappt.'); }
+    };
+    return;
+  }
+
+  if (tab === 'ueben') {
+    const teil = liste.filter(m => (m.ziele || {}).deck);
+    const einheiten = (await Promise.all(teil.map(mkEinheit))).filter(i => i && i.kind !== 'guide');
+    const merk = Markieren.merkKarten('deck', m => teil.includes(m));
+    const arten = { alles: ['Alles gemischt', einheiten.concat(merk)], quiz: ['Nur Quiz', einheiten.filter(i => i.kind === 'quiz')],
+      karten: ['Nur Karten und Spickliste', einheiten.filter(i => i.kind === 'card' || i.kind === 'cheat' || i.kind === 'build')], merk: ['Nur Merk-Karten', merk] };
+    if (modus && arten[modus]) {
+      // Wichtigstes zuerst, innerhalb der Stufe gemischt.
+      const q = shuffle(arten[modus][1]).sort((a, b) => mkStufe(b) - mkStufe(a));
+      runSession(q, `#/markiert/ueben/${modus}`, nav);
+      return;
+    }
+    h(nav + filter + (teil.length ? `<div class="card"><h3>Eigenes Übungsdeck</h3><p class="muted small">Eine Runde nur aus deinen Markierungen im Filter oben (${teil.length}), ★★★ zuerst. Abschnitte, Textstellen, Formeln und Begriffe kommen als Merk-Karten.</p></div>
+      ${Object.entries(arten).map(([k, [l, items]]) => `<button class="btn ${k === 'alles' ? 'primary' : ''}" style="margin-top:10px" ${items.length ? `data-go="#/markiert/ueben/${k}"` : 'disabled'}>${l} (${items.length})</button>`).join('')}` : leer));
+    wireFilter();
+    return;
+  }
+
+  // Liste
+  const zeile = m => `<div class="card mk-item mk-s${m.stufe}">
+      <div class="kp-meta small"><span class="mk-st s${m.stufe}">${Markieren.STERNE(m.stufe)} ${esc(Markieren.STUFEN[m.stufe])}</span><span class="muted">${esc(m.geaendert || m.erstellt || '')}</span></div>
+      <div class="muted small">${esc(Markieren.ARTEN[m.art] || '')} · ${esc(mkModulName(m.modul))}</div>
+      <div>${m.art === 'textstelle' ? `„${esc(Markieren.kurz(m.text, 220))}“ <span class="muted small">in ${esc(m.titel)}</span>` : `<b>${esc(Markieren.kurz(m.titel, 160))}</b>`}</div>
+      ${m.notiz ? `<div class="mk-notiz">${esc(m.notiz)}</div>` : ''}
+      <div class="mk-tags small">${(m.sammlungen || []).map(x => `<span class="badge">${esc(x)}</span>`).join('')}${Object.entries(m.ziele || {}).filter(([, v]) => v).map(([k]) => `<span class="badge mk-zb">${esc(Markieren.ZIELE[k])}</span>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button class="btn" data-hin="${esc(m.pfad || '#/')}">Hingehen</button><button class="btn" data-edit="${m.id}">Bearbeiten</button></div></div>`;
+  const anteil = mkAnteil();
+  h(nav + `<div class="card"><h3>Wie oft in der Runde?</h3>
+      <p class="muted small">Anteil Markiertes in jeder Runde: <b id="mk-ant">${anteil} %</b> (${Math.round(SESSION_SIZE * anteil / 100)} von ${SESSION_SIZE}). Dazu kommt Markiertes nach einer richtigen Antwort früher wieder: ★ nach 70 %, ★★ nach 50 %, ★★★ nach 35 % der üblichen Zeit.</p>
+      <input type="range" id="mk-regler" min="0" max="60" step="10" value="${anteil}" class="mk-regler"></div>` + filter +
+    `<h2>${liste.length} von ${alle.length} Markierungen</h2>` + (liste.length ? liste.map(zeile).join('') : alle.length ? '<p class="muted">Nichts passt zum Filter.</p>' : leer));
+  wireFilter();
+  const r = document.getElementById('mk-regler');
+  r.oninput = () => { document.getElementById('mk-ant').textContent = `${r.value} %`; };
+  r.onchange = () => { store.mkAnteil = +r.value; save(); route(); };
+  $view.querySelectorAll('[data-hin]').forEach(b => b.onclick = () => { location.hash = b.dataset.hin; });
+  $view.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { const m = Markieren.liste().find(x => x.id === b.dataset.edit); if (m) Markieren.oeffne({ eintrag: m }); });
+}
+
 /* ---------- Navigation ---------- */
 async function route() {
   const parts = (location.hash || '#/').slice(2).split('/').filter(Boolean);
   document.body.classList.remove('term-mode');
   if (typeof Kommentare !== 'undefined') Kommentare.schliesse();
+  if (typeof Markieren !== 'undefined') Markieren.schliesse();
   if (typeof Formeln !== 'undefined') Formeln.schliesse();
   if (typeof Glossar !== 'undefined') Glossar.schliesse();
   try {
@@ -570,6 +787,7 @@ async function route() {
     else if (parts[0] === 'daten') viewData();
     else if (parts[0] === 'module') viewModules();
     else if (parts[0] === 'kommentare') Kommentare.ansicht($view, setHeader);
+    else if (parts[0] === 'markiert') await viewMarkiert(parts[1], parts[2]);
     else await viewHome();
   } catch (e) {
     console.error(e);

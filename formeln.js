@@ -135,6 +135,7 @@ const Formeln = (() => {
     $panel.innerHTML = `<div class="fx-head">
         ${verlauf.length > 1 ? '<button type="button" class="fx-back" aria-label="Zurück">‹</button>' : ''}
         <div class="fx-titel"><div class="fx-formel">${satz(f.formel)}</div><div class="muted small">${esc(f.name || '')}</div></div>
+        ${typeof Markieren !== 'undefined' ? Markieren.stern(`formel:${id}`, { art: 'formel', modul: '', titel: `${f.formel} (${f.name || ''})`, text: f.kurz || '', pfad: location.hash || '#/' }) : ''}
         <button type="button" class="fx-x" aria-label="Schließen">✕</button></div>
       <div class="fx-body">
         ${f.kurz ? `<p class="fx-kurz">${esc(f.kurz)}</p>` : ''}

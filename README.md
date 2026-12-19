@@ -32,6 +32,12 @@ Details zum Format: [MODULFORMAT.md](MODULFORMAT.md).
 
 Nach Änderungen am Gerüst (JS, CSS, HTML) in `sw.js` die Zahl in `CACHE` hochzählen, damit Handys die neue Version laden. Für reine Moduländerungen ist das nicht nötig.
 
+## Markieren ⭐
+
+Oben rechts an jeder Lernkarte, Quizfrage, jedem Spicklisten-Eintrag, Leitfaden-Abschnitt und im Fenster einer Formel oder eines Glossar-Begriffs sitzt ein ☆. Antippen erhöht die Stufe: ★ wichtig, ★★ sehr wichtig, ★★★ Kern / Prüfung, danach wieder ☆. Lange drücken öffnet die Palette. Unten rechts über 💬 öffnet ⭐ dieselbe Palette für die Stelle in der Bildschirmmitte oder für ausgewählten Text (lange drücken, Text markieren, dann ⭐): Stufe, Zweck (Übungsdeck, Zusammenfassung, öfter in der Runde, fürs Glossar ausarbeiten), Notiz und Sammlung.
+
+Wirkung: In jeder Runde ist ein einstellbarer Anteil Markiertes (Start 30 %), und nach einer richtigen Antwort kommt Markiertes früher wieder (★ 70 %, ★★ 50 %, ★★★ 35 % des üblichen Abstands). Abschnitte, Textstellen, Formeln und Begriffe kommen als Merk-Karten. Unter „⭐ Markiert“ (Startseite) gibt es Liste, Zusammenfassung mit Markdown-Export und ein eigenes Übungsdeck, jeweils filterbar nach Modul, Stufe, Sammlung und Zweck. Markierungen liegen in `localStorage` (`robolernen.markierungen.v1`) und kommen mit in die Sicherung unter „Fortschritt“.
+
 ## Kommentare zur App
 
 Unten rechts ist immer 💬: Damit hält man an jeder Stelle eine Anregung, ein Lob, eine Kritik oder einen Fehler fest, auf Wunsch mit angetippter Stelle. Unter „Meine Kommentare zur App“ (Startseite, Mehr) lassen sie sich als Markdown oder JSON speichern, teilen oder kopieren und als erledigt abhaken. Die Datei kommt nach `S:\AI_Workspace\_eingang\` und ist Grundlage für die nächsten Verbesserungen.
