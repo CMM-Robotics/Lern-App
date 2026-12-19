@@ -43,7 +43,7 @@ Wirkung: In jeder Runde ist ein einstellbarer Anteil Markiertes (Start 30 %), un
 
 Startseite → „🗓️ Wochenplan“ (`#/woche`, Engine `wochenplan.js`). Der frühere Wochenplaner als Teil der App: Raster Mo bis So mit Zeitlinie, Liste je Tag, Stunden je Kategorie, Affirmation des Tages. Block antippen öffnet das Bearbeiten-Fenster (Zeit, Tage, Kategorie, Raum, Notiz, Duplizieren, Löschen). Lange drücken und ziehen verschiebt einen Block auf einen anderen Tag oder eine andere Zeit (15-Minuten-Raster); bei Blöcken mit mehreren Tagen nur den gezogenen Tag. Freie Stelle antippen legt einen neuen Block an.
 
-Startwert ist `content/wochenplan.json` (Export des Wochenplaners, Format `version: 1`). Danach gilt die Fassung auf dem Gerät (`localStorage` `robolernen.wochenplan.v1`), sie kommt mit in die Sicherung unter „Fortschritt“. Import und Export unter „⚙️ Einstellungen“ im selben Format wie `Wochenplaner.html`.
+Startwert ist `content/wochenplan.json` (Export des Wochenplaners, Format `version: 1`). Die Datei ist absichtlich leer: Das Repository ist öffentlich, der echte Plan mit Zeiten und Räumen gehört nicht hinein. Er lebt nur auf dem Gerät und kommt per Import oder Sicherung dorthin. Danach gilt die Fassung auf dem Gerät (`localStorage` `robolernen.wochenplan.v1`), sie kommt mit in die Sicherung unter „Fortschritt“. Import und Export unter „⚙️ Einstellungen“ im selben Format wie `Wochenplaner.html`.
 
 ## Kommentare zur App
 
