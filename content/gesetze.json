@@ -494,7 +494,7 @@
     "motor-gegenspannung",
     "lorentzkraft"
    ],
-   "kurz": "Strom wird Drehmoment, Drehzahl wird Gegenspannung, mit derselben Zahl k_M.",
+   "kurz": "Strom wird Drehmoment, Drehzahl wird Gegenspannung, beides mit derselben Motorkonstante.",
    "merke": "Der Motor ist ein Übersetzer mit einer einzigen Zahl.",
    "figur": {
     "typ": "motor"
