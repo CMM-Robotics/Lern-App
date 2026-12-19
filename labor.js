@@ -367,6 +367,8 @@ const Labor = (() => {
     geladen = true;
   }
   const exp = id => daten.experimente.find(e => e.id === id);
+  /* Jeder Bereich kann eigene Einsichten haben, Kräfte nutzt die allgemeinen. */
+  const einsichtenVon = b => (b && b.einsichten) || (b && b.id === 'kraefte' ? daten.einsichten : []);
   const bereich = id => daten.bereiche.find(b => b.id === id);
   const fertigeIds = b => b.stufen.flatMap(s => (s.experimente || []).filter(exp));
   const stand = () => {
@@ -407,8 +409,11 @@ const Labor = (() => {
   function pfad($view, setHeader, b) {
     setHeader(`Labor: ${b.name}`, '#/labor');
     const nx = naechstes(b);
-    const einsichten = b.id === 'kraefte' && daten.einsichten.length ? `<details class="card lab-einsichten"><summary><b>Warum Vektoren so gut funktionieren</b> <span class="muted small">vier Einsichten, der rote Faden</span></summary>
-      ${daten.einsichten.map(x => `<div class="lab-einsicht"><span class="lab-nr">${x.nr}</span><div><b>${esc(x.titel)}</b><div class="small muted">${esc(x.text)}</div></div></div>`).join('')}</details>` : '';
+    const es = einsichtenVon(b);
+    const einsichten = es.length ? `<details class="card lab-einsichten"><summary><b>${esc(b.einsichtenTitel || 'Warum Vektoren so gut funktionieren')}</b> <span class="muted small">${es.length} Einsichten, der rote Faden</span></summary>
+      ${es.map(x => `<div class="lab-einsicht"><span class="lab-nr">${x.nr}</span><div><b>${esc(x.titel)}</b><div class="small muted">${esc(x.text)}</div></div></div>`).join('')}</details>` : '';
+    const rezept = (b.rezept || []).length ? `<details class="card lab-einsichten"><summary><b>${esc(b.rezeptTitel || 'Selbst aufstellen: das Rezept')}</b> <span class="muted small">${b.rezept.length} Schritte</span></summary>
+      ${b.rezept.map((x, i) => `<div class="lab-einsicht"><span class="lab-nr">${i + 1}</span><div><b>${esc(x.titel)}</b><div class="small muted">${esc(x.text)}</div></div></div>`).join('')}</details>` : '';
     const stufen = b.stufen.map(s => {
       const ids = (s.experimente || []).filter(exp), geplant = !ids.length;
       const knoten = ids.map((id, i) => {
@@ -420,7 +425,7 @@ const Labor = (() => {
         <p class="small muted">${esc(s.ziel)}</p><div class="lab-pfad">${knoten}</div></section>`;
     }).join('');
     $view.innerHTML = `${nx ? `<button class="btn primary" data-go="#/labor/${esc(b.id)}/${esc(nx)}">Weiter: ${esc(exp(nx).titel)}</button>` : ''}
-      ${einsichten}${stufen}
+      ${einsichten}${rezept}${stufen}
       <p class="muted small">Die Reihenfolge ist eine Empfehlung, jedes fertige Experiment lässt sich jederzeit öffnen.</p>`;
   }
 
@@ -445,7 +450,8 @@ const Labor = (() => {
       <div class="lab-nav">${prev ? `<button class="btn" data-go="#/labor/${esc(e.bereich)}/${esc(prev)}">‹ ${esc(exp(prev).titel)}</button>` : '<span></span>'}
         ${next ? `<button class="btn" data-go="#/labor/${esc(e.bereich)}/${esc(next)}">${esc(exp(next).titel)} ›</button>` : `<button class="btn" data-go="#/labor/${esc(e.bereich)}">Zum Lernpfad ›</button>`}</div>`;
 
-    mountSim($view.querySelector('.lab-fig'), e.sim, `labor:sim:${e.id}`, `Spielfeld: ${e.titel}`);
+    if (e.dgl && typeof Dgl !== 'undefined') Dgl.mount($view.querySelector('.lab-fig'), e, `labor:sim:${e.id}`, `Spielfeld: ${e.titel}`);
+    else mountSim($view.querySelector('.lab-fig'), e.sim, `labor:sim:${e.id}`, `Spielfeld: ${e.titel}`);
 
     /* Vorhersage */
     const $opts = $view.querySelectorAll('.lab-opt'), $hin = $view.querySelector('.lab-tipp-hinweis');
@@ -467,7 +473,7 @@ const Labor = (() => {
     /* Auflösung */
     const $aufl = $view.querySelector('.lab-aufl-inhalt');
     const chipsF = (e.formeln || []).filter(id => typeof Formeln !== 'undefined' && Formeln.get(id)).map(id => Formeln.chip(id)).join('');
-    const einsicht = (e.einsichten || []).map(nr => daten.einsichten.find(x => x.nr === nr)).filter(Boolean)
+    const einsicht = (e.einsichten || []).map(nr => einsichtenVon(b).find(x => x.nr === nr)).filter(Boolean)
       .map(x => `<div class="lab-einsicht"><span class="lab-nr">${x.nr}</span><div><b>${esc(x.titel)}</b><div class="small muted">${esc(x.text)}</div></div></div>`).join('');
     function zeigeAufl() {
       if (!S.aufgeloest[e.id]) {
