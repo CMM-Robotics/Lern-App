@@ -48,7 +48,7 @@ Bildtypen der Engine „Anschauung“ (`anschauung.js`): `tensor`, `vektor`, `ad
 
 ## Formel-Erklärungen (`content/formeln.json`)
 
-Formeln mit ausführlicher Erklärung. In der App ist jede verknüpfte Formel antippbar und öffnet ein Fenster. Formeln in Backticks werden auch ohne `{f:}` erkannt (über `formel` und `alias`); Formeln ohne Erklärung haben einen gestrichelten Rahmen und bieten „Erklärung wünschen“ an.
+Formeln mit ausführlicher Erklärung. In der App ist jede verknüpfte Formel antippbar und öffnet ein Fenster. Formeln in Backticks werden auch ohne `{f:}` erkannt (über `formel` und `alias`); Formeln ohne Erklärung stehen nur gesetzt im Text, ohne Kästchen und nicht antippbar.
 
 ```json
 { "id": "leistung-widerstand", "formel": "P = R · I²", "name": "Leistung am Widerstand", "themen": ["elektrotechnik"],

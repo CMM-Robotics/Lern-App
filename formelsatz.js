@@ -57,8 +57,9 @@ const Formelsatz = (() => {
       if (t.k === 'num') { next(); n = { ml: `<mn>${esc(t.v)}</mn>` }; }
       else if (t.k === 'id') {
         next();
+        const istD = /^d[a-zα-ω]$/.test(t.v);
         // Wörter ab 3 Buchstaben (bei, Wert, Tastgrad) als Text mit Abstand, sonst kursive Größe
-        n = { ml: t.v.length > 2 ? `<mtext>&#160;${esc(t.v)}&#160;</mtext>` : t.v.length > 1 ? `<mi mathvariant="normal">${esc(t.v)}</mi>` : `<mi>${esc(t.v)}</mi>` };
+        n = { ml: t.v.length > 2 ? `<mtext>&#160;${esc(t.v)}&#160;</mtext>` : t.v.length > 1 ? `<mi mathvariant="normal">${esc(t.v)}</mi>` : `<mi>${esc(t.v)}</mi>`, d: istD };
         // R1, R2: Ziffern direkt am Buchstaben werden Index
         if (peek() && peek().k === 'num' && t.v.length === 1) n = { ml: `<msub>${n.ml}<mn>${esc(next().v)}</mn></msub>` };
       }
@@ -107,6 +108,9 @@ const Formelsatz = (() => {
         if (t.k === '/') {
           next();
           if (start < 0) throw new Error('Bruch ohne Zähler');
+          // Differential (di/dt, du/dt): nur das d-Glied ist der Zähler, also L · di/dt = L · (di/dt)
+          const letztes = teile[teile.length - 1];
+          if (letztes && letztes.gl && letztes.gl.d) start = teile.length - 1;
           const nenner = glied(); if (!nenner || nenner.op) throw new Error('Bruch ohne Nenner');
           const zaehler = teile.splice(start);
           const z = zaehler.length === 1 && zaehler[0].gl ? ohneKlammer(zaehler[0].gl) : mrow(zaehler.map(x => x.ml));
