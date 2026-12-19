@@ -28,6 +28,7 @@ const Formelsatz = (() => {
         let name = t.slice(i, j);
         // Mehrbuchstabige Namen: Funktion oder Wort (Tastgrad, Rate). Sonst Einzelbuchstaben.
         if (name.length > 1 && !FUNK.has(name) && name.length <= 2 && !/^(dt|di|du|dx|dy|dB)$/.test(name)) { name = c; j = i + 1; }
+        if (t[j] === '\u0307') { name += '\u0307'; j++; } // Punkt darüber (V̇ = Volumenstrom) gehört zum Buchstaben
         out.push({ k: FUNK.has(name) ? 'fn' : 'id', v: name }); i = j; continue;
       }
       if (c in HOCH) { let j = i, s = ''; while (j < t.length && t[j] in HOCH) s += HOCH[t[j++]]; out.push({ k: 'hoch', v: s }); i = j; continue; }

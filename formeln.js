@@ -128,13 +128,14 @@ const Formeln = (() => {
     if (verlauf[verlauf.length - 1] !== id) verlauf.push(id);
     const groessen = (f.groessen || []).length ? `<table class="fx-gr">${f.groessen.map(g => `<tr><td class="mono">${esc(g.sym)}</td><td>${esc(g.name)}</td><td class="muted">${esc(g.einheit || '')}</td></tr>`).join('')}</table>` : '';
     const herl = (f.herleitung || []).length ? `<ol class="fx-steps">${f.herleitung.map(s => `<li>${mdx(s)}</li>`).join('')}</ol>` : '';
+    const gleich = typeof Gesetze !== 'undefined' ? Gesetze.gleiches(id) : { html: '', ids: new Set() };
     const gruppen = REIHE.map(art => {
-      const ids = [...f._links].filter(([, a]) => a === art).map(([x]) => x);
+      const ids = [...f._links].filter(([x, a]) => a === art && !(art === 'analog' && gleich.ids.has(x))).map(([x]) => x);
       return ids.length ? `<div class="fx-link"><div class="label">${ARTEN[art].text}</div>${ids.map(chip).join('')}</div>` : '';
     }).join('');
     $panel.innerHTML = `<div class="fx-head">
         ${verlauf.length > 1 ? '<button type="button" class="fx-back" aria-label="Zurück">‹</button>' : ''}
-        <div class="fx-titel"><div class="fx-formel">${satz(f.formel)}</div><div class="muted small">${esc(f.name || '')}</div></div>
+        <div class="fx-titel"><div class="fx-formel">${satz(f.formel)}</div><div class="muted small">${esc(f.name || '')}</div>${typeof Gesetze !== 'undefined' ? Gesetze.etikett(f) : ''}</div>
         ${typeof Markieren !== 'undefined' ? Markieren.stern(`formel:${id}`, { art: 'formel', modul: '', titel: `${f.formel} (${f.name || ''})`, text: f.kurz || '', pfad: location.hash || '#/' }) : ''}
         <button type="button" class="fx-x" aria-label="Schließen">✕</button></div>
       <div class="fx-body">
@@ -147,6 +148,7 @@ const Formeln = (() => {
         ${f.gilt ? `<div class="fx-gilt"><b>Gilt wann?</b> ${mdx(f.gilt)}</div>` : ''}
         ${f.robotik ? `<div class="bezug">${mdx(f.robotik)}</div>` : ''}
         ${f.merke ? `<div class="memo">${esc(f.merke)}</div>` : ''}
+        ${abschnitt('Gleiches in anderen Gebieten', gleich.html)}
         ${abschnitt('Zusammenhänge', gruppen)}
         ${f._quelle || f.quelle ? `<p class="muted small">Quelle: ${esc([f._quelle, f.quelle].filter(Boolean).join(', '))}</p>` : ''}
       </div>`;
