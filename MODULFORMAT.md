@@ -29,6 +29,7 @@
 | Feld | Inhalt | Engine |
 |---|---|---|
 | `intro`, `guide[]` (`title`, `body`) | Leitfaden, kleines Markdown | Leitfaden |
+| `guide[].id` (optional) | feste ID des Abschnitts, damit ⭐-Markierungen auch nach einer Umbenennung hängen bleiben. Ohne `id` gilt der Titel. | Markieren |
 | `guide[].figur`, `guide[].mehr`, `guide[].bezug` | interaktives Bild (siehe unten), Text nach dem Bild, Kasten „Robotik-Bezug“ | Leitfaden, Anschauung |
 | `cards[].figur` | interaktives Bild auf der Kartenrückseite | Karten, Anschauung |
 | `cards[]` (`id`, `front`, `back`, `mnemonic`) | Lernkarten | Karten, Runde |
