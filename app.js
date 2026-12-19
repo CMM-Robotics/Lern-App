@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v22 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v23 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -314,7 +314,7 @@ async function viewHome() {
       <button class="btn" data-go="#/terminal" style="margin-top:10px">🐧 Terminal-Training mit Kreismenü</button>
       <button class="btn" data-go="#/markiert" style="margin-top:10px">⭐ Markiert: Liste, Zusammenfassung, Üben (${typeof Markieren !== 'undefined' ? Markieren.anzahl() : 0})</button>
       <button class="btn" data-go="#/woche" style="margin-top:10px">🗓️ Wochenplan${wpInfo ? `<span class="muted small wp-home"> · ${esc(wpInfo)}</span>` : ''}</button>
-      <button class="btn" data-go="#/glossar" style="margin-top:10px">📖 Glossar und Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()} offen)` : ''}</button>
+      <button class="btn" data-go="#/glossar" style="margin-top:10px">📖 Glossar, Naturgesetze und Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()} offen)` : ''}</button>
     </div>
     ${aktBox}
     <h2>Lernbereiche</h2>
@@ -655,6 +655,7 @@ function merkInhalt(m) {
   }
   if (m.art === 'textstelle') return { vorne: `Was war in <b>${esc(m.titel || 'diesem Abschnitt')}</b> wichtig?`, hinten: `<blockquote class="mk-zitat">${inline(m.text)}</blockquote>` };
   if (m.art === 'abschnitt') return { vorne: `Was ist das Wichtigste zu <b>${esc(m.titel)}</b>?`, hinten: md(m.text) };
+  if (m.art === 'gesetz') return { vorne: `Was steckt hinter <b>${esc(m.titel)}</b>, und wo gilt es überall?`, hinten: m.text ? md(m.text) : '' };
   return { vorne: `Was hast du dir bei <b>${esc(m.titel || m.pfad)}</b> gemerkt?`, hinten: m.text ? md(m.text) : '' };
 }
 /* Zusammenfassung: ein Block je Markierung, mit dem echten Inhalt. */
@@ -802,6 +803,7 @@ async function route() {
     else if (parts[0] === 'markiert') await viewMarkiert(parts[1], parts[2]);
     else if (parts[0] === 'woche' && typeof Wochenplan !== 'undefined') await Wochenplan.ansicht($view, setHeader, parts[1]);
     else if (parts[0] === 'glossar' && typeof Glossar !== 'undefined') Glossar.ansicht($view, setHeader, parts[1]);
+    else if (parts[0] === 'gesetze' && typeof Glossar !== 'undefined') Glossar.ansicht($view, setHeader, 'gesetze', parts[1], parts[2]);
     else await viewHome();
   } catch (e) {
     console.error(e);

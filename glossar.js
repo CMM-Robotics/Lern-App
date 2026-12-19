@@ -240,10 +240,15 @@ const Glossar = (() => {
       <ul class="tree root">${gruppiere(liste).map(({ feld, liste: l }) => `<li style="--c:#64748b"><details${eintraege.length < 40 || suche || feldFilter ? ' open' : ''}><summary><span class="gx-feld">${esc(feld.icon)} ${esc(feld.name)}</span> <span class="muted small">${l.length}</span></summary>
         <ul class="tree">${l.sort((x, y) => x.wort.localeCompare(y.wort, 'de')).filter(b => !l.some(pa => pa !== b && pa._links.get(b.id) === 'enthaelt')).map(b => blatt(b, 0)).join('')}</ul></details></li>`).join('')}</ul></details>`).join('');
   }
-  function ansicht($view, setHeader, tab = 'liste') {
+  function ansicht($view, setHeader, tab = 'liste', teil, auswahl) {
     setHeader('Glossar', '#/');
-    const tabs = [['liste', 'Liste'], ['baum', 'Baum'], ['formeln', 'Formeln'], ['lexikon', `Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()})` : ''}`]];
-    const nav = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-go="#/glossar/${k}">${esc(l)}</button>`).join('')}</div>`;
+    const tabs = [['liste', 'Liste'], ['baum', 'Baum'], ['formeln', 'Formeln'], ...(typeof Gesetze !== 'undefined' ? [['gesetze', 'Naturgesetze']] : []), ['lexikon', `Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()})` : ''}`]];
+    const nav = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-go="${k === 'gesetze' ? '#/gesetze' : `#/glossar/${k}`}">${esc(l)}</button>`).join('')}</div>`;
+    if (tab === 'gesetze' && typeof Gesetze !== 'undefined') {
+      $view.innerHTML = nav + '<div id="gx-gesetze"></div>';
+      Gesetze.ansicht($view.querySelector('#gx-gesetze'), teil, auswahl);
+      return;
+    }
     if (tab === 'lexikon') {
       $view.innerHTML = nav + '<div id="gx-lex"></div>';
       if (typeof Lexikon !== 'undefined') Lexikon.inhalt($view.querySelector('#gx-lex'));
