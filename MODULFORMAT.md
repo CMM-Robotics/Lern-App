@@ -81,6 +81,8 @@ Funktionen, Klassen, Module, Adressen, Protokolle, Befehle, Dateien und Fachbegr
 - Erkannt wird Code in Backticks und **fetter** Text, wenn er zu `wort` oder `alias` passt. Ein Doppelpunkt am Ende, ein `await ` davor und Argumente in Klammern werden ignoriert (`asyncio.run(coro)` passt zu `asyncio.run()`). Ausdrücklicher Verweis: `{g:<id>}`.
 - An Karten, Quizfragen und Spicklisten-Einträgen: Feld `begriff` (id oder Liste). Fehlt es, sucht die Spickliste die Wörter im Befehl.
 - `verwandt.art`: `geschwister` (ähnlich, aber anders), `gegenteil`, `braucht`, `fuehrt-zu`, `teil-von`, `enthaelt`. Die Gegenrichtung ergänzt die App.
+- `feld`: Aufgabenfeld des Eintrags (id). Die Felder stehen im Paket: `begriffe.json` hat neben `begriffe` die Liste `felder: [{ "id": "nebenlaeufigkeit", "name": "Nebenläufigkeit", "icon": "🧵", "text": "ein Satz" }]`, `werkzeuge/modulpaket.py` übernimmt sie als `felder`. Reihenfolge der Liste = Reihenfolge in der Ansicht. Einträge ohne gültiges `feld` stehen unter „Sonstiges“.
+- `herkunft`: `"caio"` bei Begriffen, die Caio selbst gesammelt oder gewünscht hat (Etikett „von dir“, Umschaltung „Von mir“). Beim Ausarbeiten aus Mein Lexikon immer setzen, auch bei schon vorhandenen Einträgen. Zusätzlich gilt jedes Wort, das im Lexikon auf dem Gerät steht, als „von dir“.
 - Einträge gelten in allen Modulen. Allgemeine Wörter (z. B. `id`) nicht als `wort` oder `alias` eintragen.
 - Einträge aus Vorlesungsunterlagen kommen ins Modulpaket: im Modulordner als `begriffe.json`, `werkzeuge/modulpaket.py` übernimmt sie.
 - Ansicht `#/glossar`: Liste mit Suche und Filter nach Art, Baum (Quelle → Art → Einträge, „Enthält“ als Unterzweige), Formeln und „Mein Lexikon“.

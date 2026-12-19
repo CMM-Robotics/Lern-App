@@ -34,6 +34,7 @@ const Glossar = (() => {
   const REIHE = ['teil-von', 'braucht', 'geschwister', 'gegenteil', 'enthaelt', 'fuehrt-zu'];
 
   let alle = new Map();      // id → Eintrag
+  let felder = new Map();    // Aufgabenfelder: id → { id, name, icon, text }
   let schluessel = new Map(); // normalisierter Text → id
 
   /* Text vergleichbar machen: Leerraum vereinheitlichen, Doppelpunkt am Ende und „await “ am Anfang weg. */
@@ -52,10 +53,13 @@ const Glossar = (() => {
   }
 
   function setze(listen) {
-    alle = new Map(); schluessel = new Map();
+    alle = new Map(); schluessel = new Map(); felder = new Map();
+    for (const { felder: fl } of listen) for (const f of fl || []) {
+      if (f && /^[a-z0-9-]{1,40}$/.test(f.id || '') && f.name && !felder.has(f.id)) felder.set(f.id, { id: f.id, name: String(f.name), icon: String(f.icon || '📁'), text: String(f.text || '') });
+    }
     for (const { begriffe, quelle } of listen) for (const b of begriffe || []) {
       if (!b || !/^[a-z0-9-]{1,60}$/.test(b.id || '') || !b.wort) continue;
-      alle.set(b.id, Object.assign({}, b, { art: ARTEN[b.art] ? b.art : 'begriff', _quelle: quelle || '', _links: new Map() }));
+      alle.set(b.id, Object.assign({}, b, { art: ARTEN[b.art] ? b.art : 'begriff', feld: felder.has(b.feld) ? b.feld : 'sonstiges', _quelle: quelle || '', _links: new Map() }));
     }
     // Erst die genauen Wörter, dann Aliasse, damit ein Alias kein Hauptwort überschreibt.
     for (const pass of [0, 1]) for (const b of alle.values()) {
@@ -71,13 +75,21 @@ const Glossar = (() => {
   async function laden(packs) {
     let eingebaut = [];
     try { const r = await fetch('content/begriffe.json'); if (r.ok) eingebaut = (await r.json()).begriffe || []; } catch { /* keine eingebauten Begriffe */ }
-    const ausPaketen = Object.values(packs || {}).filter(p => Array.isArray(p.begriffe)).map(p => ({ begriffe: p.begriffe, quelle: p.topic && p.topic.title }));
+    const ausPaketen = Object.values(packs || {}).filter(p => Array.isArray(p.begriffe)).map(p => ({ begriffe: p.begriffe, felder: p.felder, quelle: p.topic && p.topic.title }));
     setze([{ begriffe: eingebaut, quelle: '' }].concat(ausPaketen));
   }
 
   const get = id => alle.get(id);
   const liste = () => [...alle.values()];
   const arten = () => ARTEN;
+  const SONSTIGES = { id: 'sonstiges', name: 'Sonstiges', icon: '📁', text: '' };
+  const feldVon = b => felder.get(b.feld) || SONSTIGES;
+  /* Von mir: ausdrücklich so im Paket (herkunft) oder als Wunsch im Lexikon (dort gespeichert, nur auf diesem Gerät). */
+  function vonMirIds() {
+    const ids = new Set([...alle.values()].filter(b => b.herkunft === 'caio').map(b => b.id));
+    if (typeof Lexikon !== 'undefined') for (const e of Lexikon.liste()) { const id = finde(e.wort); if (id) ids.add(id); }
+    return ids;
+  }
   function finde(text) {
     for (const key of keys(text)) if (schluessel.has(key)) return schluessel.get(key);
     return null;
@@ -166,7 +178,8 @@ const Glossar = (() => {
     $panel.innerHTML = `<div class="fx-head">
         ${verlauf.length > 1 ? '<button type="button" class="fx-back" aria-label="Zurück">‹</button>' : ''}
         <div class="fx-titel"><div class="gx-wort ${b.art === 'begriff' ? '' : 'mono'}">${esc(b.wort)}</div>
-          <div class="small"><span class="gx-art">${esc(art.name)}</span> <span class="muted">${esc(b.name || '')}</span></div></div>
+          <div class="small"><span class="gx-art">${esc(art.name)}</span> <span class="muted">${esc(b.name || '')}</span></div>
+          <div class="small gx-etik"><span class="badge">${esc(feldVon(b).icon)} ${esc(feldVon(b).name)}</span>${vonMirIds().has(b.id) ? '<span class="badge gx-mir">von dir</span>' : ''}</div></div>
         ${typeof Markieren !== 'undefined' ? Markieren.stern(`begriff:${id}`, { art: 'begriff', modul: b._modul || b.modul || '', titel: b.wort, text: b.kurz || '', pfad: location.hash || '#/' }) : ''}
         <button type="button" class="fx-x" aria-label="Schließen">✕</button></div>
       <div class="fx-body">
@@ -196,28 +209,36 @@ const Glossar = (() => {
   }
 
   /* ---------- Ansicht #/glossar: Liste, Baum, Formeln, Mein Lexikon ---------- */
-  let suche = '', artFilter = '';
+  let suche = '', artFilter = '', feldFilter = '', herkunftFilter = '';
+  const HERKUNFT = [['', 'Alle'], ['vorgeschlagen', 'Vorgeschlagen'], ['ich', 'Von mir']];
   const quelleVon = b => b._quelle || 'Allgemein';
   function treffer(b, q) {
     if (!q) return true;
     return [b.wort, b.name, b.kurz, ...(b.alias || [])].join(' ').toLowerCase().includes(q);
   }
-  function zeileHTML(b) {
-    return `<div class="card gx-zeile" data-begriff="${esc(b.id)}" style="${stil(b)}"><div class="gx-z-kopf">${b.art === 'begriff' ? `<b class="gx-z-wort">${esc(b.wort)}</b>` : `<code class="gx-z-code">${esc(b.wort)}</code>`}<span class="gx-art small">${esc(ARTEN[b.art].name)}</span></div>
+  function zeileHTML(b, mir) {
+    return `<div class="card gx-zeile" data-begriff="${esc(b.id)}" style="${stil(b)}"><div class="gx-z-kopf">${b.art === 'begriff' ? `<b class="gx-z-wort">${esc(b.wort)}</b>` : `<code class="gx-z-code">${esc(b.wort)}</code>`}${mir.has(b.id) ? '<span class="badge gx-mir">von dir</span>' : ''}<span class="gx-art small">${esc(ARTEN[b.art].name)}</span></div>
       ${b.kurz ? `<div class="small muted">${esc(b.kurz.replace(/`/g, ''))}</div>` : ''}</div>`;
   }
-  /* Baum wie beim Befehlsbaum: Quelle → Art → Einträge; Einträge mit „Enthält“ zeigen ihre Teile darunter. */
-  function baumHTML(eintraege) {
+  /* Felder in der Reihenfolge des Pakets, „Sonstiges“ zuletzt; nur Felder mit Einträgen. */
+  function gruppiere(eintraege) {
+    const m = new Map();
+    for (const b of eintraege) { const f = feldVon(b); if (!m.has(f.id)) m.set(f.id, { feld: f, liste: [] }); m.get(f.id).liste.push(b); }
+    const reihe = [...felder.keys(), 'sonstiges'];
+    return reihe.filter(id => m.has(id)).map(id => m.get(id));
+  }
+  /* Baum wie beim Befehlsbaum: Quelle → Feld → Einträge, Einträge mit „Enthält“ zeigen ihre Teile darunter. Farbe = Art. */
+  function baumHTML(eintraege, mir) {
     const quellen = new Map();
-    for (const b of eintraege) { const q = quelleVon(b); if (!quellen.has(q)) quellen.set(q, new Map()); const m = quellen.get(q); if (!m.has(b.art)) m.set(b.art, []); m.get(b.art).push(b); }
+    for (const b of eintraege) { const q = quelleVon(b); if (!quellen.has(q)) quellen.set(q, []); quellen.get(q).push(b); }
     const blatt = (b, tiefe) => {
-      const kinder = tiefe < 2 ? [...b._links].filter(([id, a]) => a === 'enthaelt' && alle.get(id) && eintraege.includes(alle.get(id))).map(([id]) => alle.get(id)) : [];
-      const kopf = `<button type="button" class="gx-blatt" data-begriff="${esc(b.id)}" style="${stil(b)}">${b.art === 'begriff' ? esc(b.wort) : `<code>${esc(b.wort)}</code>`}</button> <span class="muted small">${esc(b.name || '')}</span>`;
+      const kinder = tiefe < 2 ? [...b._links].filter(([id, a]) => a === 'enthaelt' && alle.get(id) && eintraege.includes(alle.get(id)) && feldVon(alle.get(id)).id === feldVon(b).id).map(([id]) => alle.get(id)) : [];
+      const kopf = `<button type="button" class="gx-blatt" data-begriff="${esc(b.id)}" style="${stil(b)}">${b.art === 'begriff' ? esc(b.wort) : `<code>${esc(b.wort)}</code>`}</button>${mir.has(b.id) ? ' <span class="badge gx-mir">von dir</span>' : ''} <span class="muted small">${esc(b.name || '')}</span>`;
       return `<li style="--c:${ARTEN[b.art].farbe}">${kinder.length ? `<details><summary>${kopf}</summary><ul class="tree">${kinder.map(k => blatt(k, tiefe + 1)).join('')}</ul></details>` : kopf}</li>`;
     };
-    return [...quellen].map(([q, arten]) => `<details class="kat gx-baum" open><summary class="kat-head"><b>${esc(q)}</b><span class="muted small">${[...arten.values()].reduce((n, l) => n + l.length, 0)} Einträge</span></summary>
-      <ul class="tree root">${Object.keys(ARTEN).filter(a => arten.has(a)).map(a => `<li style="--c:${ARTEN[a].farbe}"><details${eintraege.length < 40 || suche ? ' open' : ''}><summary><span class="gx-ast" style="--gc:${ARTEN[a].farbe}">${esc(ARTEN[a].name)}</span> <span class="muted small">${arten.get(a).length}</span></summary>
-        <ul class="tree">${arten.get(a).sort((x, y) => x.wort.localeCompare(y.wort, 'de')).map(b => blatt(b, 0)).join('')}</ul></details></li>`).join('')}</ul></details>`).join('');
+    return [...quellen].map(([q, liste]) => `<details class="kat gx-baum" open><summary class="kat-head"><b>${esc(q)}</b><span class="muted small">${liste.length} Einträge</span></summary>
+      <ul class="tree root">${gruppiere(liste).map(({ feld, liste: l }) => `<li style="--c:#64748b"><details${eintraege.length < 40 || suche || feldFilter ? ' open' : ''}><summary><span class="gx-feld">${esc(feld.icon)} ${esc(feld.name)}</span> <span class="muted small">${l.length}</span></summary>
+        <ul class="tree">${l.sort((x, y) => x.wort.localeCompare(y.wort, 'de')).filter(b => !l.some(pa => pa !== b && pa._links.get(b.id) === 'enthaelt')).map(b => blatt(b, 0)).join('')}</ul></details></li>`).join('')}</ul></details>`).join('');
   }
   function ansicht($view, setHeader, tab = 'liste') {
     setHeader('Glossar', '#/');
@@ -240,22 +261,41 @@ const Glossar = (() => {
       zeichne();
       return;
     }
+    const mir0 = vonMirIds();
     const vorhandeneArten = Object.keys(ARTEN).filter(a => [...alle.values()].some(b => b.art === a));
+    const vorhandeneFelder = gruppiere([...alle.values()]).map(g => g.feld);
+    const pin = (attr, wert, aktiv, text, stylePart) => `<button type="button" class="pin ${aktiv ? 'on' : ''}" data-${attr}="${esc(wert)}" ${stylePart ? `style="${stylePart}"` : ''}>${text}</button>`;
     $view.innerHTML = nav + `<input class="search" id="gx-q" placeholder="Suchen, z. B. gather oder Deadlock" value="${esc(suche)}" autocomplete="off">
-      <div class="gx-filter">${['', ...vorhandeneArten].map(a => `<button type="button" class="pin ${a === artFilter ? 'on' : ''}" data-art="${a}" ${a ? `style="--gc:${ARTEN[a].farbe}"` : ''}>${a ? esc(ARTEN[a].name) : 'Alle'}</button>`).join('')}</div>
+      <div class="gx-herkunft" role="group" aria-label="Herkunft">${HERKUNFT.map(([k, l]) => `<button type="button" class="gx-hk ${k === herkunftFilter ? 'on' : ''}" data-hk="${k}">${esc(l)}${k === 'ich' ? ` (${mir0.size + (typeof Lexikon !== 'undefined' ? Lexikon.liste().filter(e => !finde(e.wort)).length : 0)})` : ''}</button>`).join('')}</div>
+      <div class="label">Aufgabenfeld</div>
+      <div class="gx-filter">${pin('feld', '', !feldFilter, 'Alle')}${vorhandeneFelder.map(f => pin('feld', f.id, feldFilter === f.id, `${esc(f.icon)} ${esc(f.name)}`)).join('')}</div>
+      <details class="gx-artbox"${artFilter ? ' open' : ''}><summary class="label">Art${artFilter ? `: ${esc(ARTEN[artFilter].name)}` : ''}</summary>
+      <div class="gx-filter">${pin('art', '', !artFilter, 'Alle')}${vorhandeneArten.map(a => pin('art', a, artFilter === a, esc(ARTEN[a].name), `--gc:${ARTEN[a].farbe}`)).join('')}</div></details>
       <div id="gx-list"></div>`;
     const zeichne = () => {
       const q = suche.trim().toLowerCase();
-      const rows = [...alle.values()].filter(b => (!artFilter || b.art === artFilter) && treffer(b, q));
+      const mir = vonMirIds();
+      const rows = [...alle.values()].filter(b => (!artFilter || b.art === artFilter) && (!feldFilter || b.feld === feldFilter) && treffer(b, q)
+        && (herkunftFilter === 'ich' ? mir.has(b.id) : herkunftFilter === 'vorgeschlagen' ? !mir.has(b.id) : true));
       const box = $view.querySelector('#gx-list');
+      let kopf = '';
+      if (herkunftFilter === 'ich' && typeof Lexikon !== 'undefined') {
+        const offen = Lexikon.liste().filter(e => !finde(e.wort) && (!q || e.wort.toLowerCase().includes(q)));
+        kopf = offen.length ? `<h2>Noch offen in Mein Lexikon</h2>${offen.map(e => `<div class="card gx-zeile gx-offen" data-go="#/glossar/lexikon"><div class="gx-z-kopf"><b class="gx-z-wort">${esc(e.wort)}</b><span class="badge gx-mir">von dir</span><span class="gx-art small">${esc(Lexikon.status(e) === 'exportiert' ? 'angefragt' : 'neu')}</span></div>${e.notiz ? `<div class="small muted">${esc(e.notiz)}</div>` : ''}</div>`).join('')}<h2>Ausgearbeitet</h2>` : '';
+      }
       if (!alle.size) { box.innerHTML = '<div class="card muted small">Noch keine Glossar-Einträge. Sie kommen mit den Modulpaketen, z. B. Verteilte Software.</div>'; return; }
-      if (!rows.length) { box.innerHTML = `<div class="card muted small">Nichts gefunden.${q && typeof Lexikon !== 'undefined' ? ` <button type="button" class="link" id="gx-lx">„${esc(suche.trim())}“ ins Lexikon aufnehmen</button>` : ''}</div>`;
+      if (!rows.length) {
+        box.innerHTML = kopf + `<div class="card muted small">${herkunftFilter === 'ich' ? 'Noch nichts ausgearbeitet. Sammle Begriffe im Lexikon, dann werden daraus Kärtchen.' : 'Nichts gefunden.'}${q && herkunftFilter !== 'ich' && typeof Lexikon !== 'undefined' ? ` <button type="button" class="link" id="gx-lx">„${esc(suche.trim())}“ ins Lexikon aufnehmen</button>` : ''}</div>`;
         const b = box.querySelector('#gx-lx'); if (b) b.onclick = () => { Lexikon.hinzu(suche.trim(), { pfad: '#/glossar/lexikon', modul: '', wunsch: 'erklaeren' }); location.hash = '#/glossar/lexikon'; };
-        return; }
-      box.innerHTML = tab === 'baum' ? baumHTML(rows) : rows.sort((x, y) => x.wort.localeCompare(y.wort, 'de')).map(zeileHTML).join('');
+        return;
+      }
+      box.innerHTML = kopf + (tab === 'baum' ? baumHTML(rows, mir)
+        : gruppiere(rows).map(({ feld, liste: l }) => `<h2 class="gx-h">${esc(feld.icon)} ${esc(feld.name)} <span class="muted small">${l.length}</span></h2>${feld.text ? `<p class="small muted gx-feldtext">${esc(feld.text)}</p>` : ''}${l.sort((x, y) => x.wort.localeCompare(y.wort, 'de')).map(b => zeileHTML(b, mir)).join('')}`).join(''));
     };
     $view.querySelector('#gx-q').addEventListener('input', e => { suche = e.target.value; zeichne(); });
     $view.querySelectorAll('[data-art]').forEach(b => b.onclick = () => { artFilter = b.dataset.art; $view.querySelectorAll('[data-art]').forEach(x => x.classList.toggle('on', x === b)); zeichne(); });
+    $view.querySelectorAll('[data-feld]').forEach(b => b.onclick = () => { feldFilter = b.dataset.feld; $view.querySelectorAll('[data-feld]').forEach(x => x.classList.toggle('on', x === b)); zeichne(); });
+    $view.querySelectorAll('[data-hk]').forEach(b => b.onclick = () => { herkunftFilter = b.dataset.hk; $view.querySelectorAll('[data-hk]').forEach(x => x.classList.toggle('on', x === b)); zeichne(); });
     zeichne();
   }
 
