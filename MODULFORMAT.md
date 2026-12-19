@@ -83,6 +83,8 @@ Funktionen, Klassen, Module, Adressen, Protokolle, Befehle, Dateien und Fachbegr
 - `verwandt.art`: `geschwister` (ähnlich, aber anders), `gegenteil`, `braucht`, `fuehrt-zu`, `teil-von`, `enthaelt`. Die Gegenrichtung ergänzt die App.
 - Einträge gelten in allen Modulen. Allgemeine Wörter (z. B. `id`) nicht als `wort` oder `alias` eintragen.
 - Einträge aus Vorlesungsunterlagen kommen ins Modulpaket: im Modulordner als `begriffe.json`, `werkzeuge/modulpaket.py` übernimmt sie.
+- Ansicht `#/glossar`: Liste mit Suche und Filter nach Art, Baum (Quelle → Art → Einträge, „Enthält“ als Unterzweige), Formeln und „Mein Lexikon“.
+- Mein Lexikon (`lexikon.js`, nur auf dem Gerät): Fette Begriffe ohne Glossar-Eintrag haben eine graue Punktlinie und lassen sich antippen („Ins Lexikon“ oder „Näher erklären“), markierter Text bekommt den Knopf „📖 Ins Lexikon“. Export als Markdown. Sobald es zu einem gesammelten Wort einen Glossar-Eintrag gibt, gilt es als ausgearbeitet. Fett gedruckte Überschriften wie „Merke:“ oder „Robotik-Bezug:“ zählen nicht als Begriff.
 
 ## Befehlsbaum (`tree.json`) und Terminal-Szenarien
 
