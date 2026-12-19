@@ -2498,6 +2498,250 @@
    "figur": {
     "typ": "energiekette"
    }
+  },
+  {
+   "id": "gewichtskraft",
+   "formel": "F_G = m · g",
+   "name": "Gewichtskraft",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "F_G",
+     "name": "Gewichtskraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "m",
+     "name": "Masse",
+     "einheit": "kg"
+    },
+    {
+     "sym": "g",
+     "name": "Fallbeschleunigung, 9,81 auf der Erde",
+     "einheit": "m/s²"
+    }
+   ],
+   "kurz": "Die Erde zieht jede Masse mit rund 9,81 N pro Kilogramm nach unten.",
+   "warum": "Das ist `F = m · a` mit der Fallbeschleunigung als a. Ohne Boden würde jeder Körper mit 9,81 m/s² schneller werden. Liegt er auf dem Boden, hält der Boden mit derselben Kraft dagegen.",
+   "vorstellen": "Eine Tafel Schokolade (100 g) drückt mit etwa 1 N auf die Hand.",
+   "beispiel": "Roboter 5 kg → F_G = 5 · 9,81 ≈ 49 N.",
+   "robotik": "Jedes Gelenk eines Roboterarms muss das Gewicht von Arm und Last halten. Die Schwerkraftkompensation in der Regelung rechnet genau diese Kraft heraus.",
+   "verwandt": [
+    {
+     "id": "newton",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "hangabtrieb",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "kraftzerlegung",
+   "formel": "F_x = F · cos α",
+   "name": "Kraft zerlegen",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "F_x",
+     "name": "Anteil der Kraft entlang der x-Achse",
+     "einheit": "N"
+    },
+    {
+     "sym": "F",
+     "name": "Betrag der Kraft, Länge des Pfeils",
+     "einheit": "N"
+    },
+    {
+     "sym": "α",
+     "name": "Winkel zwischen Kraft und x-Achse",
+     "einheit": "°"
+    }
+   ],
+   "kurz": "Ein schräger Kraftpfeil ist dasselbe wie ein waagerechter und ein senkrechter Pfeil zusammen.",
+   "warum": "Der Pfeil ist die Schräge eines rechtwinkligen Dreiecks. Die Ankathete ist der x-Teil (`F · cos α`), die Gegenkathete der y-Teil (`F_y = F · sin α`). Beide wirken unabhängig voneinander, darum darf man mit ihnen getrennt rechnen.",
+   "vorstellen": "Ein Schatten: Die Sonne senkrecht von oben wirft den x-Teil als Schatten auf den Boden.",
+   "beispiel": "50 N unter 30° → F_x = 43,3 N, F_y = 25 N.",
+   "robotik": "Ein Kraft-Momenten-Sensor am Greifer misst genau diese Teile: F_x, F_y, F_z einzeln.",
+   "verwandt": [
+    {
+     "id": "resultierende",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "hangabtrieb",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "resultierende",
+   "formel": "|F| = √(F_x² + F_y²)",
+   "name": "Resultierende, Länge des Gesamtpfeils",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "|F|",
+     "name": "Betrag der Gesamtkraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "F_x",
+     "name": "Summe aller x-Anteile",
+     "einheit": "N"
+    },
+    {
+     "sym": "F_y",
+     "name": "Summe aller y-Anteile",
+     "einheit": "N"
+    }
+   ],
+   "kurz": "Erst alle x-Teile und alle y-Teile getrennt addieren, dann mit Pythagoras die Länge des Gesamtpfeils.",
+   "warum": "Kräfte addiert man wie Wege, Pfeil an Pfeil. Getrennt nach Richtungen ist das einfaches Plus und Minus. Der x-Weg und der y-Weg stehen senkrecht aufeinander, darum gilt für den direkten Weg Pythagoras.",
+   "vorstellen": "Drei Blocks nach Osten und vier nach Norden gelaufen: Luftlinie fünf Blocks.",
+   "beispiel": "30 N rechts und 40 N oben → 50 N.",
+   "robotik": "Die Fahrsteuerung addiert Geschwindigkeitsvektoren genauso, etwa beim Omni-Antrieb mit Mecanum-Rädern.",
+   "verwandt": [
+    {
+     "id": "kraftzerlegung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "kraefte-gleichgewicht",
+     "art": "fuehrt-zu"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "kraefte-gleichgewicht",
+   "formel": "Σ F = 0",
+   "name": "Kräftegleichgewicht",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "Σ F",
+     "name": "Summe aller Kraftpfeile am Körper",
+     "einheit": "N"
+    }
+   ],
+   "kurz": "Ein Körper ruht oder fährt gleichmäßig, wenn sich alle Kräfte auf ihn aufheben.",
+   "warum": "Folgt aus `F = m · a`: Keine Beschleunigung heißt keine Gesamtkraft. Im Bild schließen sich die Pfeile zum Krafteck. In Zahlen sind es zwei Gleichungen: Σ F_x = 0 und Σ F_y = 0. Damit lassen sich zwei Unbekannte bestimmen.",
+   "vorstellen": "Tauziehen, bei dem sich keiner bewegt.",
+   "beispiel": "Lampe an zwei Seilen: Seilkräfte so groß, dass ihre senkrechten Teile das Gewicht tragen und die waagerechten sich aufheben.",
+   "robotik": "Ein stehender Roboter: Gewicht nach unten, Radkräfte nach oben, Summe null. Kippt er, stimmt das Momentengleichgewicht nicht mehr.",
+   "verwandt": [
+    {
+     "id": "newton",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "knotenregel",
+     "art": "analog"
+    },
+    {
+     "id": "resultierende",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "haftreibung",
+   "formel": "F_R ≤ μ · F_N",
+   "name": "Haftreibung",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "F_R",
+     "name": "Reibungskraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "μ",
+     "name": "Reibungszahl (Material)",
+     "einheit": "1"
+    },
+    {
+     "sym": "F_N",
+     "name": "Andruck, Normalkraft senkrecht zur Fläche",
+     "einheit": "N"
+    }
+   ],
+   "kurz": "Reibung hält so stark dagegen wie nötig, aber höchstens μ mal den Andruck.",
+   "warum": "Reibung ist keine feste Kraft, sondern eine Antwort: Ziehst du sanft, hält sie sanft dagegen. Erst wenn du mehr ziehst als `μ · F_N`, reißt die Haftung ab. Darum zählt der Andruck: Wer stärker auf die Fläche drückt, haftet besser.",
+   "vorstellen": "Ein Radiergummi auf dem Tisch: leicht angedrückt rutscht er, fest angedrückt nicht.",
+   "beispiel": "Kiste 196 N, μ = 0,5 → rutscht ab 98 N.",
+   "robotik": "Radschlupf: Die Räder übertragen höchstens `μ · F_N` als Antriebskraft. Darum drehen leichte Roboter schnell durch, und Greifer brauchen genug Griffkraft.",
+   "verwandt": [
+    {
+     "id": "hangabtrieb",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "daempfer",
+     "art": "geschwister"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "hangabtrieb",
+   "formel": "F_H = F_G · sin α",
+   "name": "Hangabtrieb",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "F_H",
+     "name": "Hangabtrieb, Teil des Gewichts entlang der Schräge",
+     "einheit": "N"
+    },
+    {
+     "sym": "F_G",
+     "name": "Gewichtskraft",
+     "einheit": "N"
+    },
+    {
+     "sym": "α",
+     "name": "Neigungswinkel",
+     "einheit": "°"
+    }
+   ],
+   "kurz": "Auf der Schräge zieht nur ein Teil des Gewichts den Körper hinunter, der Rest drückt ihn an.",
+   "warum": "Man legt die Achsen entlang der Schräge und zerlegt das Gewicht: entlang `F_G · sin α`, senkrecht dazu `F_N = F_G · cos α`. Rutschen beginnt bei `tan α = μ`, die Masse kürzt sich heraus.",
+   "vorstellen": "Je steiler der Hang, desto mehr zieht er am Fahrrad, und desto weniger drückt es auf die Straße.",
+   "beispiel": "50 N auf 30° → F_H = 25 N, F_N = 43,3 N.",
+   "robotik": "Steigfähigkeit: Der Motor muss am Rad mindestens `F_G · sin α` aufbringen, die Reifen müssen das per Reibung übertragen.",
+   "verwandt": [
+    {
+     "id": "kraftzerlegung",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "gewichtskraft",
+     "art": "folgt-aus"
+    },
+    {
+     "id": "haftreibung",
+     "art": "geschwister"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
   }
  ]
 }

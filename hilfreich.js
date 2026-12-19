@@ -17,7 +17,7 @@ const Hilfreich = (() => {
   const HINWEISE = { bild: '🖼 mehr Bild', beispiel: '🧩 Beispiel fehlt', eselsbruecke: '🧠 Eselsbrücke fehlt', bezug: '🔗 Bezug zu anderem Gebiet',
     robotik: '🤖 Robotik-Bezug fehlt', lang: '✂ zu lang', unklar: '❓ unklar oder Fehler' };
   const ARTEN = { karte: 'Lernkarte', quiz: 'Quizfrage', spick: 'Spickliste', befehl: 'Befehl', abschnitt: 'Leitfaden', bild: 'Bild',
-    formel: 'Formel', begriff: 'Glossar', merk: 'Merk-Karte', gesetz: 'Naturgesetze', seite: 'Ansicht' };
+    formel: 'Formel', begriff: 'Glossar', merk: 'Merk-Karte', gesetz: 'Naturgesetze', labor: 'Labor', seite: 'Ansicht' };
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
   const pad = x => String(x).padStart(2, '0');
@@ -40,10 +40,11 @@ const Hilfreich = (() => {
     if (t.includes('fig')) return 'bild';
     if (t[0] === 'mark') return 'merk';
     if (t[0] === 'gesetz') return t[1] === 'figur' ? 'bild' : 'gesetz';
+    if (t[0] === 'labor') return t[1] === 'sim' ? 'bild' : 'labor';
     if (t[0] === 'formel' || t[0] === 'begriff' || t[0] === 'seite') return t[0];
     return { card: 'karte', quiz: 'quiz', cheat: 'spick', build: 'befehl', guide: 'abschnitt' }[t[2]] || 'seite';
   }
-  const modulVonRef = ref => { const t = String(ref).split(':'); return ['formel', 'begriff', 'seite', 'mark', 'gesetz'].includes(t[0]) ? '' : t[0]; };
+  const modulVonRef = ref => { const t = String(ref).split(':'); return ['formel', 'begriff', 'seite', 'mark', 'gesetz', 'labor'].includes(t[0]) ? '' : t[0]; };
   function infoVon(ref) {
     const i = infos.get(ref);
     if (i) return i;

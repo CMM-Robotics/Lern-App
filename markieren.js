@@ -19,7 +19,7 @@ const Markieren = (() => {
   const ZIELE = { deck: 'Übungsdeck', zusammenfassung: 'Zusammenfassung', runde: 'Öfter in der Runde', glossar: 'Fürs Glossar ausarbeiten' };
   const ZIELE_START = { deck: true, zusammenfassung: true, runde: true, glossar: false };
   const ARTEN = { karte: 'Lernkarte', quiz: 'Quizfrage', spick: 'Spickliste', befehl: 'Befehl', abschnitt: 'Leitfaden', textstelle: 'Textstelle',
-    formel: 'Formel', begriff: 'Glossar', gesetz: 'Naturgesetze', seite: 'Ansicht' };
+    formel: 'Formel', begriff: 'Glossar', gesetz: 'Naturgesetze', labor: 'Labor', seite: 'Ansicht' };
   // Abstand nach richtiger Antwort wird je Stufe verkürzt.
   const FAKTOR = { 1: 0.7, 2: 0.5, 3: 0.35 };
 
@@ -39,10 +39,10 @@ const Markieren = (() => {
   function ziel(ref, z) { const m = ganzer(ref); return !!(m && m.ziele && m.ziele[z]); }
   function artVonRef(ref) {
     const t = String(ref).split(':');
-    if (t[0] === 'formel' || t[0] === 'begriff' || t[0] === 'seite' || t[0] === 'gesetz') return t[0];
+    if (t[0] === 'formel' || t[0] === 'begriff' || t[0] === 'seite' || t[0] === 'gesetz' || t[0] === 'labor') return t[0];
     return { card: 'karte', quiz: 'quiz', cheat: 'spick', build: 'befehl', guide: 'abschnitt' }[t[2]] || 'seite';
   }
-  function modulVonRef(ref) { const t = String(ref).split(':'); return ['formel', 'begriff', 'seite', 'gesetz'].includes(t[0]) ? '' : t[0]; }
+  function modulVonRef(ref) { const t = String(ref).split(':'); return ['formel', 'begriff', 'seite', 'gesetz', 'labor'].includes(t[0]) ? '' : t[0]; }
 
   /* Ganze Einheit markieren oder Stufe ändern (0 = entfernen). */
   function setze(ref, n, extra) {

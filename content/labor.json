@@ -1,0 +1,408 @@
+{
+ "stand": "2026-12-19",
+ "hinweis": "Entdecker-Labor (labor.js). bereiche: Lernpfad mit Stufen. Eine Stufe hat entweder experimente (IDs, fertig) oder geplant (nur Titel). experimente: sim = Simulationstyp in labor.js, vorhersage.richtig = Index der richtigen Option, einsichten = Nummern aus einsichten, formeln = IDs aus formeln.json. Allgemeines Physikwissen, keine Vorlesungsinhalte.",
+ "einsichten": [
+  {
+   "nr": 1,
+   "titel": "Eine Kraft ist ein Pfeil",
+   "text": "Sie hat Betrag, Richtung und Angriffspunkt. Eine Zahl allein reicht nicht: 100 N nach oben und 100 N nach vorne bewirken völlig Verschiedenes."
+  },
+  {
+   "nr": 2,
+   "titel": "Kräfte addieren sich wie Wege",
+   "text": "Pfeil an Pfeil legen. Der direkte Weg vom Start zum Ende ist die Gesamtkraft. Kommt die Kette wieder am Start an, herrscht Gleichgewicht."
+  },
+  {
+   "nr": 3,
+   "titel": "Die Richtungen sind unabhängig",
+   "text": "Was in x passiert, stört y nicht. Darum zerfällt jede verzwickte Lage in einfache Gleichungen: Summe aller x-Teile und Summe aller y-Teile."
+  },
+  {
+   "nr": 4,
+   "titel": "Die Achsen darfst du frei wählen",
+   "text": "Das Koordinatensystem ist nur das Lineal. Die Physik bleibt gleich, die Rechnung wird leichter, wenn möglichst viele Kräfte auf einer Achse liegen."
+  }
+ ],
+ "bereiche": [
+  {
+   "id": "kraefte",
+   "name": "Kräfte",
+   "icon": "🏗️",
+   "text": "Kraftvektoren, Gleichgewicht, Statik und Kraftfluss. Damit du siehst, wie Kräfte in Brücken, Kränen und Roboterarmen laufen.",
+   "stufen": [
+    {
+     "nr": 1,
+     "name": "Kräfte sehen und zusammensetzen",
+     "ziel": "Kräfte als Pfeile zerlegen und addieren, Gleichgewicht am geschlossenen Krafteck erkennen.",
+     "experimente": [
+      "k1",
+      "k2",
+      "k3",
+      "k4",
+      "k5"
+     ]
+    },
+    {
+     "nr": 2,
+     "name": "Freischneiden und Momente",
+     "ziel": "Das Statik-Werkzeug: Körper freischneiden, Momente verstehen, Lagerkräfte aus ΣF = 0 und ΣM = 0.",
+     "geplant": [
+      {
+       "titel": "Freikörperbild-Trainer"
+      },
+      {
+       "titel": "Hebel und Wippe"
+      },
+      {
+       "titel": "Balken auf zwei Lagern"
+      },
+      {
+       "titel": "Leiter an der Wand"
+      },
+      {
+       "titel": "Kippen und Schwerpunkt"
+      }
+     ]
+    },
+    {
+     "nr": 3,
+     "name": "Kraftfluss in Konstruktionen",
+     "ziel": "Zug und Druck in Fachwerken sehen, Haltemomente im Roboterarm, Biegung im Balken.",
+     "geplant": [
+      {
+       "titel": "Fachwerk-Brücke"
+      },
+      {
+       "titel": "Roboterarm hält eine Last"
+      },
+      {
+       "titel": "Flaschenzug"
+      },
+      {
+       "titel": "Was passiert im Balken?"
+      },
+      {
+       "titel": "Kette und Bogen"
+      }
+     ]
+    },
+    {
+     "nr": 4,
+     "name": "Wenn sich etwas bewegt",
+     "ziel": "Kraft ändert Bewegung: Newton, Wechselwirkung, Wurf, Kurvenfahrt, Arbeit.",
+     "geplant": [
+      {
+       "titel": "Wagen mit Kraft"
+      },
+      {
+       "titel": "Actio und Reactio"
+      },
+      {
+       "titel": "Wurf"
+      },
+      {
+       "titel": "Kurvenfahrt"
+      },
+      {
+       "titel": "Arbeit und Energie"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "elektronik",
+   "name": "Elektronik",
+   "icon": "⚡",
+   "text": "Schaltungen selbst bauen, Felder und Magnetismus sehen, Bauteile verstehen, die Zeit kennen oder schalten.",
+   "stufen": [
+    {
+     "nr": 1,
+     "name": "Strom und Spannung zum Anfassen",
+     "ziel": "Schaltungs-Baukasten: bauen, Strom fließen sehen, richtig messen.",
+     "geplant": [
+      {
+       "titel": "Schaltungs-Baukasten"
+      },
+      {
+       "titel": "Reihe und parallel"
+      },
+      {
+       "titel": "LED ohne Vorwiderstand"
+      },
+      {
+       "titel": "Richtig messen"
+      }
+     ]
+    },
+    {
+     "nr": 2,
+     "name": "Bauteile, die Zeit kennen oder schalten",
+     "ziel": "Kondensator, Spule, Diode und Transistor im Baukasten.",
+     "geplant": [
+      {
+       "titel": "Kondensator laden"
+      },
+      {
+       "titel": "Spule abschalten"
+      },
+      {
+       "titel": "Diode und Gleichrichter"
+      },
+      {
+       "titel": "Transistor als Schalter"
+      }
+     ]
+    },
+    {
+     "nr": 3,
+     "name": "Felder und Magnetismus",
+     "ziel": "Was passiert, wenn ein Magnetfeld auf Stoffe, Leiter und Spulen trifft.",
+     "geplant": [
+      {
+       "titel": "Elektrisches Feld"
+      },
+      {
+       "titel": "Magnetfeld um Draht und Spule"
+      },
+      {
+       "titel": "Stoffe im Magnetfeld"
+      },
+      {
+       "titel": "Lorentzkraft"
+      },
+      {
+       "titel": "Induktion"
+      },
+      {
+       "titel": "Motor von innen"
+      },
+      {
+       "titel": "Generator und Transformator"
+      }
+     ]
+    },
+    {
+     "nr": 4,
+     "name": "Signale und Sensoren",
+     "ziel": "Oszilloskop, Filter, Hall-Sensor, Encoder und Operationsverstärker.",
+     "geplant": [
+      {
+       "titel": "Oszilloskop und Filter"
+      },
+      {
+       "titel": "Hall-Sensor und Encoder"
+      },
+      {
+       "titel": "Operationsverstärker"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "experimente": [
+  {
+   "id": "k1",
+   "bereich": "kraefte",
+   "stufe": 1,
+   "sim": "kiste",
+   "titel": "Kiste am Seil",
+   "frage": "Du ziehst eine schwere Kiste an einem Seil über den Boden. Ziehst du am leichtesten waagerecht, leicht schräg nach oben oder steil nach oben?",
+   "vorhersage": {
+    "frage": "Bei welchem Zugwinkel brauchst du die wenigste Kraft, damit die Kiste losrutscht?",
+    "optionen": [
+     "Waagerecht, dann geht die ganze Kraft nach vorne",
+     "Leicht schräg nach oben, etwa 20 bis 30°",
+     "Steil nach oben, dann hebe ich die Kiste fast an"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Zieh den blauen Punkt am Seilende. Die Länge des Pfeils ist die Kraft. Achte auf die beiden gestrichelten Teile und auf die Kurve oben rechts: Sie zeigt, wie viel Kraft du bei jedem Winkel mindestens brauchst.",
+   "aufloesung": "Ein schräger Kraftpfeil wirkt wie **zwei Kräfte gleichzeitig**: ein waagerechter Teil `F_x = F · cos α`, der die Kiste nach vorne zieht, und ein senkrechter Teil `F_y = F · sin α`, der sie etwas anhebt.\n\nDas Anheben ist kein Verlust. Es drückt die Kiste weniger auf den Boden, der Andruck `F_N = G − F_y` sinkt, und damit sinkt die Reibung `μ · F_N`. Ein bisschen schräg ziehen kostet vorne kaum etwas (cos 20° = 0,94), spart aber viel Reibung. Zu steil verschenkt man dagegen den Vortrieb.\n\nDas Optimum liegt genau bei `tan α = μ`. Bei μ = 0,5 sind das etwa 27°.",
+   "einsichten": [
+    1,
+    3
+   ],
+   "formeln": [
+    "kraftzerlegung",
+    "haftreibung",
+    "gewichtskraft"
+   ],
+   "robotik": "Ein Roboter, der einen Wagen zieht, sollte die Deichsel leicht nach oben führen. Umgekehrt: Drückt ein Greifer schräg von oben auf einen Gegenstand, steigt die Reibung, und der Gegenstand rutscht schwerer weg.",
+   "alltag": [
+    "Schlitten oder Koffer zieht man instinktiv schräg nach oben.",
+    "Rasenmäher schieben: Der Griff zeigt schräg nach unten, darum drückt er das Gerät auf den Boden und schiebt sich schwerer als gezogen.",
+    "Abschleppseil: leicht nach oben gespannt."
+   ],
+   "aufgabe": {
+    "frage": "Eine Kiste wiegt 20 kg, die Haftreibungszahl ist μ = 0,5. Du ziehst waagerecht. Ab welcher Kraft rutscht sie los? (g = 9,81 m/s²)",
+    "antwort": 98.1,
+    "toleranz": 1.5,
+    "einheit": "N",
+    "loesung": "Gewicht `G = m · g = 20 · 9,81 = 196,2 N`. Waagerecht ziehen hebt nichts an, also `F_N = G`. Losrutschen ab `F = μ · F_N = 0,5 · 196,2 ≈ 98 N`."
+   }
+  },
+  {
+   "id": "k2",
+   "bereich": "kraefte",
+   "stufe": 1,
+   "sim": "zweiseile",
+   "titel": "Zwei Seile, ein Ring",
+   "frage": "Eine Wäscheleine trägt in der Mitte eine nasse Jeans. Warum reißt eine straff gespannte Leine eher als eine, die durchhängt?",
+   "vorhersage": {
+    "frage": "Die Jeans wiegt 10 N. Du spannst die Leine immer straffer, bis sie fast waagerecht ist. Was passiert mit der Kraft in der Leine?",
+    "optionen": [
+     "Sie bleibt bei 5 N pro Seite, die Last teilt sich nur auf",
+     "Sie wird kleiner, weil die Leine straffer trägt",
+     "Sie wird größer, bald viel größer als 10 N"
+    ],
+    "richtig": 2
+   },
+   "auftrag": "Zieh den Ring nach oben und unten, verschieb ihn seitlich und versetz die beiden Haken oben. Unten rechts siehst du dieselben drei Kräfte hintereinander gelegt.",
+   "aufloesung": "Am Ring greifen drei Kräfte an: die Last nach unten und die beiden Seilkräfte entlang der Seile. Ein Seil kann **nur ziehen, und nur in seiner Richtung**.\n\nDamit der Ring ruht, müssen die beiden Seile zusammen genau die Last nach oben halten. Hängt die Leine stark durch, zeigen die Seile steil nach oben, und jeder Pfeil trägt direkt mit. Ist die Leine fast waagerecht, zeigt nur noch ein winziger Teil jedes Seilpfeils nach oben. Damit dieser kleine Teil die ganze Last schafft, muss der ganze Pfeil riesig werden: `T = G / (2 · sin β)`. Bei β = 5° ist T fast sechsmal so groß wie die Last, bei 0° unendlich.\n\nDas Krafteck unten rechts zeigt es ohne Formel: Last, Seil links und Seil rechts hintereinander gelegt ergeben ein geschlossenes Dreieck. Je flacher die Seile, desto länger und spitzer wird das Dreieck.",
+   "einsichten": [
+    2,
+    3
+   ],
+   "formeln": [
+    "kraefte-gleichgewicht",
+    "kraftzerlegung"
+   ],
+   "robotik": "Seilzüge und Sehnen in Greifern: Läuft ein Seil fast gerade über eine Umlenkung, sind die Kräfte an der Achse riesig. Bei Kabeln, die zwischen zwei Punkten gespannt sind, nie ganz straff spannen.",
+   "alltag": [
+    "Hängematte: Zu straff aufgehängt reißt die Befestigung, mit Durchhang hält sie.",
+    "Hochspannungsleitungen hängen absichtlich durch.",
+    "Seilbahn und Slackline: riesige Kräfte an den Ankern."
+   ],
+   "aufgabe": {
+    "frage": "Eine Last von 100 N hängt in der Mitte eines Seils. Beide Seilhälften zeigen 10° über die Waagerechte. Wie groß ist die Kraft in jeder Seilhälfte?",
+    "antwort": 287.9,
+    "toleranz": 3,
+    "einheit": "N",
+    "loesung": "Jede Seilhälfte trägt mit ihrem senkrechten Teil `T · sin 10°`. Zusammen: `2 · T · sin 10° = 100 N`, also `T = 100 / (2 · 0,174) ≈ 288 N`. Fast dreimal die Last."
+   }
+  },
+  {
+   "id": "k3",
+   "bereich": "kraefte",
+   "stufe": 1,
+   "sim": "kraftring",
+   "titel": "Drei Kräfte am Ring",
+   "frage": "Drei Leute ziehen an einem Ring. Wann bleibt der Ring stehen, und wie erkennt man das ohne zu rechnen?",
+   "vorhersage": {
+    "frage": "Einer zieht mit 30 N nach rechts, einer mit 40 N nach oben. Wie stark muss der Dritte ziehen, damit der Ring stillsteht?",
+    "optionen": [
+     "70 N, er muss beide zusammen ausgleichen",
+     "50 N, schräg nach links unten",
+     "10 N, nur den Unterschied"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Zieh die Spitzen der drei Pfeile. Die Spitzen rasten auf 5 N ein. Rot ist die übrige Gesamtkraft, rechts siehst du die Pfeile hintereinander gelegt. Schaffst du es, dass der rote Pfeil verschwindet?",
+   "aufloesung": "Kräfte addiert man wie Wege: **Pfeil an Pfeil legen**. Der Weg vom Start zum Ende ist die Gesamtkraft, die Resultierende.\n\nDer Ring ruht genau dann, wenn die Kette der Pfeile **wieder am Start ankommt**. Das ist das geschlossene Krafteck, das wichtigste Bild der Statik. Fehlt ein Stück, ist genau dieses Stück der rote Pfeil, und der Ring würde in seine Richtung losgehen.\n\nRechnen geht genauso, nur getrennt nach Richtungen: alle x-Teile zusammen null, alle y-Teile zusammen null. Bei 30 N rechts und 40 N oben muss der dritte −30 N in x und −40 N in y liefern. Seine Länge ist `√(30² + 40²) = 50 N`. Nicht 70 N, weil die beiden Kräfte in verschiedene Richtungen zeigen und sich teilweise „überdecken“.",
+   "einsichten": [
+    2,
+    3
+   ],
+   "formeln": [
+    "kraefte-gleichgewicht",
+    "resultierende"
+   ],
+   "robotik": "Ein Roboter mit drei Rädern oder ein Quadrocopter mit vier Rotoren: Die Regelung sorgt dafür, dass die Summe aller Kraftpfeile genau die gewünschte Bewegung ergibt. Im Stillstand ist sie null.",
+   "alltag": [
+    "Tauziehen mit drei Mannschaften.",
+    "Eine Lampe, die an drei Drähten über der Straße hängt.",
+    "Zeltabspannung: Die Leinen ziehen in verschiedene Richtungen und halten den Mast im Gleichgewicht."
+   ],
+   "aufgabe": {
+    "frage": "F1 = 60 N zeigt nach rechts, F2 = 80 N nach unten. Wie groß muss F3 sein, damit Gleichgewicht herrscht?",
+    "antwort": 100,
+    "toleranz": 1,
+    "einheit": "N",
+    "loesung": "F3 muss −60 N in x und +80 N in y liefern. Länge: `√(60² + 80²) = √10 000 = 100 N`. Schräg nach links oben."
+   }
+  },
+  {
+   "id": "k4",
+   "bereich": "kraefte",
+   "stufe": 1,
+   "sim": "achsen",
+   "titel": "Achsen drehen",
+   "frage": "In der Statik legt man das Koordinatensystem oft schräg. Darf man das einfach, und warum macht man das?",
+   "vorhersage": {
+    "frage": "Du drehst das Koordinatensystem, die Kräfte bleiben, wie sie sind. Was passiert mit der Gesamtkraft auf den Klotz?",
+    "optionen": [
+     "Ihr Betrag ändert sich mit dem Winkel",
+     "Sie zeigt in eine andere Richtung",
+     "Sie bleibt gleich, nur ihre Zahlen x und y ändern sich"
+    ],
+    "richtig": 2
+   },
+   "auftrag": "Dreh die Achsen mit dem Regler oder zieh an der Spitze der x-Achse. Verändere die Seilkraft. Schau, wie sich die Zahlen in der Tabelle ändern und welche Zahl gleich bleibt.",
+   "aufloesung": "Ein Kraftpfeil existiert in der Welt, das Koordinatensystem ist nur das **Lineal, mit dem du ihn misst**. Drehst du das Lineal, misst du andere Zahlen für x und y, aber der Pfeil, seine Länge und die Summe aller Pfeile bleiben dieselben. Darum darfst du die Achsen frei wählen.\n\nGeschickt gewählt wird die Rechnung viel kürzer: Legst du x entlang der Schräge, liegen Seilkraft und Andruck jeweils genau auf einer Achse. Nur das Gewicht muss zerlegt werden. Statt sechs Zahlen hast du vier, und jede Gleichung enthält nur eine Unbekannte.\n\nFaustregel der Ingenieure: Achsen so legen, dass möglichst viele Kräfte und vor allem die Unbekannten auf einer Achse liegen.",
+   "einsichten": [
+    4,
+    3
+   ],
+   "formeln": [
+    "kraftzerlegung",
+    "hangabtrieb"
+   ],
+   "robotik": "Genau das ist tf2 in ROS 2: Dieselbe Kraft oder Position wird je nach Bedarf im Weltrahmen, im Roboterrahmen oder im Greiferrahmen ausgedrückt. Die Physik ändert sich nicht, nur die Zahlen. Die Drehung macht eine Drehmatrix.",
+   "alltag": [
+    "Wer eine Rampe baut, rechnet entlang der Rampe.",
+    "Kran mit schrägem Ausleger: Rechnung entlang des Auslegers.",
+    "Fahrrad am Hang: Kräfte entlang der Straße und senkrecht dazu."
+   ],
+   "aufgabe": {
+    "frage": "Eine Kraft von 50 N zeigt 30° über die x-Achse. Wie groß ist ihr x-Anteil?",
+    "antwort": 43.3,
+    "toleranz": 0.6,
+    "einheit": "N",
+    "loesung": "`F_x = F · cos 30° = 50 · 0,866 ≈ 43,3 N`. Der y-Anteil wäre `50 · sin 30° = 25 N`."
+   }
+  },
+  {
+   "id": "k5",
+   "bereich": "kraefte",
+   "stufe": 1,
+   "sim": "schiefe",
+   "titel": "Schiefe Ebene",
+   "frage": "Ein Klotz liegt auf einem Brett. Du hebst das Brett langsam an einer Seite an. Ab wann rutscht er, und hängt das von seinem Gewicht ab?",
+   "vorhersage": {
+    "frage": "Du machst den Klotz doppelt so schwer. Was passiert mit dem Winkel, ab dem er rutscht?",
+    "optionen": [
+     "Er rutscht schon bei flacherem Winkel, weil er schwerer ist",
+     "Der Winkel bleibt gleich",
+     "Er rutscht erst bei steilerem Winkel, weil er stärker angedrückt wird"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Stell die Neigung mit dem Regler oder zieh die obere Ecke der Rampe. Ändere Masse und Reibung. Rutscht der Klotz, fährt er los, mit „Klotz nach oben“ setzt du ihn zurück.",
+   "aufloesung": "Das Gewicht zeigt immer senkrecht nach unten. Auf der Schräge zerlegt man es in zwei Teile: den **Hangabtrieb** `F_H = G · sin α` entlang der Rampe, der den Klotz hinunterziehen will, und den **Andruck** `F_N = G · cos α` in die Rampe, der für Reibung sorgt.\n\nRutschen beginnt, wenn der Hangabtrieb die größte Reibung übersteigt: `G · sin α > μ · G · cos α`. Das G steht auf beiden Seiten und kürzt sich weg. Übrig bleibt `tan α > μ`. **Die Masse spielt keine Rolle**: Ein schwerer Klotz wird stärker hinuntergezogen, aber genauso viel stärker angedrückt.\n\nSo misst man μ ganz einfach: Brett anheben, Rutschwinkel ablesen, `μ = tan α`.",
+   "einsichten": [
+    4,
+    1
+   ],
+   "formeln": [
+    "hangabtrieb",
+    "haftreibung",
+    "gewichtskraft"
+   ],
+   "robotik": "Wie steil darf eine Rampe für einen Roboter sein? Die Räder können höchstens `μ · F_N` übertragen. Die Grenze ist wieder `tan α = μ`, egal wie schwer der Roboter ist. Gummireifen auf Beton (μ ≈ 0,8) schaffen rund 38°, auf nassen Fliesen deutlich weniger.",
+   "alltag": [
+    "Schnee rutscht vom Dach, sobald das Dach steiler ist als der Rutschwinkel.",
+    "Schüttgut bildet Kegel mit immer gleichem Böschungswinkel, egal wie groß der Haufen ist.",
+    "Autos am steilen, vereisten Hang rutschen, egal ob leer oder beladen."
+   ],
+   "aufgabe": {
+    "frage": "Die Haftreibungszahl zwischen Klotz und Brett ist μ = 0,3. Ab welchem Winkel rutscht der Klotz?",
+    "antwort": 16.7,
+    "toleranz": 0.4,
+    "einheit": "°",
+    "loesung": "Rutschen ab `tan α = μ = 0,3`. Also `α = arctan 0,3 ≈ 16,7°`."
+   }
+  }
+ ]
+}
