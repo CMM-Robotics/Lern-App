@@ -650,3 +650,28 @@ body.wp-zieht { overscroll-behavior: none; }
 .lab-neben-bild { flex: 1 1 150px; max-width: 220px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 6px 8px; }
 .lab-neben-titel { font-size: .75rem; color: var(--muted); margin-bottom: 2px; }
 .lab-neben-bild svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* Differentialgleichungen: Gleichung als Bedienfeld */
+.dgl-gl { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border-radius: 12px; background: var(--panel-2); font-size: 1.15rem; }
+.dgl-term { --c: var(--text); background: #0b1220; color: var(--c); border: 2px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 10px; padding: 6px 10px; font: inherit; font-weight: 700; cursor: pointer; min-height: 40px; }
+.dgl-term.dgl-links { border-style: dashed; }
+.dgl-term.fokus { border-color: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
+.dgl-term.aus { text-decoration: line-through; opacity: .45; }
+.dgl-hinweis { margin: 6px 2px; }
+.dgl-karte { background: var(--panel-2); border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; border-left: 3px solid var(--accent); }
+.dgl-karte[hidden] { display: none; }
+.dgl-karte-kopf { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.dgl-weg { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .9rem; }
+.dgl-weg input { width: 20px; height: 20px; }
+.dgl-knoepfe { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+.dgl-knoepfe .tab { flex: 1; min-height: 40px; }
+.dgl-lupe { background: var(--panel-2); border-radius: 12px; padding: 8px 12px; margin-bottom: 8px; }
+.dgl-lupe[hidden] { display: none; }
+.dgl-lupe-dt { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: center; font-size: .85rem; color: var(--muted); }
+.dgl-lupe-dt output { color: var(--text); font-weight: 700; justify-self: start; }
+.dgl-lupe-dt input { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
+.dgl-lupe .btn { margin: 6px 0; }
+.dgl-rechnung { line-height: 1.6; }
+.dgl-reiter { display: flex; gap: 6px; margin-bottom: 4px; }
+.dgl-reiter .tab[hidden] { display: none; }
+.dgl-bild svg { display: block; width: 100%; height: auto; }
+.lab-neben.dgl-neben { display: block; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 6px 8px; margin: 8px 0 2px; }

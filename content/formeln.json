@@ -2742,6 +2742,160 @@
    "themen": [
     "physik"
    ]
+  },
+  {
+   "id": "dgl-ruhelage",
+   "formel": "ẏ = 0 → Σ Glieder = 0",
+   "name": "Ruhelage einer Differentialgleichung",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "ẏ",
+     "name": "Änderung der Zustandsgröße pro Zeit",
+     "einheit": "je nach Größe"
+    },
+    {
+     "sym": "Σ",
+     "name": "Summe aller Glieder auf der rechten Seite",
+     "einheit": "je nach Bilanz"
+    }
+   ],
+   "kurz": "Wo sich nichts mehr ändert, müssen sich alle Ursachen aufheben. Daraus folgt der Endwert, ohne die Gleichung zu lösen.",
+   "warum": "Links steht Trägheit mal Änderung. Ist die Änderung null, ist die rechte Seite null. Beispiel Roboter: `0 = F − d·v` gibt `v∞ = F/d`. Stabil ist die Ruhe, wenn ein Glied gegen die Abweichung arbeitet.",
+   "vorstellen": "Ein Tank, bei dem genauso viel raus- wie reinläuft: Der Pegel steht.",
+   "beispiel": "Tasse: 0 = −(T − 20)/1,2 + 30 → T = 56 °C.",
+   "robotik": "Endtempo bei fester PWM, Endtemperatur eines Motors, Ruhelage eines Arms unter Last: immer zuerst so ausrechnen.",
+   "verwandt": [
+    {
+     "id": "kraefte-gleichgewicht",
+     "art": "analog"
+    },
+    {
+     "id": "newton",
+     "art": "folgt-aus"
+    }
+   ],
+   "themen": [
+    "physik",
+    "mathe"
+   ]
+  },
+  {
+   "id": "euler-schritt",
+   "formel": "y_neu = y + Δt · ẏ",
+   "name": "Euler-Schritt",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "y",
+     "name": "Zustandsgröße jetzt",
+     "einheit": "je nach Größe"
+    },
+    {
+     "sym": "Δt",
+     "name": "Zeitschritt",
+     "einheit": "s"
+    },
+    {
+     "sym": "ẏ",
+     "name": "Änderung aus der Gleichung, jetzt ausgerechnet",
+     "einheit": "Größe pro s"
+    }
+   ],
+   "kurz": "So rechnet eine Simulation: Änderung jetzt ausrechnen, mal Zeitschritt dazuzählen, wiederholen.",
+   "warum": "Die Differentialgleichung sagt nur, wie schnell sich etwas jetzt ändert. Für einen kleinen Schritt tut man so, als bliebe die Änderung gleich. Zu große Schritte schießen über das Ziel hinaus, darum nutzen Programme kleine Schritte oder bessere Verfahren (Runge-Kutta).",
+   "vorstellen": "Kilometerzähler: alle Sekunde das Tempo ablesen und aufaddieren.",
+   "beispiel": "v = 2 m/s, v̇ = 1 m/s², Δt = 0,1 s → v_neu = 2,1 m/s.",
+   "robotik": "Odometrie und jede Regelschleife im Mikrocontroller rechnen genau so, mit Δt = Takt der Schleife.",
+   "verwandt": [
+    {
+     "id": "dgl-ruhelage",
+     "art": "geschwister"
+    }
+   ],
+   "themen": [
+    "physik",
+    "mathe"
+   ]
+  },
+  {
+   "id": "luftwiderstand",
+   "formel": "F_L = c · v²",
+   "name": "Luftwiderstand",
+   "gebiet": "mechanik",
+   "rolle": "widerstand",
+   "groessen": [
+    {
+     "sym": "F_L",
+     "name": "Luftkraft gegen die Bewegung",
+     "einheit": "N"
+    },
+    {
+     "sym": "c",
+     "name": "Luftbeiwert, c = ½·ρ·c_w·A",
+     "einheit": "kg/m"
+    },
+    {
+     "sym": "v",
+     "name": "Tempo gegenüber der Luft",
+     "einheit": "m/s"
+    }
+   ],
+   "kurz": "Luft bremst mit dem Quadrat des Tempos: doppelt so schnell, vierfache Kraft.",
+   "warum": "Pro Sekunde wird doppelt so viel Luft verdrängt, und jedes Teilchen wird doppelt so stark beschleunigt. `c = ½·ρ·c_w·A` mit Luftdichte ρ ≈ 1,2 kg/m³, Formbeiwert c_w und Stirnfläche A.",
+   "vorstellen": "Hand aus dem Autofenster bei 50 und bei 100 km/h.",
+   "beispiel": "Mensch, c ≈ 0,25 kg/m, bei 50 m/s: 625 N, etwa sein Gewicht.",
+   "robotik": "Drohnen, schnelle Fahrzeuge. Leistung gegen Luft wächst mit v³.",
+   "verwandt": [
+    {
+     "id": "daempfer",
+     "art": "geschwister"
+    },
+    {
+     "id": "gewichtskraft",
+     "art": "geschwister"
+    }
+   ],
+   "themen": [
+    "physik"
+   ]
+  },
+  {
+   "id": "logistisches-wachstum",
+   "formel": "ẏ = r · y · (1 − y/K)",
+   "name": "Wachstum mit Grenze",
+   "gebiet": "mechanik",
+   "groessen": [
+    {
+     "sym": "y",
+     "name": "Bestand",
+     "einheit": "beliebig"
+    },
+    {
+     "sym": "r",
+     "name": "Wachstumsrate",
+     "einheit": "1/s"
+    },
+    {
+     "sym": "K",
+     "name": "Grenze, Kapazität",
+     "einheit": "wie y"
+    }
+   ],
+   "kurz": "Erst wächst es exponentiell, dann bremst der Platzmangel, und es bleibt bei K stehen. S-Kurve.",
+   "warum": "Ausmultipliziert `r·y − r·y²/K`: ein Wachstumsglied und ein Bremsglied, das mit y² wächst. Ruhe bei 0 (instabil) und bei K (stabil).",
+   "vorstellen": "Bakterien in einer Schale, ein Gerücht in einer Schule.",
+   "beispiel": "r = 1/h, K = 100, y = 50 → ẏ = 25 pro h, am schnellsten.",
+   "robotik": "Sättigung in Reglern und Akkus, Lernkurven beim Training von Modellen.",
+   "verwandt": [
+    {
+     "id": "dgl-ruhelage",
+     "art": "spezialfall"
+    }
+   ],
+   "themen": [
+    "mathe"
+   ]
   }
  ]
 }

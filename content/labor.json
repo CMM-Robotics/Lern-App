@@ -1,6 +1,6 @@
 {
  "stand": "2026-12-19",
- "hinweis": "Entdecker-Labor (labor.js). bereiche: Lernpfad mit Stufen. Eine Stufe hat entweder experimente (IDs, fertig) oder geplant (nur Titel). experimente: sim = Simulationstyp in labor.js, vorhersage.richtig = Index der richtigen Option, einsichten = Nummern aus einsichten, formeln = IDs aus formeln.json. Allgemeines Physikwissen, keine Vorlesungsinhalte.",
+ "hinweis": "Entdecker-Labor (labor.js). bereiche: Lernpfad mit Stufen. Eine Stufe hat entweder experimente (IDs, fertig) oder geplant (nur Titel). experimente: sim = Simulationstyp in labor.js, vorhersage.richtig = Index der richtigen Option, einsichten = Nummern aus einsichten, formeln = IDs aus formeln.json. Allgemeines Physikwissen, keine Vorlesungsinhalte. Bereich dgl: experiment.dgl = Modell in dgl.js, terme = Texte je Glied (_links = linke Seite), regler = zusätzliche Regler aus dem Modell. Ein Bereich kann eigene einsichten und ein rezept haben.",
  "einsichten": [
   {
    "nr": 1,
@@ -195,6 +195,140 @@
       },
       {
        "titel": "Operationsverstärker"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "dgl",
+   "name": "Veränderung",
+   "icon": "〰️",
+   "text": "Differentialgleichungen zum Anfassen: Jedes Glied antippen, weglassen, verstellen. Sehen, warum sich Werte einpendeln, aufschaukeln oder davonlaufen.",
+   "einsichtenTitel": "Drei Sätze, die in jeder Gleichung stecken",
+   "einsichten": [
+    {
+     "nr": 1,
+     "titel": "Änderung = Zufluss − Abfluss",
+     "text": "Jede Differentialgleichung ist eine Bilanz. Links steht, wie schnell sich etwas ändert, rechts stehen alle Ursachen mit Vorzeichen. Bei Bewegung sind die Ursachen die Kraftpfeile: m·v̇ = Summe der Kräfte."
+    },
+    {
+     "nr": 2,
+     "titel": "Ruhe heißt: Änderung null",
+     "text": "Die Ruhelage findest du, ohne etwas zu lösen. Setz die Änderung auf null, dann müssen sich die Glieder rechts gegenseitig aufheben. Daraus folgt der Endwert."
+    },
+    {
+     "nr": 3,
+     "titel": "Ein Glied gegen die Abweichung macht Ruhe stabil",
+     "text": "Wächst ein Glied mit der Abweichung und zeigt gegen sie (Bremse, Abfluss, Wärmeverlust), wird die Änderung immer kleiner, je näher der Wert dem Ziel kommt. Darum pendelt er sich ein. Fehlt so ein Glied, läuft der Wert davon."
+    }
+   ],
+   "rezeptTitel": "Selbst aufstellen: das Rezept",
+   "rezept": [
+    {
+     "titel": "Was ändert sich?",
+     "text": "Eine Zustandsgröße wählen: Tempo v, Ort x, Füllstand h, Spannung U, Temperatur T, Winkel θ."
+    },
+    {
+     "titel": "Was gehört dazu?",
+     "text": "Das System abgrenzen und freischneiden, wie im Kräfte-Labor. Alles, was von außen wirkt, wird ein Glied."
+    },
+    {
+     "titel": "Bilanz hinschreiben",
+     "text": "Trägheit mal Änderung = Summe aller Ursachen. Bei Bewegung m·v̇ = ΣF, beim Tank A·ḣ = Zufluss − Abfluss."
+    },
+    {
+     "titel": "Jedes Glied mit einem Gesetz füllen",
+     "text": "Dämpfer d·v, Feder k·x, Rohr h/R, Ohm U/R, Wärme ΔT/R_th, Luft c·v². Das Vorzeichen sagt die Richtung."
+    },
+    {
+     "titel": "Prüfen",
+     "text": "Haben alle Glieder dieselbe Einheit? Arbeitet das bremsende Glied gegen die Abweichung? Was passiert, wenn ein Beiwert null oder riesig wird? Ist die Ruhelage plausibel?"
+    },
+    {
+     "titel": "Laufen lassen und deuten",
+     "text": "Endwert aus Änderung = 0, Zeitkonstante τ = Trägheit / Bremsbeiwert. Nach τ sind 63 % geschafft, nach 5 τ ist es fertig."
+    }
+   ],
+   "stufen": [
+    {
+     "nr": 0,
+     "name": "Was ist eine Änderung?",
+     "ziel": "Ableitung als Tacho, Gleichung als Regel für den nächsten Augenblick.",
+     "experimente": [
+      "d0",
+      "d1"
+     ]
+    },
+    {
+     "nr": 1,
+     "name": "Ein Speicher, ein Ausgleich",
+     "ziel": "Gleichungen erster Ordnung: Warum sich Werte einpendeln, was die Zeitkonstante ist, wie die Kraftpfeile die Gleichung bilden.",
+     "experimente": [
+      "d2",
+      "d3",
+      "d4",
+      "d5",
+      "d6"
+     ]
+    },
+    {
+     "nr": 2,
+     "name": "Trägheit plus Rückstellung: Schwingen",
+     "ziel": "Gleichungen zweiter Ordnung, Überschwingen und Dämpfung.",
+     "geplant": [
+      {
+       "titel": "Wagen an der Feder"
+      },
+      {
+       "titel": "Mit Stoßdämpfer"
+      },
+      {
+       "titel": "Hängende Masse"
+      },
+      {
+       "titel": "Pendel"
+      },
+      {
+       "titel": "Schwingkreis"
+      }
+     ]
+    },
+    {
+     "nr": 3,
+     "name": "Antrieb von außen und Regeln",
+     "ziel": "Resonanz, Regler als künstliche Feder und Dämpfer, gekoppelte Gleichungen.",
+     "geplant": [
+      {
+       "titel": "Resonanz"
+      },
+      {
+       "titel": "Gelenk mit PD-Regler"
+      },
+      {
+       "titel": "Arm unter Schwerkraft"
+      },
+      {
+       "titel": "Gleichstrommotor"
+      },
+      {
+       "titel": "Wurf mit Luftwiderstand"
+      }
+     ]
+    },
+    {
+     "nr": 4,
+     "name": "Selbst aufstellen",
+     "ziel": "Aus einer Szene selbst die Gleichung bauen, frei kombinieren, Kennzahlen ablesen.",
+     "geplant": [
+      {
+       "titel": "Aufstell-Trainer"
+      },
+      {
+       "titel": "DGL-Werkstatt"
+      },
+      {
+       "titel": "Kennzahlen statt Formeln"
       }
      ]
     }
@@ -402,6 +536,409 @@
     "toleranz": 0.4,
     "einheit": "°",
     "loesung": "Rutschen ab `tan α = μ = 0,3`. Also `α = arctan 0,3 ≈ 16,7°`."
+   }
+  },
+  {
+   "id": "d0",
+   "bereich": "dgl",
+   "stufe": 0,
+   "dgl": "tacho",
+   "titel": "Tacho und Kilometerzähler",
+   "frage": "Ein Auto fährt, du siehst nur den Tacho. Kannst du daraus sagen, wo es nach 20 Sekunden ist?",
+   "vorhersage": {
+    "frage": "Was brauchst du außer dem Tacho, um den Ort zu kennen?",
+    "optionen": [
+     "Nichts, der Tacho reicht",
+     "Den Startpunkt und den Tacho über die ganze Zeit",
+     "Nur die Endgeschwindigkeit"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Drück Start und zieh dann die Tachonadel. Schau unten im Verlauf, wie die Wegkurve steiler und flacher wird. Probier auch 0 und rückwärts.",
+   "aufloesung": "Der Tacho zeigt die **Änderung** des Ortes: `ẋ = v`. Der Punkt über dem x heißt „Ableitung nach der Zeit“ und bedeutet nichts anderes als „so viel kommt pro Sekunde dazu“.\n\nDas ist schon eine Differentialgleichung. Sie sagt nicht, **wo** das Auto ist, sondern **wie sich der Ort ändert**. Den Ort bekommst du nur, wenn du vom Startpunkt aus Schritt für Schritt aufaddierst. Genau das macht der Kilometerzähler, und genau das macht jede Simulation.\n\nIm Verlauf ist der Tacho die **Steigung** der Kurve: schneller = steiler, Stillstand = waagerecht, rückwärts = fallend.\n\nProbier die Zeitlupe: Jeder Schritt rechnet `x_neu = x + Δt · v`.",
+   "einsichten": [
+    1
+   ],
+   "formeln": [
+    "euler-schritt"
+   ],
+   "robotik": "Odometrie ist genau das: Der Roboter kennt aus den Rad-Encodern nur sein Tempo und addiert es Schritt für Schritt zum Ort auf. Kleine Fehler im Tempo summieren sich, darum driftet die Position mit der Zeit.",
+   "alltag": [
+    "Kilometerzähler im Auto",
+    "Kontostand: Einnahmen pro Monat sind die Änderung",
+    "Wasseruhr"
+   ],
+   "aufgabe": {
+    "frage": "Ein Roboter fährt 4 s lang mit 0,5 m/s und dann 6 s lang mit 0,2 m/s. Wie weit ist er gekommen?",
+    "antwort": 3.2,
+    "toleranz": 0.05,
+    "einheit": "m",
+    "loesung": "Jeder Abschnitt: Weg = Tempo · Zeit. `0,5 · 4 = 2 m` und `0,2 · 6 = 1,2 m`, zusammen **3,2 m**. Das ist die Fläche unter der Tacho-Kurve."
+   },
+   "terme": {
+    "_links": {
+     "titel": "ẋ: die Änderung des Ortes",
+     "text": "Der Punkt heißt **Ableitung nach der Zeit**: um wie viel sich x pro Sekunde ändert. Links steht immer die Änderung, rechts steht, was sie verursacht."
+    },
+    "tacho": {
+     "titel": "Der Tacho",
+     "text": "Das Tempo **ist** die Änderung des Ortes. Mehr Tempo, steilere Wegkurve. Lässt du dieses Glied weg, ändert sich nichts mehr, das Auto steht.",
+     "formel": "euler-schritt"
+    }
+   }
+  },
+  {
+   "id": "d1",
+   "bereich": "dgl",
+   "stufe": 0,
+   "dgl": "wachstum",
+   "titel": "Pfeilchenfeld: Wachstum mit Grenze",
+   "frage": "Bakterien in einer Schale vermehren sich, aber der Platz ist begrenzt. Wie sieht die Kurve aus?",
+   "vorhersage": {
+    "frage": "Du startest mit 5 % Bewuchs. Was passiert langfristig?",
+    "optionen": [
+     "Es wächst immer schneller, ohne Ende",
+     "Es wächst erst schnell, dann langsamer und bleibt bei der Grenze stehen",
+     "Es wächst bis zur Grenze, schießt darüber hinaus und schwingt"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Das Spielfeld ist das Pfeilchenfeld. Tipp irgendwo hinein oder zieh den Startpunkt links: Die Lösung startet dort und folgt den Pfeilchen. Probier Startwerte über der Grenze und genau 0.",
+   "aufloesung": "Die Gleichung `ẏ = r·y − r·y²/K` hat zwei Glieder: **Wachsen** (je mehr da sind, desto mehr kommen dazu) und **Bremse** (je voller, desto mehr Platzmangel).\n\nDie Gleichung legt an **jedem Punkt** eine Steigung fest. Das sind die Pfeilchen. Eine Lösung ist eine Kurve, die überall den Pfeilchen folgt. Wo du startest, entscheidet, welche Kurve es wird.\n\nRuhe gibt es dort, wo die Pfeilchen waagerecht sind: `ẏ = 0`. Das passiert bei `y = 0` und bei `y = K`. Aber nur `K` ist **stabil**: Bist du etwas darunter, zeigen die Pfeilchen nach oben, bist du darüber, nach unten. Bei 0 dagegen schubst jede Kleinigkeit den Wert weg.\n\nWarum es nicht überschwingt: Eine Gleichung erster Ordnung hat kein Gedächtnis für Schwung. Die Änderung hängt nur vom jetzigen Wert ab, und an der Grenze ist sie null. Überschwingen braucht Trägheit, das kommt in Stufe 2.",
+   "einsichten": [
+    2,
+    3
+   ],
+   "formeln": [
+    "logistisches-wachstum",
+    "dgl-ruhelage"
+   ],
+   "robotik": "Akkus laden ähnlich: Erst schnell, dann bremst die Ladeelektronik kurz vor voll. Auch ein Regler mit Sättigung zeigt diese S-Kurve.",
+   "alltag": [
+    "Ein Gerücht verbreitet sich, bis es alle kennen",
+    "Neue App: erst wenige Nutzer, dann ein Sprung, dann Sättigung",
+    "Hefe im Teig"
+   ],
+   "aufgabe": {
+    "frage": "Bei r = 1 /h und K = 100 %: Wie stark wächst der Bewuchs pro Stunde, wenn gerade 50 % erreicht sind?",
+    "antwort": 25,
+    "toleranz": 0.5,
+    "einheit": "%/h",
+    "loesung": "`ẏ = r·y − r·y²/K = 1·50 − 1·2500/100 = 50 − 25 = 25 %/h`. Bei der Hälfte der Grenze ist das Wachstum am schnellsten."
+   },
+   "terme": {
+    "_links": {
+     "titel": "ẏ: wie schnell sich der Bewuchs ändert",
+     "text": "Hier gibt es keine Trägheit, die Änderung folgt sofort aus dem jetzigen Wert."
+    },
+    "wachsen": {
+     "titel": "Wachsen",
+     "text": "Je mehr Bakterien da sind, desto mehr teilen sich. Allein ergibt das eine Kurve, die immer steiler wird. Lass die Bremse weg und schau, was passiert.",
+     "formel": "logistisches-wachstum"
+    },
+    "bremse": {
+     "titel": "Bremse durch Platzmangel",
+     "text": "Wächst mit y², also überproportional. Bei wenig Bewuchs fast null, an der Grenze K genauso groß wie das Wachsen. Dort heben sich beide auf.",
+     "formel": "dgl-ruhelage"
+    }
+   }
+  },
+  {
+   "id": "d2",
+   "bereich": "dgl",
+   "stufe": 1,
+   "dgl": "anfahren",
+   "titel": "Roboter fährt an",
+   "frage": "Ein Roboter schiebt mit konstanter Motorkraft los. Rollwiderstand und Getriebe bremsen umso stärker, je schneller er ist. Wird er immer schneller?",
+   "vorhersage": {
+    "frage": "Was passiert mit dem Tempo, wenn der Motor gleich stark weiterschiebt?",
+    "optionen": [
+     "Es wächst gleichmäßig immer weiter",
+     "Es steigt erst schnell, dann langsamer und bleibt bei einem Endtempo",
+     "Es steigt bis zu einem Höchstwert und fällt dann wieder"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Drück Start. Schau auf die Pfeile: Der grüne Motorpfeil bleibt gleich, der rote Bremspfeil wächst mit dem Tempo. Zieh die Spitze des Motorpfeils, um die Kraft zu ändern. Tipp die Glieder in der Gleichung an.",
+   "aufloesung": "Das ist das Freikörperbild aus dem Kräfte-Labor, nur mit Bewegung. Newton sagt: **Masse mal Änderung des Tempos = Summe der Kräfte**.\n\n`m·v̇ = F − d·v`\n\nDie Bremse `d·v` hängt vom Tempo ab. Am Anfang ist sie null, der ganze Motor beschleunigt. Je schneller, desto länger der rote Pfeil, desto kleiner der Rest `Σ`, desto langsamer wird es schneller.\n\n**Ruhe** heißt `v̇ = 0`, also `F = d·v`. Daraus folgt das Endtempo `v∞ = F/d`, ohne etwas zu lösen.\n\nWie schnell es dorthin geht, sagt die **Zeitkonstante** `τ = m/d`: schwer und wenig Bremse = träge. Nach τ sind 63 % geschafft, nach 5 τ ist es praktisch fertig. Die Lösung ist `v(t) = v∞ · (1 − e^(−t/τ))`.\n\nProbier „Zu schnell“: Dann ist der Bremspfeil länger als der Motor, Σ zeigt nach hinten, und er wird langsamer bis zum selben Endtempo. Von beiden Seiten derselbe Zielwert, das ist Stabilität.",
+   "einsichten": [
+    1,
+    2,
+    3
+   ],
+   "formeln": [
+    "newton",
+    "daempfer",
+    "ausroll-zeitkonstante",
+    "dgl-ruhelage"
+   ],
+   "robotik": "Darum hat jeder Fahrroboter bei fester PWM ein festes Endtempo. Ein Geschwindigkeitsregler stellt F so nach, dass v∞ = F/d genau das Wunschtempo ist. τ = m/d sagt, wie schnell er auf Sprünge reagieren kann.",
+   "alltag": [
+    "Fahrrad: gleich stark treten, irgendwann wird man nicht mehr schneller",
+    "Boot mit Außenborder",
+    "Kugel fällt in Honig"
+   ],
+   "aufgabe": {
+    "frage": "Roboter mit m = 30 kg, Motorkraft F = 45 N, Bremsbeiwert d = 15 N·s/m. Wie groß ist das Endtempo?",
+    "antwort": 3,
+    "toleranz": 0.05,
+    "einheit": "m/s",
+    "loesung": "Ruhe: `v̇ = 0`, also `F = d·v∞`. `v∞ = F/d = 45/15 = 3 m/s`. Die Masse spielt fürs Endtempo keine Rolle, nur für die Zeit dahin: `τ = 30/15 = 2 s`."
+   },
+   "terme": {
+    "_links": {
+     "titel": "m·v̇: Trägheit mal Änderung",
+     "text": "Newton: Masse mal Beschleunigung. Die Masse entscheidet, wie stark der Rest der Kräfte das Tempo ändert. Mehr Masse, gleiche Kräfte: Er braucht länger, kommt aber beim selben Endtempo an.",
+     "formel": "newton"
+    },
+    "motor": {
+     "titel": "Motorkraft",
+     "text": "Zieht immer gleich stark nach vorne, egal wie schnell. Ohne Motor rollt der Roboter aus: Das Tempo fällt mit derselben e-Kurve auf null.",
+     "formel": "newton"
+    },
+    "bremse": {
+     "titel": "Bremse, wächst mit dem Tempo",
+     "text": "Rollwiderstand, Getriebe, Luft bei kleinem Tempo: doppelt so schnell, doppelt so viel Bremse. **Dieses Glied sorgt fürs Einpendeln.** Lass es weg: Dann gibt es kein Endtempo, er wird gleichmäßig immer schneller.",
+     "formel": "daempfer"
+    }
+   }
+  },
+  {
+   "id": "d3",
+   "bereich": "dgl",
+   "stufe": 1,
+   "dgl": "tank",
+   "titel": "Tank mit Zu- und Abfluss",
+   "frage": "In einen Tank läuft gleichmäßig Wasser, unten fließt es durch ein dünnes Rohr wieder ab. Läuft er irgendwann über?",
+   "vorhersage": {
+    "frage": "Was passiert mit dem Füllstand?",
+    "optionen": [
+     "Er steigt, bis der Tank überläuft",
+     "Er steigt und bleibt bei einer bestimmten Höhe stehen",
+     "Er steigt und sinkt abwechselnd"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Drück Start. Zieh am Wasserspiegel, um den Füllstand zu verstellen, und schau, wohin er zurückläuft. Tipp −h/R an und lass den Abfluss weg.",
+   "aufloesung": "Die Bilanz ist die einfachste Form einer Differentialgleichung: **Was reinkommt minus was rausgeht, ändert den Inhalt.**\n\n`A·ḣ = q − h/R`\n\nDer Abfluss hängt vom Füllstand ab: Mehr Wasser drückt stärker auf das Rohr. Steigt der Spiegel, steigt der Abfluss, bis er so groß ist wie der Zufluss. Dann ändert sich nichts mehr: `h∞ = q·R`.\n\nDie Grundfläche `A` ist hier die Trägheit: Ein breiter Tank ändert seinen Pegel langsamer, kommt aber bei derselben Höhe an. `τ = A·R`.\n\nVergleich mit dem Roboter: `m ↔ A`, `F ↔ q`, `d ↔ 1/R`. Dieselbe Gleichung, ein anderes Gebiet.",
+   "einsichten": [
+    1,
+    2,
+    3
+   ],
+   "formeln": [
+    "kontinuitaet",
+    "rohrwiderstand",
+    "dgl-ruhelage"
+   ],
+   "robotik": "Ein Puffer in der Software (Warteschlange für Sensordaten) verhält sich genauso: Kommen Daten schneller als sie verarbeitet werden, wächst er, bis Abarbeiten und Ankommen gleich schnell sind, oder er läuft über.",
+   "alltag": [
+    "Badewanne mit offenem Abfluss",
+    "Stau vor einer Baustelle",
+    "Kontostand mit festem Gehalt und prozentualen Ausgaben"
+   ],
+   "aufgabe": {
+    "frage": "Zufluss 15 l/s, Rohrwiderstand R = 0,06 m pro l/s. Wie hoch steht das Wasser am Ende?",
+    "antwort": 0.9,
+    "toleranz": 0.02,
+    "einheit": "m",
+    "loesung": "Ruhe: Zufluss = Abfluss, `q = h/R`. `h∞ = q·R = 15 · 0,06 = 0,9 m`."
+   },
+   "terme": {
+    "_links": {
+     "titel": "A·ḣ: Fläche mal Änderung des Pegels",
+     "text": "So viel Wasser kommt pro Sekunde netto dazu. Die Grundfläche A ist die Trägheit: Bei großer Fläche hebt dieselbe Wassermenge den Pegel weniger.",
+     "formel": "kontinuitaet"
+    },
+    "zu": {
+     "titel": "Zufluss",
+     "text": "Läuft gleichmäßig, egal wie voll der Tank ist. Dreh ihn zu, und der Tank leert sich mit einer e-Kurve.",
+     "formel": "kontinuitaet"
+    },
+    "ab": {
+     "titel": "Abfluss, wächst mit dem Füllstand",
+     "text": "Je höher das Wasser, desto mehr Druck am Rohr, desto mehr fließt ab (bei einem dünnen Rohr ungefähr proportional). **Das ist das Glied gegen die Abweichung.** Ohne Abfluss läuft der Tank über.",
+     "formel": "rohrwiderstand"
+    }
+   }
+  },
+  {
+   "id": "d4",
+   "bereich": "dgl",
+   "stufe": 1,
+   "dgl": "kondensator",
+   "titel": "Kondensator laden",
+   "frage": "Ein Kondensator wird über einen Widerstand an eine Batterie gehängt. Warum lädt er nicht gleichmäßig?",
+   "vorhersage": {
+    "frage": "Wann fließt der meiste Strom?",
+    "optionen": [
+     "Am Anfang, wenn der Kondensator leer ist",
+     "In der Mitte des Ladens",
+     "Am Ende, kurz bevor er voll ist"
+    ],
+    "richtig": 0
+   },
+   "auftrag": "Drück Start und schau auf die Pfeile am Draht: Grün drückt die Quelle, Rot drückt der Kondensator mit seiner eigenen Spannung zurück. Probier „Entladen“ und tipp die Glieder an.",
+   "aufloesung": "Der Kondensator ist ein Speicher für Ladung, der Strom füllt ihn: `C·U̇ = I`. Der Strom wird durch den Widerstand begrenzt, und zwar vom **Unterschied** der Spannungen: `I = (U₀ − U)/R`.\n\nAufgeteilt in zwei Glieder: `C·U̇ = U₀/R − U/R`. Die Quelle drückt immer gleich, aber der Kondensator drückt mit seiner eigenen, wachsenden Spannung dagegen. Je voller, desto weniger Rest, desto langsamer.\n\nRuhe bei `U = U₀`, dann fließt kein Strom mehr. `τ = R·C`: nach 1 τ 63 %, nach 5 τ voll.\n\nDas ist wieder der Roboter: Quelle ↔ Motor, Gegenspannung ↔ Bremse, Kapazität ↔ Masse. Im Reiter Naturgesetze steht das als Muster „Ausgleich“.",
+   "einsichten": [
+    1,
+    2,
+    3
+   ],
+   "formeln": [
+    "kondensator",
+    "zeitkonstante",
+    "ohm"
+   ],
+   "robotik": "RC-Glied als Entprellung eines Tasters, Tiefpass vor dem ADC, Einschaltverzögerung. Und: Der Ladestrom ist am Anfang am größten, darum brauchen große Kondensatoren an Motortreibern einen Einschaltstrombegrenzer.",
+   "alltag": [
+    "Blitz an der Kamera lädt mit Pfeifton, der immer höher wird",
+    "Ein Fahrradlicht mit Standlicht leuchtet nach und wird langsam dunkler",
+    "Akku-Ladegerät in der letzten Phase"
+   ],
+   "aufgabe": {
+    "frage": "R = 20 kΩ, C = 50 µF. Nach welcher Zeit ist der Kondensator zu 63 % geladen?",
+    "antwort": 1,
+    "toleranz": 0.02,
+    "einheit": "s",
+    "loesung": "Nach einer Zeitkonstante: `τ = R·C = 20 000 Ω · 0,000 05 F = 1 s`."
+   },
+   "terme": {
+    "_links": {
+     "titel": "C·U̇: so viel Ladung kommt pro Sekunde dazu",
+     "text": "Das ist genau der Strom. Die Kapazität ist die Trägheit: Ein großer Kondensator braucht mehr Ladung für dieselbe Spannung.",
+     "formel": "kondensator"
+    },
+    "quelle": {
+     "titel": "Antrieb von der Quelle",
+     "text": "Die Batterie drückt immer gleich stark Strom durch den Widerstand. Ohne Quelle entlädt sich der Kondensator über den Widerstand.",
+     "formel": "ohm"
+    },
+    "gegen": {
+     "titel": "Gegendruck des Kondensators",
+     "text": "Seine eigene Spannung drückt gegen die Quelle. Je voller, desto stärker. **Darum wird das Laden immer langsamer.** Lass das Glied weg: Dann lädt er gleichmäßig wie aus einer Stromquelle und hört nie auf.",
+     "formel": "zeitkonstante"
+    }
+   }
+  },
+  {
+   "id": "d5",
+   "bereich": "dgl",
+   "stufe": 1,
+   "dgl": "tasse",
+   "titel": "Tasse kühlt ab",
+   "frage": "Kaffee mit 85 °C steht im Raum. Kühlt er gleichmäßig ab, jede Minute gleich viel?",
+   "vorhersage": {
+    "frage": "Wie sieht die Abkühlung aus?",
+    "optionen": [
+     "Gleichmäßig, eine gerade Linie bis Raumtemperatur",
+     "Erst schnell, dann immer langsamer, nähert sich der Raumtemperatur",
+     "Erst langsam, dann schnell"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Drück Start. Zieh am Thermometer, um die Temperatur zu setzen. Probier „Deckel drauf“ und „Warmhalteplatte“: Wo landet die Temperatur jetzt?",
+   "aufloesung": "Wärme fließt vom Warmen zum Kalten, und zwar umso stärker, je größer der Unterschied: `Φ = (T − T_R)/R_th`. Das ist das Ohmsche Gesetz für Wärme.\n\nBilanz: `C_th·Ṫ = −(T − T_R)/R_th + P`.\n\nHeiß ist der Unterschied groß, es kühlt schnell. Nahe der Raumtemperatur ist kaum noch Unterschied da, es wird immer langsamer. Ruhe ohne Platte bei `T = T_R`.\n\nMit Warmhalteplatte kommt ein Glied dazu, das immer gleich heizt. Die Ruhelage verschiebt sich: Verlust = Heizung, also `T∞ = T_R + P·R_th`. **Ein konstantes Glied verschiebt nur das Ziel, nicht die Art der Kurve.**\n\nDer Deckel macht `R_th` größer: Die Tasse kühlt langsamer (größeres τ), landet aber ohne Platte bei derselben Temperatur.",
+   "einsichten": [
+    1,
+    2,
+    3
+   ],
+   "formeln": [
+    "waermewiderstand",
+    "waerme-zeitkonstante",
+    "waermebilanz"
+   ],
+   "robotik": "Motor- und Treibererwärmung: Die Verlustleistung heizt wie die Platte, der Kühlkörper ist R_th. Die Endtemperatur ist T_Raum + P·R_th. Mit τ weißt du, wie lange ein Motor überlastet laufen darf, bevor er zu heiß wird.",
+   "alltag": [
+    "Auto in der Sonne wird nicht unendlich heiß",
+    "Heizung und Thermostat",
+    "Ein Prozessor unter Last"
+   ],
+   "aufgabe": {
+    "frage": "Ein Motortreiber verliert 6 W, sein Kühlkörper hat R_th = 5 K/W, der Raum hat 25 °C. Wie warm wird er am Ende?",
+    "antwort": 55,
+    "toleranz": 0.5,
+    "einheit": "°C",
+    "loesung": "Ruhe: Heizen = Verlust, `P = (T − T_R)/R_th`. `T∞ = T_R + P·R_th = 25 + 6·5 = 55 °C`."
+   },
+   "terme": {
+    "_links": {
+     "titel": "C_th·Ṫ: Wärmemenge pro Sekunde",
+     "text": "Die Wärmekapazität ist die Trägheit: Viel Wasser braucht viel Wärme für ein Grad. Eine volle Kanne kühlt langsamer als eine halbe Tasse.",
+     "formel": "waermebilanz"
+    },
+    "ab": {
+     "titel": "Wärmeverlust an den Raum",
+     "text": "Hängt vom Unterschied zur Raumtemperatur ab. **Das Glied gegen die Abweichung:** Ist der Kaffee kälter als der Raum, dreht das Vorzeichen, und er wird wärmer. Ohne dieses Glied bleibt die Temperatur ewig (perfekte Thermoskanne).",
+     "formel": "waermewiderstand",
+     "regler": [
+      "TR"
+     ]
+    },
+    "platte": {
+     "titel": "Warmhalteplatte",
+     "text": "Heizt immer gleich, egal wie warm. Verschiebt die Ruhelage nach oben. Ohne Verlust-Glied würde die Platte den Kaffee immer weiter aufheizen.",
+     "formel": "waermebilanz"
+    }
+   }
+  },
+  {
+   "id": "d6",
+   "bereich": "dgl",
+   "stufe": 1,
+   "dgl": "fallschirm",
+   "titel": "Fallschirm",
+   "frage": "Ein Fallschirmspringer springt ab. Wird er immer schneller, bis er aufkommt?",
+   "vorhersage": {
+    "frage": "Was passiert, wenn er den Schirm bei vollem Tempo öffnet?",
+    "optionen": [
+     "Er wird langsam langsamer, über viele Sekunden",
+     "Er wird schlagartig langsamer und pendelt sich bei einem kleinen Tempo ein",
+     "Er wird kurz nach oben gerissen und fällt dann wieder"
+    ],
+    "richtig": 1
+   },
+   "auftrag": "Drück Start und warte, bis er sein Endtempo hat. Dann tipp „Schirm auf bei vollem Tempo“. Schau auf die Pfeile und die Bilanz.",
+   "aufloesung": "Zwei Kräfte: Gewicht nach unten, Luft nach oben. Die Luftkraft wächst mit dem **Quadrat** des Tempos: `c·v²`.\n\n`m·v̇ = m·g − c·v²`\n\nAuch hier gibt es ein Endtempo, wenn Luft = Gewicht: `v∞ = √(m·g/c)`. Ohne Schirm etwa 200 km/h, mit Schirm etwa 18 km/h.\n\nÖffnet er den Schirm, ist die Luftkraft plötzlich viel größer als das Gewicht. Σ zeigt stark nach oben, er wird heftig gebremst (das ist der Ruck). Weil die Luftkraft mit v² fällt, wird die Bremsung schnell schwächer, bis wieder Gleichgewicht ist.\n\nDas ist eine **nichtlineare** Gleichung: Das Glied enthält v², nicht nur v. Die Kurve ist keine reine e-Kurve mehr, aber das Rezept bleibt gleich: Ruhe aus Σ = 0, Stabilität, weil die Luftkraft gegen die Abweichung arbeitet. Genau dafür sind Simulationen da: Die Zeitlupe rechnet sie Schritt für Schritt, ohne Formel für die Lösung.",
+   "einsichten": [
+    2,
+    3
+   ],
+   "formeln": [
+    "luftwiderstand",
+    "gewichtskraft",
+    "newton"
+   ],
+   "robotik": "Drohnen und Propeller: Schub und Luftwiderstand wachsen mit dem Quadrat der Drehzahl bzw. des Tempos. Doppeltes Tempo heißt vierfacher Widerstand und achtfache Leistung, darum kostet Schnellfliegen so viel Akku.",
+   "alltag": [
+    "Hand aus dem Autofenster",
+    "Regentropfen fallen nur mit etwa 30 km/h",
+    "Radfahren gegen den Wind"
+   ],
+   "aufgabe": {
+    "frage": "Springer mit 80 kg, Schirm mit c = 32 kg/m, g = 9,81 m/s². Wie schnell sinkt er am Ende?",
+    "antwort": 4.95,
+    "toleranz": 0.1,
+    "einheit": "m/s",
+    "loesung": "Ruhe: `m·g = c·v²`. `v∞ = √(m·g/c) = √(80·9,81/32) = √24,5 ≈ 4,95 m/s` (knapp 18 km/h)."
+   },
+   "terme": {
+    "_links": {
+     "titel": "m·v̇: Masse mal Änderung des Fallens",
+     "text": "Die Masse steckt hier zweimal drin: links als Trägheit und rechts im Gewicht. Schwerere Springer fallen trotzdem schneller, weil die Luft nicht mit der Masse wächst.",
+     "formel": "newton"
+    },
+    "gewicht": {
+     "titel": "Gewicht",
+     "text": "Zieht immer gleich nach unten. Lass es weg, und der Springer wird nur noch von der Luft gebremst, bis er steht.",
+     "formel": "gewichtskraft"
+    },
+    "luft": {
+     "titel": "Luftwiderstand, wächst mit v²",
+     "text": "Doppeltes Tempo, vierfache Kraft. Der Schirm macht c etwa hundertmal größer. Ohne Luft wird er gleichmäßig um 9,81 m/s jede Sekunde schneller, freier Fall.",
+     "formel": "luftwiderstand"
+    }
    }
   }
  ]
