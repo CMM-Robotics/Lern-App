@@ -3,7 +3,7 @@
  * Daten: content/formeln.json (eingebaut) und das Feld formeln in importierten Modulpaketen.
  * Verweis im Text: {f:<id>}. An Karten, Quizfragen und Spicklisten-Einträgen: Feld formel (eine id oder eine Liste).
  * Zusätzlich wird jede Formel in `Backticks` erkannt: Passt sie zu einer bekannten Formel (auch über alias), öffnet sie deren Erklärung.
- * Formeln ohne Erklärung (gestrichelter Rahmen) öffnen das Angebot, eine Erklärung zu wünschen (landet in der Kommentar-Palette).
+ * Formeln ohne Erklärung stehen nur gesetzt im Text (Klasse fsatz), ohne Kästchen und ohne Antippen.
  */
 'use strict';
 const Formeln = (() => {
@@ -68,8 +68,11 @@ const Formeln = (() => {
   /* Sieht der Text wie eine physikalisch-mathematische Formel aus (und nicht wie Code)? */
   function istFormel(text) {
     const t = String(text);
-    if (t.length > 70 || !/[^=!<>:]=[^=]/.test(' ' + t + ' ') || /==|:=|["'?&\[\]{}#$]|\n/.test(t)) return false;
-    return /[·×/²³√Σπωτρ∆Δ^≈−∝]/.test(t);
+    if (t.length > 70 || !/[^=!<>:]=[^=]/.test(' ' + t + ' ') || /==|:=|[+\-*]=|["'?&\[\]{}#$@\\]|\n/.test(t)) return false;
+    if (/[A-Z]{3,}_|_[A-Z]{3,}|\b(export|set|let|const|var)\s|=\s*\/|\/\w+\/|--|\w\.\w+\(/.test(t)) return false; // Shell, Pfade, Code
+    if (/[·×/²³√Σπωτρ∆Δ^≈−∝]/.test(t)) return true;
+    // Schlichte Gleichungen wie „v = (3; 2)“ oder „f = 50 Hz“: nur Buchstaben, Zahlen, Klammern und Rechenzeichen, kurze Namen
+    return t.length <= 40 && /^[\wÀ-žΑ-ω\s()|;,.+\-%]+=[\wÀ-žΑ-ω\s()|;,.+\-%]+$/.test(t) && !/[a-z]{3,}_|_[a-z]{4,}|\(\)|\.\w+\(/.test(t) && !/^\s*[a-z]{4,}\s*=/.test(t);
   }
   /* <code>…</code> mit Formel → Chip. */
   function codeChip(inner) {
@@ -77,7 +80,8 @@ const Formeln = (() => {
     if (!istFormel(text) && !finde(text).length) return null;
     const ids = finde(text);
     if (ids.length) return `<button type="button" class="fchip" data-formel="${esc(ids[0])}" title="Erklärung öffnen"><span class="fchip-f">${satz(text)}</span></button>`;
-    return `<button type="button" class="fchip neu" data-formel-neu="${esc(text)}" title="Noch keine ausführliche Erklärung"><span class="fchip-f">${satz(text)}</span></button>`;
+    // Ohne Erklärung: nur sauber gesetzt im Text, ohne Kästchen und ohne Antippen
+    return `<span class="fsatz">${satz(text)}</span>`;
   }
 
   const get = id => alle.get(id);

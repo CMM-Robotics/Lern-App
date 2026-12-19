@@ -256,12 +256,12 @@ main { padding-bottom: 80px; }
   background: #0b1220; color: #a5f3fc; border: 1px solid #1e4a63; border-radius: 8px; font: inherit; font-size: .92em; cursor: pointer; }
 .fchip-f { font-family: ui-monospace, "Cascadia Code", "Roboto Mono", monospace; }
 .fchip:active { background: #12304a; }
-.fchip.neu { border-style: dashed; border-color: #334155; }
 /* Formelsatz (MathML) */
 math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-size: 1.12em; color: #e0f2fe; }
 .fchip math { padding: 2px 0; }
 .fx-formel math { font-size: 1.5rem; }
-.fsatz { display: inline-block; padding: 0 2px; }
+.fsatz { display: inline; padding: 0 1px; white-space: nowrap; }
+.fsatz math { font-size: 1.05em; }
 @media (hover: hover) { .fchip:hover { border-color: var(--accent); background: #12304a; } }
 .fchip, .fx-x, .fx-back { -webkit-tap-highlight-color: transparent; }
 .frow { margin-top: 8px; }
