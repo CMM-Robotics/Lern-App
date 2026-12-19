@@ -644,3 +644,9 @@ body.wp-zieht { overscroll-behavior: none; }
 
 /* Fehleranzeige (app.js) */
 .fehlerbox { position: fixed; left: 10px; right: 10px; top: 60px; z-index: 9999; background: #3a1616; color: #fecaca; border: 1px solid var(--bad); border-radius: 12px; padding: 10px 12px; font-size: .9rem; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.lab-fig { padding-top: 36px; }
+.lab-neben { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 6px; }
+.lab-neben:empty { display: none; }
+.lab-neben-bild { flex: 1 1 150px; max-width: 220px; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 6px 8px; }
+.lab-neben-titel { font-size: .75rem; color: var(--muted); margin-bottom: 2px; }
+.lab-neben-bild svg { display: block; width: 100%; height: auto; overflow: visible; }
