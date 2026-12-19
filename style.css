@@ -194,8 +194,8 @@ details.kat:not([open]) .kat-head::after { transform: rotate(-90deg); }
 .fig-svg { display: block; width: 100%; height: auto; max-height: 340px; }
 .fig-info { font-size: .92rem; margin: 8px 2px; line-height: 1.7; }
 .fig-cap { font-size: .85rem; color: var(--muted); margin-top: 6px; }
-.fig-ctrl label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 8px; margin: 6px 0; font-size: .85rem; color: var(--muted); }
-.fig-ctrl output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fig-ctrl label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 8px; margin: 6px 0; font-size: .85rem; color: var(--muted); }
+.fig-ctrl output { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; justify-self: start; } /* Wert direkt neben der Beschriftung, nicht unter ⭐ und 💬 */
 .fig-ctrl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); height: 28px; }
 .fig-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
 .fig-presets button, .fig-play { background: var(--panel-2); color: var(--text); border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
