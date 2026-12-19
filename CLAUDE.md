@@ -22,6 +22,8 @@ Persönliche Lern-App von Caio für Robotik und IT, als PWA unter https://cmm-ro
 - Kategorien als Sammelfenster mit „Wofür“-Text, darüber die Box „Aktuell dran“ (`topics.json`: `kategorien`, `aktuell`).
 - Kommentar-Palette 💬 überall. Caio exportiert die Kommentare als Markdown, sie sind die Arbeitsliste für Verbesserungen.
 
+- Keine persönlichen Daten ins Repository, solange es öffentlich ist: kein Wochenplan mit Zeiten oder Räumen, keine Termine, keine Kontaktdaten. `content/wochenplan.json` bleibt ein leerer Startwert, der echte Plan lebt nur auf dem Gerät.
+
 ## Offen
 - Vier Prüfungsmodule 2027 für „Aktuell dran“: Elektronik, Rohstoff- und Energiewirtschaft, Verteilte Systeme, 3D-Computergraphik. Unterlagen und Termine liefert Caio.
 - Zugangsschutz: Fremde sollen die App später nicht nutzen können. Bis dahin ist das Repository öffentlich, daher kommen Prüfungsinhalte aus Vorlesungsunterlagen nur als importierte Pakete (`pakete/`, Werkzeug `werkzeuge/modulpaket.py`) und nicht nach `content/`.
