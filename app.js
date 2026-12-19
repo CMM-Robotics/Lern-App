@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v17 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v18 · 19. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -310,6 +310,7 @@ async function viewHome() {
       <button class="btn primary" data-go="#/mix">Runde starten</button>
       <button class="btn" data-go="#/terminal" style="margin-top:10px">🐧 Terminal-Training mit Kreismenü</button>
       <button class="btn" data-go="#/markiert" style="margin-top:10px">⭐ Markiert: Liste, Zusammenfassung, Üben (${typeof Markieren !== 'undefined' ? Markieren.anzahl() : 0})</button>
+      <button class="btn" data-go="#/glossar" style="margin-top:10px">📖 Glossar und Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()} offen)` : ''}</button>
     </div>
     ${aktBox}
     <h2>Lernbereiche</h2>
@@ -779,6 +780,7 @@ async function route() {
   if (typeof Markieren !== 'undefined') Markieren.schliesse();
   if (typeof Formeln !== 'undefined') Formeln.schliesse();
   if (typeof Glossar !== 'undefined') Glossar.schliesse();
+  if (typeof Lexikon !== 'undefined') Lexikon.schliesse();
   try {
     if (parts[0] === 'terminal') await (parts[1] ? viewTerminal(parts[1]) : viewTerminalList());
     else if (parts[0] === 't' && parts[1]) await viewTopic(parts[1], parts[2]);
@@ -788,6 +790,7 @@ async function route() {
     else if (parts[0] === 'module') viewModules();
     else if (parts[0] === 'kommentare') Kommentare.ansicht($view, setHeader);
     else if (parts[0] === 'markiert') await viewMarkiert(parts[1], parts[2]);
+    else if (parts[0] === 'glossar' && typeof Glossar !== 'undefined') Glossar.ansicht($view, setHeader, parts[1]);
     else await viewHome();
   } catch (e) {
     console.error(e);

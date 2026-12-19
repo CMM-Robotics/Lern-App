@@ -107,13 +107,13 @@ const Glossar = (() => {
   }
   /* Im bereits escapten HTML: {g:id}, <code>…</code> und <strong>…</strong> ersetzen. Formel-Chips sind dann schon Buttons. */
   function ersetze(html) {
-    if (!alle.size) return String(html).replace(/\{g:([a-z0-9-]{1,60})\}/g, (_, id) => `<code>${esc(id)}</code>`);
+    const lx = (ganz, inner) => (typeof Lexikon !== 'undefined' ? Lexikon.strong(ganz, inner) : ganz);
     return String(html)
-      .replace(/\{g:([a-z0-9-]{1,60})\}/g, (_, id) => chip(id))
+      .replace(/\{g:([a-z0-9-]{1,60})\}/g, (_, id) => (alle.has(id) ? chip(id) : `<code>${esc(id)}</code>`))
       .replace(/<code>([^<]{1,200})<\/code>/g, (ganz, inner) => { const id = finde(unesc(inner)); return id ? chipHTML(id, ganz) : ganz; })
       .replace(/<strong>([^<]{1,80})<\/strong>/g, (ganz, inner) => {
         const id = finde(unesc(inner));
-        if (!id) return ganz;
+        if (!id) return lx(ganz, inner); // kein Glossar-Eintrag: als Begriff fürs Lexikon antippbar
         // Doppelpunkt bleibt außerhalb des Chips, damit „GET:“ wie vorher liest.
         const dp = /:\s*$/.test(inner) ? ':' : '';
         return `<strong>${chipHTML(id, inner.replace(/:\s*$/, ''), true)}${dp}</strong>`;
@@ -180,6 +180,7 @@ const Glossar = (() => {
         ${b.merke ? `<div class="memo">${esc(b.merke)}</div>` : ''}
         ${abschnitt('Zusammenhänge', gruppen)}
         ${b._quelle || b.quelle ? `<p class="muted small">Quelle: ${esc([b._quelle, b.quelle].filter(Boolean).join(', '))}</p>` : ''}
+        <button type="button" class="link" data-go="#/glossar">Alle Einträge im Glossar</button>
       </div>`;
     $panel.querySelector('.fx-x').onclick = schliesse;
     const back = $panel.querySelector('.fx-back');
@@ -193,6 +194,71 @@ const Glossar = (() => {
     $panel.hidden = true; $bg.hidden = true; verlauf = [];
     document.body.classList.remove('fx-open');
   }
+
+  /* ---------- Ansicht #/glossar: Liste, Baum, Formeln, Mein Lexikon ---------- */
+  let suche = '', artFilter = '';
+  const quelleVon = b => b._quelle || 'Allgemein';
+  function treffer(b, q) {
+    if (!q) return true;
+    return [b.wort, b.name, b.kurz, ...(b.alias || [])].join(' ').toLowerCase().includes(q);
+  }
+  function zeileHTML(b) {
+    return `<div class="card gx-zeile" data-begriff="${esc(b.id)}" style="${stil(b)}"><div class="gx-z-kopf">${b.art === 'begriff' ? `<b class="gx-z-wort">${esc(b.wort)}</b>` : `<code class="gx-z-code">${esc(b.wort)}</code>`}<span class="gx-art small">${esc(ARTEN[b.art].name)}</span></div>
+      ${b.kurz ? `<div class="small muted">${esc(b.kurz.replace(/`/g, ''))}</div>` : ''}</div>`;
+  }
+  /* Baum wie beim Befehlsbaum: Quelle → Art → Einträge; Einträge mit „Enthält“ zeigen ihre Teile darunter. */
+  function baumHTML(eintraege) {
+    const quellen = new Map();
+    for (const b of eintraege) { const q = quelleVon(b); if (!quellen.has(q)) quellen.set(q, new Map()); const m = quellen.get(q); if (!m.has(b.art)) m.set(b.art, []); m.get(b.art).push(b); }
+    const blatt = (b, tiefe) => {
+      const kinder = tiefe < 2 ? [...b._links].filter(([id, a]) => a === 'enthaelt' && alle.get(id) && eintraege.includes(alle.get(id))).map(([id]) => alle.get(id)) : [];
+      const kopf = `<button type="button" class="gx-blatt" data-begriff="${esc(b.id)}" style="${stil(b)}">${b.art === 'begriff' ? esc(b.wort) : `<code>${esc(b.wort)}</code>`}</button> <span class="muted small">${esc(b.name || '')}</span>`;
+      return `<li style="--c:${ARTEN[b.art].farbe}">${kinder.length ? `<details><summary>${kopf}</summary><ul class="tree">${kinder.map(k => blatt(k, tiefe + 1)).join('')}</ul></details>` : kopf}</li>`;
+    };
+    return [...quellen].map(([q, arten]) => `<details class="kat gx-baum" open><summary class="kat-head"><b>${esc(q)}</b><span class="muted small">${[...arten.values()].reduce((n, l) => n + l.length, 0)} Einträge</span></summary>
+      <ul class="tree root">${Object.keys(ARTEN).filter(a => arten.has(a)).map(a => `<li style="--c:${ARTEN[a].farbe}"><details${eintraege.length < 40 || suche ? ' open' : ''}><summary><span class="gx-ast" style="--gc:${ARTEN[a].farbe}">${esc(ARTEN[a].name)}</span> <span class="muted small">${arten.get(a).length}</span></summary>
+        <ul class="tree">${arten.get(a).sort((x, y) => x.wort.localeCompare(y.wort, 'de')).map(b => blatt(b, 0)).join('')}</ul></details></li>`).join('')}</ul></details>`).join('');
+  }
+  function ansicht($view, setHeader, tab = 'liste') {
+    setHeader('Glossar', '#/');
+    const tabs = [['liste', 'Liste'], ['baum', 'Baum'], ['formeln', 'Formeln'], ['lexikon', `Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()})` : ''}`]];
+    const nav = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-go="#/glossar/${k}">${esc(l)}</button>`).join('')}</div>`;
+    if (tab === 'lexikon') {
+      $view.innerHTML = nav + '<div id="gx-lex"></div>';
+      if (typeof Lexikon !== 'undefined') Lexikon.inhalt($view.querySelector('#gx-lex'));
+      return;
+    }
+    if (tab === 'formeln') {
+      const fs = typeof Formeln !== 'undefined' ? Formeln.liste() : [];
+      $view.innerHTML = nav + `<input class="search" id="gx-q" placeholder="Formel oder Name suchen" value="${esc(suche)}" autocomplete="off"><div id="gx-list"></div>`;
+      const zeichne = () => {
+        const q = suche.toLowerCase();
+        const rows = fs.filter(f => !q || [f.formel, f.name, f.kurz, ...(f.alias || [])].join(' ').toLowerCase().includes(q));
+        $view.querySelector('#gx-list').innerHTML = rows.length ? rows.map(f => `<div class="card gx-zeile">${Formeln.chip(f.id)}<div class="small"><b>${esc(f.name || '')}</b></div>${f.kurz ? `<div class="small muted">${esc(f.kurz)}</div>` : ''}</div>`).join('') : '<div class="card muted small">Keine Formel gefunden.</div>';
+      };
+      $view.querySelector('#gx-q').addEventListener('input', e => { suche = e.target.value; zeichne(); });
+      zeichne();
+      return;
+    }
+    const vorhandeneArten = Object.keys(ARTEN).filter(a => [...alle.values()].some(b => b.art === a));
+    $view.innerHTML = nav + `<input class="search" id="gx-q" placeholder="Suchen, z. B. gather oder Deadlock" value="${esc(suche)}" autocomplete="off">
+      <div class="gx-filter">${['', ...vorhandeneArten].map(a => `<button type="button" class="pin ${a === artFilter ? 'on' : ''}" data-art="${a}" ${a ? `style="--gc:${ARTEN[a].farbe}"` : ''}>${a ? esc(ARTEN[a].name) : 'Alle'}</button>`).join('')}</div>
+      <div id="gx-list"></div>`;
+    const zeichne = () => {
+      const q = suche.trim().toLowerCase();
+      const rows = [...alle.values()].filter(b => (!artFilter || b.art === artFilter) && treffer(b, q));
+      const box = $view.querySelector('#gx-list');
+      if (!alle.size) { box.innerHTML = '<div class="card muted small">Noch keine Glossar-Einträge. Sie kommen mit den Modulpaketen, z. B. Verteilte Software.</div>'; return; }
+      if (!rows.length) { box.innerHTML = `<div class="card muted small">Nichts gefunden.${q && typeof Lexikon !== 'undefined' ? ` <button type="button" class="link" id="gx-lx">„${esc(suche.trim())}“ ins Lexikon aufnehmen</button>` : ''}</div>`;
+        const b = box.querySelector('#gx-lx'); if (b) b.onclick = () => { Lexikon.hinzu(suche.trim(), { pfad: '#/glossar/lexikon', modul: '', wunsch: 'erklaeren' }); location.hash = '#/glossar/lexikon'; };
+        return; }
+      box.innerHTML = tab === 'baum' ? baumHTML(rows) : rows.sort((x, y) => x.wort.localeCompare(y.wort, 'de')).map(zeileHTML).join('');
+    };
+    $view.querySelector('#gx-q').addEventListener('input', e => { suche = e.target.value; zeichne(); });
+    $view.querySelectorAll('[data-art]').forEach(b => b.onclick = () => { artFilter = b.dataset.art; $view.querySelectorAll('[data-art]').forEach(x => x.classList.toggle('on', x === b)); zeichne(); });
+    zeichne();
+  }
+
   baue();
-  return { laden, setze, get, liste, arten, finde, findeIn, chip, ersetze, zeile, oeffne, schliesse };
+  return { ansicht, laden, setze, get, liste, arten, finde, findeIn, chip, ersetze, zeile, oeffne, schliesse };
 })();

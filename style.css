@@ -369,3 +369,38 @@ mark.mk-mark.s3 { background: color-mix(in srgb, var(--mk3) 34%, transparent); }
 .badge.mk-zb { background: #1f2937; }
 .mk-block h4 { margin: 4px 0 6px; color: var(--accent); }
 .mk-zitat { margin: 8px 0; padding: 6px 10px; border-left: 4px solid var(--mk1); background: #0b1220; border-radius: 8px; }
+
+/* ---------- Glossar-Ansicht und Mein Lexikon ---------- */
+.gx-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.gx-filter .pin { --gc: var(--accent); }
+.gx-filter .pin.on { background: color-mix(in srgb, var(--gc) 22%, var(--panel)); border-color: var(--gc); color: var(--gc); font-weight: 700; }
+.gx-zeile { cursor: pointer; border-left: 4px solid var(--gc, #334155); padding: 12px 14px; }
+.gx-zeile .fchip { margin-bottom: 4px; }
+.gx-z-kopf { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 2px; }
+.gx-z-code { color: var(--gc); font-size: 1rem; }
+.gx-z-wort { color: var(--gc); }
+.gx-zeile .gx-art { color: var(--gc); font-weight: 700; margin-left: auto; }
+.gx-baum .kat-head { display: flex; gap: 8px; align-items: baseline; }
+.gx-ast { color: var(--gc); font-weight: 700; }
+.gx-blatt { background: none; border: 0; padding: 2px 0; color: var(--gc); font: inherit; font-weight: 700; cursor: pointer; }
+.gx-blatt code { color: var(--gc); background: color-mix(in srgb, var(--gc) 14%, #0b1220); border: 1px solid color-mix(in srgb, var(--gc) 45%, transparent); border-radius: 6px; padding: 1px 5px; }
+.lx-wort { cursor: pointer; text-decoration: underline dotted #64748b; text-decoration-thickness: 1.5px; text-underline-offset: 3px; -webkit-tap-highlight-color: transparent; }
+.lx-wort.drin { text-decoration-color: var(--good); }
+.lx-wort:active { background: #1e293b; border-radius: 4px; }
+#lx-bg { position: fixed; inset: 0; z-index: 40; background: rgba(2,6,23,.6); }
+#lx-panel { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-width: 620px; margin: 0 auto; max-height: 80vh; overflow-y: auto;
+  background: #111a2c; border: 1px solid #334155; border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0,0,0,.6);
+  padding: 0 14px calc(90px + env(safe-area-inset-bottom)); overscroll-behavior: contain; }
+#lx-panel textarea { min-height: 70px; font-family: inherit; font-size: .95rem; margin: 8px 0; }
+.lx-titel { font-size: 1.2rem; font-weight: 700; }
+.lx-kontext { font-style: italic; }
+#lx-sel { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(24px + env(safe-area-inset-bottom)); z-index: 45;
+  background: var(--accent); color: #062033; border: 0; border-radius: 999px; padding: 12px 18px; font-size: 1rem; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.5); cursor: pointer; }
+.lx-karte { border-left: 4px solid #64748b; }
+.lx-karte.lx-exportiert { border-left-color: var(--warn); }
+.lx-karte.lx-fertig { border-left-color: var(--good); }
+.lx-fertig .lx-st { color: var(--good); }
+.lx-exportiert .lx-st { color: var(--warn); }
+.lx-karte .row .link { width: auto; }
+.lx-add-row #lx-add { flex: 0 0 56px; text-align: center; }
+.lx-links { display: flex; gap: 18px; margin-top: 6px; }
