@@ -2,7 +2,7 @@
  * Daten: content/gesetze.json (Gebiete, Größen, Gesetze als Zeilen mit Formel-IDs, Muster, Brücken, Eselsbrücken).
  * Formeln selbst stehen in content/formeln.json (Felder gebiet und rolle).
  * Hier: Laden, der Teil „Gleiches in anderen Gebieten“ im Formel-Fenster und der Reiter „Naturgesetze“ im Glossar
- * (#/gesetze/<teil>/<zeile>) mit Übersetzer, Mustern, Brücken und Eselsbrücken.
+ * (#/gesetze/<teil>/<zeile>) mit Übersetzer, Mustern, Brücken, Eselsbrücken und dem Gesetzes-Netz.
  * Jede Karte ist über den Bezug gesetz:<art>:<id> markierbar (☆) und bewertbar (Balken, hilfreich.js).
  */
 'use strict';
@@ -48,7 +48,7 @@ const Gesetze = (() => {
   /* ---------- Reiter „Naturgesetze“ ---------- */
   const mdx = t => (typeof md === 'function' ? md(t) : `<p>${esc(t)}</p>`);
   const chips = ids => (typeof Formeln === 'undefined' ? '' : (ids || []).filter(x => Formeln.get(x)).map(x => Formeln.chip(x)).join(''));
-  const TEILE = [['uebersetzer', 'Übersetzer'], ['muster', 'Muster'], ['bruecken', 'Brücken'], ['eselsbruecken', 'Eselsbrücken']];
+  const TEILE = [['uebersetzer', 'Übersetzer'], ['muster', 'Muster'], ['bruecken', 'Brücken'], ['eselsbruecken', 'Eselsbrücken'], ['netz', 'Netz']];
   let modus = 'groessen';                       // Übersetzer: Größen oder Gesetze
   let spalten = null;                           // sichtbare Gebiete im Übersetzer
   /* Stern ☆ und Balken an einer Karte (markieren.js / hilfreich.js). */
@@ -135,13 +135,55 @@ const Gesetze = (() => {
     const ziel = auswahl && box.querySelector(`#gz-${CSS.escape(auswahl)}`);
     if (ziel) { ziel.classList.add('gz-ziel'); setTimeout(() => ziel.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50); }
   }
+  /* Gesetzes-Netz: eine Formel in der Mitte, ihre Nachbarn im Kreis. Farbe = Gebiet, Linie = Art der Verknüpfung. */
+  const LINIE = { 'folgt-aus': ['Entsteht aus', '', 2.5], 'fuehrt-zu': ['Führt zu', '', 2.5], 'geschwister': ['Gleiche Größe', '2 4', 2], 'spezialfall': ['Spezialfall', '6 3', 2],
+    'allgemeiner': ['Allgemeiner', '6 3', 2], 'analog': ['Gleich gebaut, anderes Gebiet', '8 5', 2] };
+  function netz(box, auswahl) {
+    if (typeof Formeln === 'undefined') { box.innerHTML = ''; return; }
+    const alle = Formeln.liste();
+    const mitte = Formeln.get(auswahl) || Formeln.get('ohm') || alle[0];
+    if (!mitte) { box.innerHTML = ''; return; }
+    const farbe = f => { const g = gebiet([].concat(f.gebiet || [])[0]); return g ? g.farbe : '#94a3b8'; };
+    const nachbarn = [...(mitte._links || new Map())].map(([id, art]) => ({ f: Formeln.get(id), art })).filter(x => x.f).slice(0, 14);
+    const W = 340, H = nachbarn.length > 8 ? 390 : 330, cx = W / 2, cy = H / 2, viele = nachbarn.length > 8;
+    const kurzF = t => { t = t.replace(/_/g, ''); return t.length > 14 ? t.slice(0, 13) + '…' : t; };
+    const knoten = (x, y, f, gross) => {
+      const t = kurzF(f.formel), w = Math.max(56, t.length * (gross ? 8.4 : 6.6) + 14), h = gross ? 34 : 24;
+      x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, x));
+      return `<g class="gz-knoten" data-gz-netz="${esc(f.id)}"><rect x="${x - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="#0b1220" stroke="${farbe(f)}" stroke-width="${gross ? 3 : 2}"/>
+        <text x="${x}" y="${y + (gross ? 5 : 4)}" text-anchor="middle" fill="${farbe(f)}" font-size="${gross ? 14 : 11.5}" font-style="italic" font-family="'Cambria Math','STIX Two Math',serif">${esc(t)}</text></g>`;
+    };
+    let linien = '', punkte = '';
+    nachbarn.forEach(({ f, art }, i) => {
+      const a = -Math.PI / 2 + 2 * Math.PI * i / Math.max(1, nachbarn.length), x = cx + 142 * Math.cos(a), y = cy + (viele ? 172 : 140) * Math.sin(a);
+      const [, dash, w] = LINIE[art] || ['', '', 2];
+      linien += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${art === 'analog' ? farbe(f) : '#64748b'}" stroke-width="${w}"${dash ? ` stroke-dasharray="${dash}"` : ''} stroke-opacity=".8"/>`;
+      punkte += knoten(x, y, f, false);
+    });
+    const arten = [...new Set(nachbarn.map(x => x.art))];
+    const optionen = daten.gebiete.map(g => {
+      const fs = alle.filter(f => [].concat(f.gebiet || [])[0] === g.id).sort((a, b) => (a.name || '').localeCompare(b.name || '', 'de'));
+      return fs.length ? `<optgroup label="${esc(g.icon)} ${esc(g.name)}">${fs.map(f => `<option value="${esc(f.id)}" ${f.id === mitte.id ? 'selected' : ''}>${esc(f.formel)} · ${esc(f.name || '')}</option>`).join('')}</optgroup>` : '';
+    }).join('');
+    box.innerHTML = `<p class="small muted">Eine Formel in der Mitte, ihre Verwandten im Kreis. Tippe auf eine Formel, dann rückt sie in die Mitte. Farbe = Gebiet.</p>
+      <select class="search" id="gz-netz-wahl" aria-label="Formel in der Mitte">${optionen}</select>
+      <div class="gz-netz">${`<svg viewBox="0 0 ${W} ${H}" class="fig-svg" xmlns="http://www.w3.org/2000/svg">${linien}${punkte}${knoten(cx, cy, mitte, true)}</svg>`}</div>
+      <div class="gz-legende small">${arten.map(a => `<span><svg width="34" height="8"><line x1="0" y1="4" x2="34" y2="4" stroke="#94a3b8" stroke-width="2"${LINIE[a] && LINIE[a][1] ? ` stroke-dasharray="${LINIE[a][1]}"` : ''}/></svg> ${esc((LINIE[a] || [a])[0])}</span>`).join('')}
+        ${daten.gebiete.map(g => `<span style="color:${g.farbe}">● ${esc(g.name)}</span>`).join('')}</div>
+      <div class="card gz-karte"><div class="gz-chips">${Formeln.chip(mitte.id)}</div><p class="small"><b>${esc(mitte.name || '')}</b></p>${mitte.kurz ? `<p class="small muted">${esc(mitte.kurz)}</p>` : ''}${etikett(mitte)}</div>`;
+    box.querySelector('#gz-netz-wahl').onchange = e => { location.hash = `#/gesetze/netz/${e.target.value}`; };
+    box.querySelectorAll('[data-gz-netz]').forEach(g => g.addEventListener('click', () => {
+      const id = g.dataset.gzNetz;
+      if (id === mitte.id) Formeln.oeffne(id); else location.hash = `#/gesetze/netz/${id}`;
+    }));
+  }
   /* Inhalt des Reiters. teil: uebersetzer | muster | bruecken | eselsbruecken, auswahl: Zeile oder Eintrag. */
   function ansicht(box, teil, auswahl) {
     if (!daten.gebiete.length) { box.innerHTML = '<div class="card muted small">Die Naturgesetze konnten nicht geladen werden. Einmal online öffnen, dann sind sie auch offline da.</div>'; return; }
     teil = TEILE.some(([k]) => k === teil) ? teil : 'uebersetzer';
     box.innerHTML = `<div class="gx-filter gz-teile">${TEILE.map(([k, l]) => `<button type="button" class="pin ${k === teil ? 'on' : ''}" data-go="#/gesetze/${k}">${l}</button>`).join('')}</div><div id="gz-inhalt"></div>`;
     const inhalt = box.querySelector('#gz-inhalt');
-    if (teil === 'uebersetzer') uebersetzer(inhalt, auswahl); else liste(inhalt, teil, auswahl);
+    if (teil === 'uebersetzer') uebersetzer(inhalt, auswahl); else if (teil === 'netz') netz(inhalt, auswahl); else liste(inhalt, teil, auswahl);
   }
 
   return { laden, daten: () => daten, gebiet, etikett, gleiches, zeileVon, ansicht };

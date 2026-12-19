@@ -393,6 +393,121 @@ const Anschauung = (() => {
         s += path(pts.map(p => P.pt(...p)), C.a, 2.5) + txt(22, P.Y(5) + 4, '5 V', C.muted, 10, 'end') + txt(22, P.Y(0) + 4, '0', C.muted, 10, 'end');
         return { svg: svg(320, 186, s), info: `${st.b} Bit = 2<sup>${st.b}</sup> = <b>${lv.toLocaleString('de-DE')} Stufen</b>, eine Stufe = 5 V / ${lv.toLocaleString('de-DE')} = <b style="color:${C.a}">${n(lsb * 1000, 2)} mV</b><br><span class="muted">Arduino Uno: 10 Bit (1024 Stufen, 4,9 mV). ESP32: 12 Bit. Grau = echte Spannung, blau = was der Mikrocontroller als Zahl sieht.</span>` };
       }
+    },
+
+    /* ---------- Naturgesetze: ein Bild, mehrere Gebiete (gesetze.js) ---------- */
+    /* Ausgleich: Widerstand und Speicher ergeben in jedem Gebiet dieselbe e-Kurve. g = Gebiet (Knöpfe oben). */
+    ausgleich: {
+      state: { g: 0, R: 4, K: 5, t: 0 },
+      controls: [{ k: 'R', label: 'Bremse (Widerstand, Dämpfung)', min: 1, max: 10, step: 0.5, unit: '' },
+        { k: 'K', label: 'Größe (Speicher, Masse)', min: 1, max: 10, step: 0.5, unit: '' },
+        { k: 't', label: 'Zeit', min: 0, max: 60, step: 0.5, unit: ' s' }],
+      presets: { elektrik: { label: '⚡ Kondensator', set: { g: 0, t: 0 } }, hydraulik: { label: '💧 Tank', set: { g: 1, t: 0 } },
+        waerme: { label: '🔥 Teetasse', set: { g: 2, t: 0 } }, mechanik: { label: '🚗 Ausrollen', set: { g: 3, t: 0 } } },
+      play: { k: 't', speed: 0.2, wrap: 60 },
+      draw(st) {
+        const G = [
+          { name: 'Kondensator lädt über einen Widerstand', steigt: true, farbe: C.a, y: 'Spannung', r: 'Widerstand R', k: 'Kapazität C', tau: 'τ = R · C', wert: q => `${n(5 * q, 1)} V von 5 V` },
+          { name: 'Tank füllt sich über ein dünnes Rohr', steigt: true, farbe: C.g, y: 'Füllhöhe', r: 'enges Rohr', k: 'breiter Tank', tau: 'τ = R<sub>h</sub> · C<sub>h</sub>', wert: q => `${n(100 * q, 0)} % voll` },
+          { name: 'Tee kühlt ab', steigt: false, farbe: C.bad, y: 'Temperatur', r: 'Wärmewiderstand (Becherwand)', k: 'Wärmekapazität (Menge Tee)', tau: 'τ = R<sub>th</sub> · C<sub>th</sub>', wert: q => `${n(20 + 60 * q, 0)} °C` },
+          { name: 'Roboter rollt ohne Motor aus', steigt: false, farbe: C.b, y: 'Geschwindigkeit', r: 'Dämpfung d (Reibung)', k: 'Masse m', tau: 'τ = m / d', wert: q => `${n(1.5 * q, 2)} m/s` }][st.g] || {};
+        const tau = st.g === 3 ? 4 * st.K / st.R : st.R * st.K / 4;
+        const f = t => (G.steigt ? 1 - Math.exp(-t / tau) : Math.exp(-t / tau)), q = f(st.t);
+        const P = plane(190, 150, 0, 60, 0, 1, 122, 12);
+        let s = P.line(0, 0, 60, 0, C.axis) + P.line(0, 0, 0, 1, C.axis) + P.fn(f, 0, 60, G.farbe, 3);
+        for (const [m, lab] of [[1, 'τ'], [5, '5τ']]) if (m * tau <= 60) s += P.line(m * tau, 0, m * tau, f(m * tau), m === 1 ? C.w : C.g, 1.2, '4 3') + txt(P.X(m * tau), P.Y(0) + 13, lab, m === 1 ? C.w : C.g, 11);
+        s += P.line(st.t, 0, st.t, 1, C.muted, 1, '2 3') + circ(P.X(st.t), P.Y(q), 6, C.w);
+        s += txt(P.X(60), P.Y(0) + 26, 't in s', C.muted, 10, 'end') + txt(126, 22, G.y || '', G.farbe, 11, 'start');
+        // Szene links (0 … 112)
+        const by = 150;
+        if (st.g === 0) {
+          s += rect(14, 40, 18, 90, '#0b1220', C.muted) + txt(23, 34, '5 V', C.muted, 10) + line(32, 50, 50, 50, C.muted, 2);
+          s += path([[50, 50], [56, 44], [62, 56], [68, 44], [74, 56], [80, 50]], C.text, 2) + line(80, 50, 92, 50, C.muted, 2) + line(92, 50, 92, 70, C.muted, 2);
+          s += line(78, 70, 106, 70, C.a, 4) + line(78, 82, 106, 82, C.a, 4) + line(92, 82, 92, 130, C.muted, 2) + line(23, 130, 92, 130, C.muted, 2);
+          s += rect(80, 92 + 36 * (1 - q), 24, 36 * q, C.a, 'none', 0.6, 2) + txt(92, by, `${n(5 * q, 1)} V`, C.a, 12);
+        } else if (st.g === 1) {
+          s += rect(6, 30, 30, 100, C.g, C.muted, 0.35, 2) + line(36, 120, 62, 120, C.g, 3) + rect(62, 50, 44, 80, '#0b1220', C.muted, 1, 2);
+          s += rect(64, 50 + 78 * (1 - q), 40, 78 * q, C.g, 'none', 0.6, 0) + txt(84, by, `${n(100 * q, 0)} %`, C.g, 12);
+        } else if (st.g === 2) {
+          const T = 20 + 60 * q, rot = Math.round(80 + 170 * q), blau = Math.round(220 - 150 * q);
+          s += poly([[24, 60], [92, 60], [84, 130], [32, 130]], `rgb(${rot},90,${blau})`, C.muted, 0.8) + path([[92, 75], [106, 80], [104, 104], [88, 110]], C.muted, 3);
+          if (q > 0.25) for (const x of [42, 58, 74]) s += path([[x, 52], [x - 4, 42], [x + 2, 32], [x - 2, 22]], C.muted, 1.5);
+          s += txt(58, by, `${n(T, 0)} °C`, C.bad, 12) + txt(58, by + 14, 'Zimmer 20 °C', C.muted, 9);
+        } else {
+          const weg = Math.min(1, tau * (1 - Math.exp(-st.t / tau)) / 30), x = 8 + 70 * weg;
+          s += line(2, 122, 112, 122, C.axis, 2) + rect(x, 92, 30, 20, C.b, 'none', 0.85, 4) + circ(x + 7, 116, 6, C.text) + circ(x + 23, 116, 6, C.text);
+          if (q > 0.03) s += arrow(x + 32, 102, x + 32 + 40 * q, 102, C.w, 3);
+          s += txt(56, by, `${n(1.5 * q, 2)} m/s`, C.b, 12);
+        }
+        return { svg: svg(320, 192, s), info: `<b style="color:${G.farbe}">${esc(G.name)}</b>: ${esc(G.r)} mal ${esc(G.k)} → <b style="color:${C.w}">${G.tau} = ${n(tau, 1)} s</b>. Jetzt: ${G.wert ? G.wert(q) : ''}.<br><span class="muted">Nach τ sind 63 % geschafft, nach 5τ = ${n(5 * tau, 0)} s praktisch alles. Gleiche Kurve in jedem Gebiet, nur die Namen ändern sich.</span>` };
+      }
+    },
+
+    /* Schwingung: Speicher und Trägheit schieben Energie hin und her, die Dämpfung macht Wärme daraus. */
+    schwingung: {
+      state: { g: 0, T: 5, S: 5, D: 0.15, t: 0 },
+      controls: [{ k: 'T', label: 'Trägheit (Spule, Masse)', min: 1, max: 10, step: 0.5, unit: '' },
+        { k: 'S', label: 'Speicher (Kondensator, weiche Feder)', min: 1, max: 10, step: 0.5, unit: '' },
+        { k: 'D', label: 'Dämpfung (Widerstand, Reibung)', min: 0, max: 1, step: 0.05, unit: '' },
+        { k: 't', label: 'Zeit', min: 0, max: 40, step: 0.1, unit: ' s' }],
+      presets: { elektrik: { label: '⚡ Schwingkreis', set: { g: 0, t: 0 } }, mechanik: { label: '🚗 Feder und Masse', set: { g: 1, t: 0 } }, pendel: { label: '🕰️ Pendel', set: { g: 2, t: 0 } } },
+      play: { k: 't', speed: 0.06, wrap: 40 },
+      draw(st) {
+        const w0 = 5 / Math.sqrt(st.T * st.S), d = 0.4 * st.D, wd = Math.sqrt(Math.max(1e-6, w0 * w0 - d * d));
+        const x = t => Math.exp(-d * t) * Math.cos(wd * t);
+        const v = t => Math.exp(-d * t) * (-d * Math.cos(wd * t) - wd * Math.sin(wd * t));
+        const X = x(st.t), V = v(st.t) / w0, Es = X * X, Et = V * V, Ew = Math.max(0, 1 - Es - Et);
+        const P = plane(186, 110, 0, 40, -1, 1, 124, 8);
+        let s = P.line(0, 0, 40, 0, C.axis) + P.fn(t => Math.exp(-d * t), 0, 40, C.dim, 1.2) + P.fn(t => -Math.exp(-d * t), 0, 40, C.dim, 1.2) + P.fn(x, 0, 40, C.a, 2.5, 320);
+        s += P.line(st.t, -1, st.t, 1, C.muted, 1, '2 3') + circ(P.X(st.t), P.Y(X), 5, C.w) + txt(P.X(40), P.Y(-1) + 14, 't in s', C.muted, 10, 'end');
+        // Energie-Balken unten rechts
+        const bar = (i, wert, c, lab) => { const bx = 134 + i * 62, h = 48 * Math.min(1, wert); return rect(bx, 186 - h, 40, h, c, 'none', 0.85, 3) + rect(bx, 138, 40, 48, 'none', C.dim, 1, 3) + txt(bx + 20, 200, lab, c, 10); };
+        const nm = [['Kondensator', 'Spule'], ['Feder', 'Masse'], ['Höhe', 'Schwung']][st.g] || ['Speicher', 'Trägheit'];
+        s += bar(0, Es, C.r, nm[0]) + bar(1, Et, C.b, nm[1]) + bar(2, Ew, C.bad, 'Wärme');
+        // Szene links
+        if (st.g === 0) {
+          s += line(20, 50, 56, 50, C.a, 4) + line(20, 62, 56, 62, C.a, 4) + txt(38, 44, X > 0.05 ? '+ + +' : X < -0.05 ? '− − −' : '', C.w, 11) + txt(38, 78, X > 0.05 ? '− − −' : X < -0.05 ? '+ + +' : '', C.w, 11);
+          s += line(38, 30, 38, 50, C.muted, 2) + line(38, 62, 38, 140, C.muted, 2) + line(38, 30, 96, 30, C.muted, 2) + line(38, 140, 96, 140, C.muted, 2);
+          for (let i = 0; i < 4; i++) s += `<path d="M96,${44 + i * 22} a11,11 0 0 1 0,22" fill="none" stroke="${C.text}" stroke-width="2"/>`;
+          s += line(96, 30, 96, 44, C.muted, 2) + line(96, 132, 96, 140, C.muted, 2);
+          if (Math.abs(V) > 0.05) s += arrow(66, 140, 66 + 26 * Math.sign(V), 140, C.b, 3) + txt(66, 160, 'Strom', C.b, 10);
+        } else if (st.g === 1) {
+          const mx = 62 + 26 * X, coils = 8;
+          s += line(6, 60, 6, 120, C.axis, 3);
+          const pts = [[6, 95]]; for (let i = 1; i <= coils; i++) pts.push([6 + (mx - 10) * i / (coils + 1), 95 + (i % 2 ? -8 : 8)]); pts.push([mx, 95]);
+          s += path(pts, C.r, 2) + rect(mx, 80, 30, 30, C.b, 'none', 0.9, 4) + line(2, 112, 118, 112, C.axis, 1.5) + line(62, 70, 62, 116, C.muted, 1, '2 3');
+        } else {
+          const a = 0.6 * X, px = 60 + 80 * Math.sin(a), py = 30 + 80 * Math.cos(a);
+          s += line(30, 30, 90, 30, C.axis, 3) + line(60, 30, px, py, C.text, 2) + circ(px, py, 11, C.b) + line(60, 30, 60, 120, C.muted, 1, '2 3');
+        }
+        const nam = [['Spule L', 'Kondensator C', 'ω₀ = 1/√(L·C)'], ['Masse m', 'Feder 1/k', 'ω₀ = √(k/m)'], ['Länge (Trägheit)', 'Schwerkraft (Rückstellung)', 'ω₀ = √(g/l)']][st.g];
+        return { svg: svg(320, 206, s), info: `Trägheit = <b style="color:${C.b}">${esc(nam[0])}</b>, Speicher = <b style="color:${C.r}">${esc(nam[1])}</b>, ${esc(nam[2])}. Periode hier <b>${n(2 * Math.PI / wd, 1)} s</b>.<br><span class="muted">Die Energie wandert zwischen Speicher und Trägheit hin und her. Die Dämpfung macht bei jedem Schwung etwas davon zu Wärme. Mehr Trägheit oder mehr Speicher: langsamer.</span>` };
+      }
+    },
+
+    /* Energiekette eines Fahrroboters: Akku → Treiber → Motoren → Getriebe → Räder, an jeder Stufe zweigt Wärme ab. */
+    energiekette: {
+      state: { v: 1, L: 5, s: 0 },
+      controls: [{ k: 'v', label: 'Geschwindigkeit', min: 0.2, max: 2, step: 0.1, unit: ' m/s' }, { k: 'L', label: 'Zuladung', min: 0, max: 30, step: 1, unit: ' kg' }, { k: 's', label: 'Steigung', min: 0, max: 20, step: 1, unit: ' %' }],
+      draw(st) {
+        const m = 8 + st.L, F = m * 9.81 * (0.03 + st.s / 100), Prad = F * st.v;
+        const r = 0.05, i = 30, etaG = 0.85, k = 0.02, Rw = 0.8, U = 12, Ri = 0.1, Pel = 5;
+        const Mm = F * r / 2 / (i * etaG), Iw = Mm / k, wm = st.v / r * i;
+        const Pwelle = 2 * Mm * wm, Pcu = 2 * Iw * Iw * Rw, Pmot = Pwelle + Pcu, Ptr = Pmot / 0.95;
+        const Iakku = (Ptr + Pel) / U, Pakku = Iakku * Iakku * Ri, Pges = Ptr + Pel + Pakku;
+        const stufen = [['Akku', Pges, Pakku + Pel, C.w, `${n(Pakku, 1)} W`], ['Treiber', Ptr, Ptr - Pmot, C.a], ['Motoren', Pmot, Pcu, C.r], ['Getriebe', Pwelle, Pwelle - Prad, C.b], ['Räder', Prad, 0, C.g]];
+        const sk = 70 / Math.max(Pges, 1), y0 = 70, xs = [6, 70, 134, 198, 262];
+        let s = '';
+        stufen.forEach(([lab, p, verl, c, vlab], j) => {
+          const h = Math.max(2, p * sk), x = xs[j];
+          if (j < 4) { const h2 = Math.max(2, stufen[j + 1][1] * sk); s += poly([[x + 44, y0 - h / 2], [xs[j + 1], y0 - h2 / 2], [xs[j + 1], y0 + h2 / 2], [x + 44, y0 + h / 2 - verl * sk]], c, 'none', 0.35); }
+          s += rect(x, y0 - h / 2, 44, h, c, 'none', 0.9, 3) + txt(x + 22, y0 - h / 2 - 16, lab, c, 11) + txt(x + 22, y0 - h / 2 - 4, `${n(p, 0)} W`, C.text, 10);
+          if (verl > 0.05) { const vh = Math.min(42, Math.max(1.5, verl * sk)); s += rect(x + 44 - vh, y0 + h / 2, vh, 150 - y0 - h / 2, C.bad, 'none', 0.5, 0) + txt(j ? x + 44 - vh / 2 : x, 164, vlab || `${n(verl, 1)} W`, C.bad, 10, j ? 'middle' : 'start') + (j ? '' : txt(x, 177, `+ ${Pel} W Elektronik`, C.muted, 10, 'start')); }
+        });
+        s += txt(316, 190, 'rot: wird Wärme', C.bad, 10, 'end');
+        const eta = Prad / Pges, std = 5 / Iakku;
+        return { svg: svg(320, 198, s), info: `Am Rad: <b style="color:${C.g}">${n(Prad, 1)} W</b> (Kraft ${n(F, 1)} N mal ${n(st.v, 1)} m/s). Aus dem Akku: <b style="color:${C.w}">${n(Pges, 1)} W</b>, Strom ${n(Iakku, 2)} A, davon ${Pel} W für Elektronik. Gesamtwirkungsgrad <b>${n(100 * eta, 0)} %</b>, ein 5-Ah-Akku reicht etwa <b>${n(std, 1)} h</b>.<br><span class="muted">Mehr Last heißt mehr Strom, und der Kupferverlust in den Motoren wächst mit I². Darum sinkt der Wirkungsgrad bei schwerer Last und am Berg. Beispielwerte: 12 V, 2 Motoren, Getriebe 1:30, Räder 5 cm.</span>` };
+      }
     }
   };
 

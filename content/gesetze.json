@@ -551,7 +551,12 @@
    ],
    "kurz": "In jedem Gebiet wird die Leistung am Widerstand zu Wärme: R · I², d · v², R_h · V̇².",
    "merke": "Wo ein Widerstand ist, ist eine Heizung. Der Kühlkörper ist der Widerstand auf der Wärmeseite.",
-   "robotik": "Kühlkörper für Motortreiber auslegen, Motor-Überhitzung bei Dauerlast verstehen."
+   "robotik": "Kühlkörper für Motortreiber auslegen, Motor-Überhitzung bei Dauerlast verstehen.",
+   "figur": {
+    "typ": "energiekette",
+    "L": 20,
+    "s": 10
+   }
   }
  ],
  "eselsbruecken": [
@@ -577,7 +582,10 @@
     "mech-leistung",
     "dreh-leistung",
     "hydr-leistung"
-   ]
+   ],
+   "figur": {
+    "typ": "energiekette"
+   }
   },
   {
    "id": "halb-mal-quadrat",
@@ -657,7 +665,12 @@
    "robotik": "Darum dicke, kurze Kabel zwischen Akku und Motortreiber.",
    "formeln": [
     "leistung-widerstand"
-   ]
+   ],
+   "figur": {
+    "typ": "energiekette",
+    "L": 30,
+    "s": 15
+   }
   },
   {
    "id": "uvw",

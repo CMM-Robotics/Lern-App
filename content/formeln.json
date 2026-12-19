@@ -1160,7 +1160,10 @@
    ],
    "themen": [
     "physik"
-   ]
+   ],
+   "figur": {
+    "typ": "energiekette"
+   }
   },
   {
    "id": "dreh-leistung",
@@ -1844,7 +1847,11 @@
    ],
    "themen": [
     "physik"
-   ]
+   ],
+   "figur": {
+    "typ": "ausgleich",
+    "start": "mechanik"
+   }
   },
   {
    "id": "waerme-zeitkonstante",
@@ -1894,7 +1901,11 @@
    ],
    "themen": [
     "physik"
-   ]
+   ],
+   "figur": {
+    "typ": "ausgleich",
+    "start": "waerme"
+   }
   },
   {
    "id": "kontinuitaet",
@@ -2009,7 +2020,11 @@
    ],
    "themen": [
     "elektrotechnik"
-   ]
+   ],
+   "figur": {
+    "typ": "schwingung",
+    "start": "elektrik"
+   }
   },
   {
    "id": "feder-masse",
@@ -2058,7 +2073,11 @@
    ],
    "themen": [
     "physik"
-   ]
+   ],
+   "figur": {
+    "typ": "schwingung",
+    "start": "mechanik"
+   }
   },
   {
    "id": "motor-moment",
@@ -2108,7 +2127,10 @@
    ],
    "themen": [
     "physik"
-   ]
+   ],
+   "figur": {
+    "typ": "motor"
+   }
   },
   {
    "id": "motor-gegenspannung",
@@ -2153,7 +2175,10 @@
    ],
    "themen": [
     "physik"
-   ]
+   ],
+   "figur": {
+    "typ": "motor"
+   }
   },
   {
    "id": "getriebe",
@@ -2469,7 +2494,10 @@
    ],
    "themen": [
     "physik"
-   ]
+   ],
+   "figur": {
+    "typ": "energiekette"
+   }
   }
  ]
 }

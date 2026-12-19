@@ -576,3 +576,6 @@ body.wp-zieht { overscroll-behavior: none; }
 .gz-bruecken-leiste { display: flex; flex-wrap: wrap; gap: 6px; }
 .gz-bruecke-chip { background: var(--panel); color: var(--text); border: 1px solid #334155; border-radius: 999px; padding: 6px 12px; font-size: .85rem; cursor: pointer; }
 .gz-bruecke-chip span { color: var(--muted); margin: 0 2px; }
+.gz-netz { background: #0b1220; border-radius: var(--radius); padding: 4px; margin: 8px 0; }
+.gz-netz .gz-knoten { cursor: pointer; }
+.gz-legende { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); margin-bottom: 10px; align-items: center; }
