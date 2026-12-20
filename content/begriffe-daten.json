@@ -1,0 +1,2327 @@
+{
+ "hinweis": "Eingebautes Glossar: Dateiformate, Dateisysteme, Protokolle und Daten in verteilten Systemen. Von Hand gepflegt (nicht von werkzeuge/python_fehler.py). Format siehe MODULFORMAT.md. Gleiche id wie in einem Modulpaket: Das Paket gewinnt, fehlende Felder kommen von hier.",
+ "bereiche": [
+  {
+   "id": "python-fehler",
+   "name": "Python-Fehler",
+   "icon": "🐍",
+   "felder": [
+    "fehler-lesen",
+    "fehler-syntax",
+    "fehler-namen",
+    "fehler-typen",
+    "fehler-sammlungen",
+    "fehler-dateien",
+    "fehler-ablauf",
+    "fehler-terminal"
+   ]
+  },
+  {
+   "id": "dateien",
+   "name": "Dateien und Formate",
+   "icon": "📄",
+   "felder": [
+    "format-text",
+    "format-binaer",
+    "dateisystem"
+   ]
+  },
+  {
+   "id": "netz",
+   "name": "Netz und Protokolle",
+   "icon": "🌐",
+   "felder": [
+    "netz-schichten",
+    "netz-anwendung"
+   ]
+  },
+  {
+   "id": "verteilt",
+   "name": "Daten in verteilten Systemen",
+   "icon": "🗄️",
+   "felder": [
+    "vs-konsistenz",
+    "vs-sicherung"
+   ]
+  }
+ ],
+ "ebenen": [
+  {
+   "n": 1,
+   "name": "Bits und Zeichen",
+   "icon": "🔢",
+   "text": "Wie aus Strom an und aus Zahlen, Zeichen und Fingerabdrücke werden"
+  },
+  {
+   "n": 2,
+   "name": "Datei",
+   "icon": "📄",
+   "text": "Wie Daten in einer Datei geordnet sind"
+  },
+  {
+   "n": 3,
+   "name": "Datenträger",
+   "icon": "💽",
+   "text": "Wie viele Dateien auf einer Platte, Karte oder in einem Abbild liegen"
+  },
+  {
+   "n": 4,
+   "name": "Verbindung",
+   "icon": "🔌",
+   "text": "Wie zwei Geräte direkt miteinander sprechen"
+  },
+  {
+   "n": 5,
+   "name": "Netz",
+   "icon": "🌐",
+   "text": "Wie viele Geräte über Router und Namen zusammenfinden"
+  },
+  {
+   "n": 6,
+   "name": "Verteiltes System",
+   "icon": "🏢",
+   "text": "Wie viele Rechner gemeinsam Daten halten, sichern und sich einig bleiben"
+  }
+ ],
+ "felder": [
+  {
+   "id": "format-text",
+   "name": "Text- und Austauschformate",
+   "icon": "📄",
+   "text": "JSON, YAML, XML, CSV und Co.: wie Programme Daten als Text tauschen"
+  },
+  {
+   "id": "format-binaer",
+   "name": "Archive, Abbilder und Binärdateien",
+   "icon": "🗜️",
+   "text": "ZIP, tar, ISO, Images, Programme, Bilder und Aufnahmen"
+  },
+  {
+   "id": "dateisystem",
+   "name": "Dateisysteme und Datenträger",
+   "icon": "💽",
+   "text": "Wie aus Blöcken Dateien und Ordner werden"
+  },
+  {
+   "id": "netz-schichten",
+   "name": "Schichten und Transport",
+   "icon": "🧱",
+   "text": "Vom Kabel bis zur Verbindung: Ethernet, IP, TCP, UDP"
+  },
+  {
+   "id": "netz-anwendung",
+   "name": "Anwendungsprotokolle",
+   "icon": "🌐",
+   "text": "HTTP, MQTT, DDS, SSH und andere Sprachen zwischen Programmen"
+  },
+  {
+   "id": "vs-konsistenz",
+   "name": "Replikation und Konsistenz",
+   "icon": "🔁",
+   "text": "Viele Kopien, eine Wahrheit: wie verteilte Systeme sich einig bleiben"
+  },
+  {
+   "id": "vs-sicherung",
+   "name": "Sicherung und Übertragung",
+   "icon": "🛟",
+   "text": "Backups, Prüfsummen, Abgleich und sichere Übergabe von Daten"
+  }
+ ],
+ "begriffe": [
+  {
+   "id": "serialisierung",
+   "wort": "Serialisierung",
+   "art": "begriff",
+   "feld": "format-text",
+   "ebene": 2,
+   "name": "Daten aus dem Speicher in eine Folge von Bytes verwandeln und zurück",
+   "kurz": "Ein Objekt im Arbeitsspeicher (Liste, Wörterbuch, Klasse) wird in Text oder Bytes umgewandelt, damit es in eine **Datei** oder über das **Netz** kann. Der Rückweg heißt **Deserialisierung**.",
+   "warum": "Im Arbeitsspeicher liegen Daten verstreut, mit Zeigern dazwischen. Eine Datei oder ein Netzwerkkabel kennt nur eine lange Reihe von Bytes. Jedes Austauschformat (JSON, YAML, XML, Protobuf) ist eine Abmachung, wie man aus dem einen das andere macht.",
+   "vorstellen": "Ein Regal mit Möbeln zerlegen, flach verpacken und eine Bauanleitung beilegen. Beim Empfänger wird es nach derselben Anleitung wieder aufgebaut.",
+   "regeln": [
+    "Sender und Empfänger müssen dasselbe Format und dieselbe Version sprechen.",
+    "Text-Formate (JSON, YAML, XML) sind lesbar, aber groß. Binär-Formate (Protobuf, CDR) sind klein und schnell, aber nicht lesbar.",
+    "Nicht alles lässt sich serialisieren: offene Dateien, Sockets und Threads nicht.",
+    "Nie Daten aus fremder Quelle mit `pickle` laden: Beim Laden kann Code laufen."
+   ],
+   "beispiel": {
+    "code": "import json\nmessung = {\"sensor\": \"lidar\", \"werte\": [1.2, 1.3]}\ntext = json.dumps(messung)   # serialisieren\nzurueck = json.loads(text)   # deserialisieren",
+    "text": "`dumps` = dump string, `loads` = load string."
+   },
+   "robotik": "Jede ROS-2-Nachricht wird vor dem Senden serialisiert (Format CDR) und beim Empfänger wieder zu einem Python- oder C++-Objekt.",
+   "analogie": [
+    "Im Kleinen: Ein Register wird Bit für Bit über einen seriellen Bus (UART) geschoben. Im Großen: Ein ganzes Objekt wird Byte für Byte über das Internet geschickt. Beides heißt „seriell“: eins nach dem anderen."
+   ],
+   "verwandt": [
+    {
+     "id": "json",
+     "art": "enthaelt"
+    },
+    {
+     "id": "protobuf",
+     "art": "enthaelt"
+    },
+    {
+     "id": "text-binaer",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "json",
+   "wort": "JSON",
+   "alias": [
+    ".json",
+    "JSON-Datei"
+   ],
+   "art": "datei",
+   "feld": "format-text",
+   "ebene": 2,
+   "name": "JavaScript Object Notation: das häufigste Austauschformat im Web",
+   "kurz": "Text-Format für strukturierte Daten aus **Objekten** `{}` und **Listen** `[]`. Steht für JavaScript Object Notation, wird aber von jeder Sprache gelesen.",
+   "warum": "Programme müssen Daten austauschen, die verschachtelt sind (ein Roboter hat Sensoren, jeder Sensor hat Werte). JSON ist klein genug zum Lesen und streng genug, dass jede Sprache es eindeutig versteht. Darum spricht fast jede Web-API JSON.",
+   "vorstellen": "Ein Formular mit beschrifteten Feldern: Links steht der Name des Felds in Anführungszeichen, rechts der Wert.",
+   "regeln": [
+    "Schlüssel immer in doppelten Anführungszeichen: `\"name\"`, nicht `name` oder `'name'`.",
+    "Nur sechs Arten von Werten: Zeichenkette, Zahl, `true`/`false`, `null`, Objekt, Liste.",
+    "Kein Komma nach dem letzten Element, keine Kommentare.",
+    "Text ist immer UTF-8."
+   ],
+   "aufbau": "Objekt `{ \"schlüssel\": wert, … }` · Liste `[ wert, wert ]` · Werte beliebig ineinander verschachtelt.",
+   "beispiel": {
+    "code": "{\n  \"roboter\": \"turtlebot4\",\n  \"akku\": 87.5,\n  \"online\": true,\n  \"sensoren\": [\"lidar\", \"kamera\"],\n  \"fehler\": null\n}"
+   },
+   "fallstricke": [
+    "Ein Komma zu viel am Ende führt zu `JSONDecodeError`.",
+    "Große Ganzzahlen und Datum gibt es nicht als eigenen Typ: Datum als Text speichern, z. B. `\"2026-12-20\"`."
+   ],
+   "robotik": "Web-Oberflächen für Roboter (rosbridge, FastAPI) schicken ROS-Daten als JSON. Auch diese Lern-App speichert alle Inhalte als JSON.",
+   "verwandt": [
+    {
+     "id": "yaml",
+     "art": "geschwister"
+    },
+    {
+     "id": "xml",
+     "art": "geschwister"
+    },
+    {
+     "id": "jsondecodeerror",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "serialisierung",
+     "art": "teil-von"
+    },
+    {
+     "id": "utf-8",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "yaml",
+   "wort": "YAML",
+   "alias": [
+    ".yaml",
+    ".yml",
+    "YAML-Datei"
+   ],
+   "art": "datei",
+   "feld": "format-text",
+   "ebene": 2,
+   "name": "YAML Ain't Markup Language: Konfiguration, die Menschen gut lesen",
+   "kurz": "Text-Format für Konfigurationen. Die Struktur kommt aus der **Einrückung** mit Leerzeichen statt aus Klammern. Fast jedes JSON ist auch gültiges YAML.",
+   "warum": "Konfigurationsdateien schreiben und lesen vor allem Menschen. YAML spart die vielen Klammern und Anführungszeichen von JSON und erlaubt Kommentare. Darum nutzen es ROS 2, Docker Compose, GitHub Actions und Kubernetes.",
+   "vorstellen": "Eine Gliederung im Heft: Was eingerückt ist, gehört zum Punkt darüber.",
+   "regeln": [
+    "Einrücken nur mit Leerzeichen, nie mit Tab.",
+    "`schlüssel: wert` mit Leerzeichen nach dem Doppelpunkt.",
+    "Listen-Einträge beginnen mit `- `.",
+    "Kommentare mit `#`.",
+    "Im Zweifel Text in Anführungszeichen setzen."
+   ],
+   "aufbau": "Wörterbuch `name: wert` · Liste `- eintrag` · mehrere Dokumente in einer Datei getrennt durch `---`.",
+   "beispiel": {
+    "code": "# ROS-2-Parameterdatei\nlidar_knoten:\n  ros__parameters:\n    frequenz: 10.0\n    frame_id: \"laser\"\n    filter:\n      - median\n      - bereich",
+    "text": "Diese Datei lädt man mit `ros2 run paket knoten --ros-args --params-file params.yaml`."
+   },
+   "fallstricke": [
+    "Ein falsch eingerücktes Leerzeichen ändert die Bedeutung, ohne dass ein Fehler kommt.",
+    "Ältere Leser (YAML 1.1) machen aus `no`, `yes`, `on`, `off` Wahrheitswerte. Ländercode `NO` (Norwegen) wird so zu `false`. Darum Text in Anführungszeichen.",
+    "Versionsnummern wie `3.10` werden zur Zahl `3.1`. Ebenfalls in Anführungszeichen setzen."
+   ],
+   "robotik": "ROS-2-Parameter, Nav2-Konfiguration, die Kartenbeschreibung `map.yaml` und `docker-compose.yml` sind YAML.",
+   "verwandt": [
+    {
+     "id": "json",
+     "art": "geschwister"
+    },
+    {
+     "id": "toml",
+     "art": "geschwister"
+    },
+    {
+     "id": "indentationerror",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "xml",
+   "wort": "XML",
+   "alias": [
+    ".xml",
+    "XML-Datei"
+   ],
+   "art": "datei",
+   "feld": "format-text",
+   "ebene": 2,
+   "name": "Extensible Markup Language: Daten in verschachtelten Tags",
+   "kurz": "Text-Format mit **Tags** wie in HTML: `<roboter>…</roboter>`. Ausführlich, aber sehr streng und prüfbar.",
+   "warum": "XML entstand, bevor es JSON gab, und ist bis heute Standard, wo Dokumente gegen eine feste Regel (Schema) geprüft werden müssen: Office-Dateien, SVG-Grafiken, Roboterbeschreibungen.",
+   "vorstellen": "Schachteln in Schachteln, jede mit einem Etikett vorne und hinten. Das Etikett kann kleine Zettel (Attribute) tragen.",
+   "regeln": [
+    "Genau ein Wurzel-Element umschließt alles.",
+    "Jedes geöffnete Tag wird geschlossen: `<a>…</a>` oder kurz `<a/>`.",
+    "Groß- und Kleinschreibung zählt.",
+    "Attribut-Werte stehen in Anführungszeichen.",
+    "`<` und `&` im Text als `&lt;` und `&amp;` schreiben."
+   ],
+   "aufbau": "Element `<name attribut=\"wert\">Inhalt</name>` · Kommentar `<!-- … -->` · Kopfzeile `<?xml version=\"1.0\"?>`. **Wohlgeformt** heißt: die Regeln oben stimmen. **Gültig** heißt: es passt zusätzlich zum Schema (DTD oder XSD).",
+   "beispiel": {
+    "code": "<?xml version=\"1.0\"?>\n<package format=\"3\">\n  <name>mein_roboter</name>\n  <version>0.1.0</version>\n  <depend>rclpy</depend>\n</package>",
+    "text": "Ausschnitt aus `package.xml`, die jedes ROS-2-Paket hat."
+   },
+   "robotik": "`package.xml`, URDF (Aufbau des Roboters), SDF (Gazebo-Welten) und Launch-Dateien `.launch.xml` sind XML.",
+   "verwandt": [
+    {
+     "id": "urdf",
+     "art": "enthaelt"
+    },
+    {
+     "id": "json",
+     "art": "geschwister"
+    },
+    {
+     "id": "yaml",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "urdf",
+   "wort": "URDF",
+   "alias": [
+    ".urdf",
+    "xacro"
+   ],
+   "art": "datei",
+   "feld": "format-text",
+   "ebene": 2,
+   "name": "Unified Robot Description Format: der Bauplan eines Roboters in XML",
+   "kurz": "XML-Datei, die beschreibt, aus welchen starren Teilen (**link**) ein Roboter besteht und wie sie über Gelenke (**joint**) verbunden sind.",
+   "warum": "RViz, Gazebo, MoveIt und tf2 müssen alle wissen, wie der Roboter gebaut ist. Mit URDF steht das an einer Stelle, alle lesen dieselbe Datei.",
+   "vorstellen": "Ein Skelett: Knochen (links) und Gelenke (joints), jedes Gelenk sagt, welcher Knochen an welchem hängt und wie er sich drehen darf.",
+   "regeln": [
+    "Die Teile bilden einen Baum: jedes link hat höchstens ein Eltern-Gelenk.",
+    "Gelenkarten: `fixed`, `revolute` (mit Grenzen), `continuous` (Rad), `prismatic` (Schiene).",
+    "Einheiten sind SI: Meter, Radiant, Kilogramm.",
+    "Mit `xacro` schreibt man URDF kürzer, mit Variablen und Makros."
+   ],
+   "beispiel": {
+    "code": "<robot name=\"mini\">\n  <link name=\"base_link\"/>\n  <link name=\"rad_links\"/>\n  <joint name=\"rad_links_joint\" type=\"continuous\">\n    <parent link=\"base_link\"/>\n    <child link=\"rad_links\"/>\n    <origin xyz=\"0 0.1 0\" rpy=\"0 0 0\"/>\n    <axis xyz=\"0 1 0\"/>\n  </joint>\n</robot>"
+   },
+   "robotik": "`robot_state_publisher` liest die URDF und veröffentlicht daraus die tf2-Transformationen zwischen allen Teilen.",
+   "verwandt": [
+    {
+     "id": "xml",
+     "art": "teil-von"
+    }
+   ]
+  },
+  {
+   "id": "csv",
+   "wort": "CSV",
+   "alias": [
+    ".csv",
+    "CSV-Datei"
+   ],
+   "art": "datei",
+   "feld": "format-text",
+   "ebene": 2,
+   "name": "Comma-Separated Values: Tabellen als reiner Text",
+   "kurz": "Eine Tabelle als Textdatei: eine **Zeile** je Datensatz, die **Spalten** durch Komma (oder Semikolon) getrennt, meist mit Kopfzeile.",
+   "warum": "Messreihen und Tabellen sollen von Excel, Python (pandas), MATLAB und jedem Texteditor gelesen werden. CSV ist das kleinste gemeinsame Format dafür.",
+   "vorstellen": "Ein Kassenzettel: jede Zeile ein Artikel, die Spalten immer in derselben Reihenfolge.",
+   "regeln": [
+    "Erste Zeile ist meist die Kopfzeile mit den Spaltennamen.",
+    "Enthält ein Wert das Trennzeichen, steht er in Anführungszeichen: `\"Freiberg, Sachsen\"`.",
+    "Ein Anführungszeichen im Wert wird verdoppelt: `\"\"`.",
+    "Es gibt keine Typen: Alles ist Text, das Programm muss Zahlen selbst erkennen."
+   ],
+   "beispiel": {
+    "code": "zeit_s,abstand_m,winkel_grad\n0.0,1.25,0\n0.1,1.24,1\n0.2,1.22,2",
+    "text": "Einlesen in Python: `pandas.read_csv(\"messung.csv\")`."
+   },
+   "fallstricke": [
+    "Deutsches Excel erwartet Semikolon als Trennzeichen, weil das Komma schon Dezimalzeichen ist. Darum öffnet sich eine CSV dort oft in einer Spalte.",
+    "Zeichensatz unklar: Umlaute kaputt? Datei als UTF-8 speichern."
+   ],
+   "robotik": "Messreihen vom Mikrocontroller (über die serielle Schnittstelle) und Auswertungen von rosbags landen meist als CSV in Python oder Excel.",
+   "verwandt": [
+    {
+     "id": "json",
+     "art": "geschwister"
+    },
+    {
+     "id": "utf-8",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "toml",
+   "wort": "TOML",
+   "alias": [
+    ".toml",
+    "pyproject.toml",
+    "INI"
+   ],
+   "art": "datei",
+   "feld": "format-text",
+   "ebene": 2,
+   "name": "Tom's Obvious, Minimal Language: Konfiguration mit Abschnitten",
+   "kurz": "Konfigurationsformat mit `[abschnitten]` und `schlüssel = wert`, ähnlich den alten INI-Dateien, aber mit festen Typen.",
+   "warum": "YAML ist bei Einrückung fehleranfällig, JSON erlaubt keine Kommentare. TOML ist eindeutig und trotzdem gut lesbar. Darum nutzt Python es für `pyproject.toml`.",
+   "vorstellen": "Ein Aktenordner mit Registern: Jedes Register (Abschnitt) hat seine eigenen Einträge.",
+   "regeln": [
+    "`schlüssel = wert` mit Gleichheitszeichen.",
+    "Text immer in Anführungszeichen.",
+    "Abschnitte mit `[name]`, verschachtelt mit Punkt: `[tool.black]`.",
+    "Kommentare mit `#`."
+   ],
+   "beispiel": {
+    "code": "[project]\nname = \"robo_tools\"\nversion = \"0.2.0\"\ndependencies = [\"numpy>=2.0\", \"pyserial\"]\n\n[tool.ruff]\nline-length = 100",
+    "text": "Ausschnitt aus einer `pyproject.toml`."
+   },
+   "robotik": "PlatformIO nutzt das ähnliche INI-Format (`platformio.ini`), Python-Pakete `pyproject.toml`.",
+   "verwandt": [
+    {
+     "id": "yaml",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "markdown",
+   "wort": "Markdown",
+   "alias": [
+    ".md"
+   ],
+   "art": "datei",
+   "feld": "format-text",
+   "ebene": 2,
+   "name": "Leichtgewichtige Auszeichnung für lesbare Texte",
+   "kurz": "Reiner Text mit wenigen Zeichen für Formatierung: `#` Überschrift, `**fett**`, `- ` Liste, Backticks für Code.",
+   "warum": "Notizen und Dokumentation sollen im Editor lesbar bleiben und trotzdem schön angezeigt werden. README-Dateien auf GitHub, dein AI-Workspace und diese App nutzen Markdown.",
+   "vorstellen": "Handschriftliche Notizen mit ein paar festen Zeichen, die jeder versteht: Unterstreichen heißt Überschrift, Spiegelstrich heißt Liste.",
+   "regeln": [
+    "Leerzeile trennt Absätze.",
+    "`#` bis `######` für Überschrift-Ebenen.",
+    "Code in Backticks, Code-Blöcke mit drei Backticks.",
+    "Oben kann ein YAML-Block (Frontmatter) zwischen `---` stehen."
+   ],
+   "beispiel": {
+    "code": "---\nid: notiz-tcp\n---\n# TCP\n\n**Verbindung** zuerst, dann Daten.\n\n- zuverlässig\n- Reihenfolge bleibt"
+   },
+   "verwandt": [
+    {
+     "id": "yaml",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "utf-8",
+   "wort": "UTF-8",
+   "alias": [
+    "Unicode",
+    "ASCII",
+    "Zeichenkodierung",
+    "encoding"
+   ],
+   "art": "begriff",
+   "feld": "format-text",
+   "ebene": 1,
+   "name": "Wie Buchstaben zu Bytes werden",
+   "kurz": "**Zeichenkodierung** für alle Zeichen der Welt. Ein Zeichen braucht 1 bis 4 Bytes. Die ersten 128 Zeichen sind identisch mit ASCII.",
+   "warum": "Ein Rechner kennt nur Zahlen. Eine Kodierung legt fest, welche Zahl welches Zeichen ist. Früher hatte jedes Land seine eigene (Latin-1, Windows-1252), Umlaute gingen beim Austausch kaputt. UTF-8 ist heute der Standard für Dateien und das Web.",
+   "vorstellen": "Ein Morse-Alphabet: Häufige Buchstaben bekommen kurze Codes (1 Byte), seltene längere (bis 4 Bytes).",
+   "regeln": [
+    "ASCII-Zeichen (a–z, 0–9) brauchen 1 Byte, `ä` braucht 2 Bytes (`C3 A4`), ein Emoji 4 Bytes.",
+    "Beim Öffnen von Dateien in Python immer `encoding=\"utf-8\"` angeben.",
+    "Anzahl Zeichen ist nicht gleich Anzahl Bytes."
+   ],
+   "beispiel": {
+    "code": ">>> \"ä\".encode(\"utf-8\")\nb'\\xc3\\xa4'\n>>> len(\"Größe\"), len(\"Größe\".encode())\n(5, 7)"
+   },
+   "fallstricke": [
+    "`Ã¤` statt `ä` heißt: UTF-8-Bytes wurden als Latin-1 gelesen."
+   ],
+   "analogie": [
+    "Im Kleinen: 8 Bit ergeben 1 Byte, mehrere Bytes ein Zeichen. Im Großen: Mehrere Pakete ergeben eine Nachricht. Immer braucht der Empfänger die Regel, wo ein Teil aufhört."
+   ],
+   "verwandt": [
+    {
+     "id": "unicodedecodeerror",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "text-binaer",
+     "art": "teil-von"
+    },
+    {
+     "id": "base64",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "base64",
+   "wort": "Base64",
+   "art": "begriff",
+   "feld": "format-text",
+   "ebene": 1,
+   "name": "Binärdaten als harmlosen Text verpacken",
+   "kurz": "Wandelt beliebige Bytes in Text aus 64 sicheren Zeichen (`A–Z a–z 0–9 + /`). Aus 3 Bytes werden 4 Zeichen.",
+   "warum": "Manche Wege vertragen nur Text: JSON, E-Mail, URLs. Ein Bild oder ein Schlüssel darin würde mit Steuerzeichen alles zerstören. Base64 macht daraus druckbaren Text.",
+   "vorstellen": "Ein Paket, das nur Briefe transportiert: Man fotografiert den Gegenstand und schickt eine Beschreibung in Buchstaben, die der Empfänger zurückverwandelt.",
+   "regeln": [
+    "Wird um rund ein Drittel größer (4 statt 3).",
+    "Ist **keine** Verschlüsselung, jeder kann es zurückwandeln.",
+    "`=` am Ende füllt auf, wenn die Länge nicht durch 3 teilbar ist."
+   ],
+   "beispiel": {
+    "code": "$ echo -n \"Robo\" | base64\nUm9ibw==",
+    "text": "Rückweg: `echo Um9ibw== | base64 -d`."
+   },
+   "verwandt": [
+    {
+     "id": "utf-8",
+     "art": "geschwister"
+    },
+    {
+     "id": "text-binaer",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "text-binaer",
+   "wort": "Text- und Binärdatei",
+   "alias": [
+    "Binärdatei",
+    "Textdatei"
+   ],
+   "art": "begriff",
+   "feld": "format-binaer",
+   "ebene": 1,
+   "name": "Jede Datei ist eine Folge von Bytes, die Frage ist nur, wer sie lesen kann",
+   "kurz": "Eine **Textdatei** enthält nur Bytes, die Zeichen sind (über eine Kodierung wie UTF-8). Eine **Binärdatei** enthält beliebige Bytes: Zahlen, Pixel, Maschinenbefehle.",
+   "warum": "Text kann jeder Editor öffnen, ändern und Git vergleichen. Binär ist kleiner und schneller zu lesen, aber nur das passende Programm versteht es.",
+   "vorstellen": "Ein Brief (Text) gegen eine Schallplatte (binär): Den Brief liest jeder, für die Platte braucht man den Plattenspieler.",
+   "regeln": [
+    "Die Dateiendung ist nur ein Name, entscheidend ist der Inhalt.",
+    "Binärdateien in Git wachsen in jeder Version voll mit: große Dateien besser mit Git LFS.",
+    "Binär öffnen in Python: `open(pfad, \"rb\")`."
+   ],
+   "beispiel": {
+    "code": "$ xxd -l 8 bild.png\n00000000: 8950 4e47 0d0a 1a0a  .PNG....",
+    "text": "`xxd` zeigt die Bytes in Hex. Links die Position, Mitte die Bytes, rechts als Zeichen."
+   },
+   "analogie": [
+    "Im Kleinen: Im Speicher sind Befehle und Daten beide nur Bits (Von-Neumann). Im Großen: Auf der Festplatte sind Programm und Bild beide nur Bytes. Was es ist, entscheidet, wer es liest."
+   ],
+   "verwandt": [
+    {
+     "id": "magic-number",
+     "art": "enthaelt"
+    },
+    {
+     "id": "utf-8",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "magic-number",
+   "wort": "Dateisignatur",
+   "alias": [
+    "Magic Number"
+   ],
+   "art": "begriff",
+   "feld": "format-binaer",
+   "ebene": 1,
+   "name": "Magic Number: die ersten Bytes verraten das Format",
+   "kurz": "Viele Formate beginnen mit festen Bytes, an denen man sie erkennt, egal wie die Datei heißt.",
+   "warum": "Endungen kann jeder umbenennen. Programme wie `file` oder der Browser schauen deshalb in die ersten Bytes.",
+   "vorstellen": "Das Wasserzeichen auf einem Geldschein: echt erkennbar, egal in welcher Hülle er steckt.",
+   "regeln": [
+    "PNG: `89 50 4E 47` (`.PNG`)",
+    "ZIP (auch .docx, .xlsx, .apk, .jar): `50 4B 03 04` (`PK`)",
+    "PDF: `25 50 44 46` (`%PDF`)",
+    "ELF (Linux-Programm): `7F 45 4C 46` (`.ELF`)",
+    "JPEG: `FF D8 FF`"
+   ],
+   "beispiel": {
+    "code": "$ file bericht.docx karte.pgm firmware.bin\nbericht.docx: Microsoft Word 2007+\nkarte.pgm:    Netpbm image data, size = 384 x 384, greymap\nfirmware.bin: data"
+   },
+   "verwandt": [
+    {
+     "id": "text-binaer",
+     "art": "teil-von"
+    },
+    {
+     "id": "zip",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "zip",
+   "wort": "ZIP",
+   "alias": [
+    ".zip"
+   ],
+   "art": "datei",
+   "feld": "format-binaer",
+   "ebene": 2,
+   "name": "Archiv und Kompression in einem",
+   "kurz": "Fasst viele Dateien und Ordner in **einer** Datei zusammen und komprimiert jede einzeln (meist mit Deflate).",
+   "warum": "Viele kleine Dateien sind umständlich zu verschicken, und Text lässt sich gut verkleinern. ZIP kann jedes Betriebssystem ohne Zusatzprogramm öffnen.",
+   "vorstellen": "Ein Umzugskarton, in dem jede Sache vakuumverpackt ist. Ein Inhaltsverzeichnis klebt hinten am Karton.",
+   "regeln": [
+    "Das Inhaltsverzeichnis steht am **Ende** der Datei. Darum kann man einzelne Dateien herausholen, ohne alles zu entpacken.",
+    "Jede Datei hat eine Prüfsumme (CRC-32), Fehler fallen beim Entpacken auf.",
+    ".docx, .xlsx, .pptx, .jar und .apk sind ZIP-Dateien mit fester Ordnerstruktur."
+   ],
+   "beispiel": {
+    "code": "zip -r projekt.zip projekt/\nunzip -l projekt.zip   # nur auflisten",
+    "text": "`-r` = rekursiv, mit allen Unterordnern."
+   },
+   "fallstricke": [
+    "Unix-Dateirechte (ausführbar) gehen oft verloren. Für Linux-Software ist darum tar üblich."
+   ],
+   "verwandt": [
+    {
+     "id": "tar",
+     "art": "geschwister"
+    },
+    {
+     "id": "pruefsumme",
+     "art": "braucht"
+    },
+    {
+     "id": "magic-number",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "tar",
+   "wort": "tar und tar.gz",
+   "alias": [
+    ".tar.gz",
+    ".tgz",
+    ".tar.xz",
+    "gzip"
+   ],
+   "art": "datei",
+   "feld": "format-binaer",
+   "ebene": 2,
+   "name": "Tape Archive: bündeln, dann als Ganzes komprimieren",
+   "kurz": "`tar` hängt Dateien samt Rechten und Besitzer hintereinander. Komprimiert wird danach als Ganzes, z. B. mit gzip (`.tar.gz`) oder xz (`.tar.xz`).",
+   "warum": "Unix-Prinzip: Ein Werkzeug für eine Aufgabe. tar bündelt, gzip verkleinert. Weil alles zusammen komprimiert wird, wird es oft kleiner als ZIP, und Linux-Rechte bleiben erhalten.",
+   "vorstellen": "Erst alle Bücher auf einen Stapel binden (tar), dann den ganzen Stapel vakuumieren (gzip).",
+   "regeln": [
+    "`c` erstellen, `x` auspacken, `t` auflisten, `z` gzip, `J` xz, `f` Dateiname folgt, `v` gesprächig.",
+    "Einzelne Datei herausholen heißt: alles davor lesen (kein Inhaltsverzeichnis).",
+    "Erhält Dateirechte und symbolische Links."
+   ],
+   "beispiel": {
+    "code": "tar -czvf sicherung.tar.gz ~/ros2_ws/src\ntar -xzvf sicherung.tar.gz -C /tmp/test",
+    "text": "Merkhilfe: **c**reate **z**ipped **f**ile, e**x**tract **z**ipped **f**ile."
+   },
+   "robotik": "Docker-Images bestehen intern aus tar-Schichten. Software für den Raspberry Pi kommt oft als `.tar.xz`.",
+   "verwandt": [
+    {
+     "id": "zip",
+     "art": "geschwister"
+    },
+    {
+     "id": "backup-321",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "iso",
+   "wort": "ISO-Abbild",
+   "alias": [
+    ".iso",
+    "ISO",
+    "ISO-Datei"
+   ],
+   "art": "datei",
+   "feld": "format-binaer",
+   "ebene": 3,
+   "name": "Ein ganzes Dateisystem einer CD/DVD in einer Datei",
+   "kurz": "Eine `.iso` ist ein Byte-für-Byte-Abbild eines optischen Datenträgers. Darin steckt ein komplettes, nur lesbares **Dateisystem** (ISO 9660 oder UDF).",
+   "warum": "Betriebssysteme wurden auf CD und DVD verteilt. Statt die Scheibe zu kopieren, verteilt man ihr genaues Abbild. Heute dient es vor allem für Installationsmedien (Ubuntu, Windows) und virtuelle Maschinen.",
+   "vorstellen": "Ein eingefrorenes Foto einer ganzen Bibliothek, mit Regalen und Ordnung. Man kann darin blättern, aber nichts ändern.",
+   "regeln": [
+    "Enthält ein Dateisystem, nicht einzelne Dateien wie ZIP.",
+    "Nur lesbar.",
+    "Linux-ISOs sind meist „hybrid“: man kann sie direkt auf einen USB-Stick schreiben (Balena Etcher, Rufus, `dd`).",
+    "Unter Linux einhängen mit `mount -o loop`, unter Windows Doppelklick."
+   ],
+   "beispiel": {
+    "code": "sudo mount -o loop ubuntu-24.04.iso /mnt/iso\nls /mnt/iso\nsha256sum ubuntu-24.04.iso   # mit der Angabe auf der Webseite vergleichen"
+   },
+   "robotik": "Ubuntu für einen Roboter-PC (ROS 2 Jazzy läuft auf Ubuntu 24.04) installierst du von einer ISO auf einem USB-Stick.",
+   "analogie": [
+    "Im Kleinen: Ein Speicherabzug (core dump) friert den Arbeitsspeicher eines Prozesses ein. Im Großen: Ein ISO- oder VM-Abbild friert einen ganzen Datenträger ein."
+   ],
+   "verwandt": [
+    {
+     "id": "img",
+     "art": "geschwister"
+    },
+    {
+     "id": "dateisystem",
+     "art": "braucht"
+    },
+    {
+     "id": "mount",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "pruefsumme",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "img",
+   "wort": "Image (.img)",
+   "alias": [
+    ".img",
+    ".img.xz"
+   ],
+   "art": "datei",
+   "feld": "format-binaer",
+   "ebene": 3,
+   "name": "Rohes Abbild eines ganzen Datenträgers mit Partitionen",
+   "kurz": "Eine `.img` enthält Block für Block einen kompletten Datenträger: **Partitionstabelle** und alle Partitionen mit ihren Dateisystemen.",
+   "warum": "Für eine SD-Karte oder einen eMMC-Speicher braucht man mehrere Partitionen (Boot und System). Ein .img bringt alles genau so mit, wie es auf die Karte gehört.",
+   "vorstellen": "Eine Kopie eines ganzen Hauses mit allen Zimmern, nicht nur des Inhalts eines Zimmers.",
+   "regeln": [
+    "Wird nicht entpackt, sondern 1:1 auf den Datenträger geschrieben (Raspberry Pi Imager, Etcher, `dd`).",
+    "Oft zusätzlich komprimiert: `.img.xz`.",
+    "Größe = Größe des ganzen Datenträgers, auch leerer Platz."
+   ],
+   "beispiel": {
+    "code": "xz -d raspios.img.xz\nsudo dd if=raspios.img of=/dev/sdX bs=4M status=progress conv=fsync",
+    "text": "`dd` = data duplicator. `of=` genau prüfen: Das falsche Gerät wird überschrieben."
+   },
+   "robotik": "Raspberry Pi OS kommt als `.img.xz`. Auf der Karte entstehen daraus `bootfs` (FAT32) und `rootfs` (ext4).",
+   "verwandt": [
+    {
+     "id": "iso",
+     "art": "geschwister"
+    },
+    {
+     "id": "partition",
+     "art": "enthaelt"
+    },
+    {
+     "id": "snapshot",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "ausfuehrbar",
+   "wort": "ELF und EXE",
+   "alias": [
+    "ELF",
+    ".exe",
+    "EXE",
+    ".elf",
+    "firmware.bin"
+   ],
+   "art": "datei",
+   "feld": "format-binaer",
+   "ebene": 2,
+   "name": "Ausführbare Dateien: Maschinencode mit Bauplan",
+   "kurz": "Ein fertiges Programm. Linux nutzt **ELF**, Windows **PE** (`.exe`, `.dll`), macOS **Mach-O**. Darin: Maschinenbefehle, Daten und Angaben, wo was in den Speicher geladen wird.",
+   "warum": "Der Prozessor versteht nur Maschinencode seiner Befehlssatz-Architektur. Das Betriebssystem braucht zusätzlich einen Bauplan, um das Programm zu laden.",
+   "vorstellen": "Ein Bausatz mit Anleitung: Teile (Code und Daten) und Plan, wo sie im Speicher hinkommen.",
+   "regeln": [
+    "Läuft nur auf der passenden Architektur: x86-64-Programm nicht auf ARM64 (Raspberry Pi), außer mit Emulation.",
+    "Läuft nur auf dem passenden Betriebssystem.",
+    "Unter Linux braucht die Datei das Recht „ausführbar“ (`chmod +x`)."
+   ],
+   "beispiel": {
+    "code": "$ file /usr/bin/python3.12\n/usr/bin/python3.12: ELF 64-bit LSB executable, ARM aarch64 …",
+    "text": "LSB = least significant byte first (Little Endian)."
+   },
+   "robotik": "Firmware für Mikrocontroller entsteht als `.elf` und wird zum Flashen in `.bin` oder `.hex` umgewandelt (PlatformIO macht das automatisch).",
+   "verwandt": [
+    {
+     "id": "text-binaer",
+     "art": "teil-von"
+    },
+    {
+     "id": "magic-number",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "protobuf",
+   "wort": "Protocol Buffers",
+   "alias": [
+    "Protobuf",
+    ".proto",
+    "proto3"
+   ],
+   "art": "datei",
+   "feld": "format-binaer",
+   "ebene": 2,
+   "name": "Kompaktes Binärformat mit festem Schema (.proto)",
+   "kurz": "Google-Format: Man beschreibt die Nachricht in einer `.proto`-Datei, ein Werkzeug erzeugt daraus Code für jede Sprache. Übertragen wird binär und klein.",
+   "warum": "JSON wiederholt in jeder Nachricht alle Feldnamen und muss Zahlen als Text parsen. Protobuf schickt nur Feldnummern und Werte. Das ist kleiner, schneller und durch das Schema typsicher. Grundlage von gRPC.",
+   "vorstellen": "Ein Formular mit nummerierten Kästchen: Man schickt nur „3: 87,5“, der Empfänger weiß aus seinem Formular, dass Kästchen 3 der Akkustand ist.",
+   "regeln": [
+    "Jedes Feld hat eine feste **Nummer**. Die darf nie wiederverwendet werden.",
+    "Neue Felder dazunehmen ist erlaubt, alte Leser ignorieren sie (vorwärtskompatibel).",
+    "Ohne `.proto`-Datei sind die Bytes kaum lesbar."
+   ],
+   "beispiel": {
+    "code": "syntax = \"proto3\";\nmessage Status {\n  string name = 1;\n  float akku = 2;\n  repeated string sensoren = 3;\n}"
+   },
+   "robotik": "ROS 2 nutzt ein ähnliches Prinzip: `.msg`-Dateien beschreiben die Nachricht, übertragen wird binär (CDR). Foxglove und MCAP können Protobuf direkt speichern.",
+   "verwandt": [
+    {
+     "id": "serialisierung",
+     "art": "teil-von"
+    },
+    {
+     "id": "json",
+     "art": "gegenteil"
+    },
+    {
+     "id": "grpc",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "currency-proto",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "rosbag",
+   "wort": "rosbag und MCAP",
+   "alias": [
+    "MCAP",
+    ".mcap",
+    ".db3",
+    "ros2 bag"
+   ],
+   "art": "datei",
+   "feld": "format-binaer",
+   "ebene": 2,
+   "name": "Aufzeichnung von ROS-2-Nachrichten mit Zeitstempel",
+   "kurz": "Eine **Bag** speichert alle Nachrichten ausgewählter Topics mit Zeitstempel. Seit ROS 2 Iron ist **MCAP** das Standard-Speicherformat, früher SQLite (`.db3`).",
+   "warum": "Fehler treten auf dem echten Roboter auf. Mit einer Aufnahme kann man die Fahrt später am Schreibtisch beliebig oft abspielen, Algorithmen testen und auswerten.",
+   "vorstellen": "Ein Fahrtenschreiber: zeichnet alles mit Uhrzeit auf, abspielbar wie ein Video.",
+   "regeln": [
+    "Aufnehmen: `ros2 bag record`, abspielen: `ros2 bag play`, ansehen: `ros2 bag info`.",
+    "Kamera- und Punktwolken-Topics machen Bags schnell mehrere GB groß: gezielt Topics wählen.",
+    "Beim Abspielen `use_sim_time` beachten, damit die Zeit stimmt."
+   ],
+   "beispiel": {
+    "code": "ros2 bag record /scan /odom /tf -o fahrt_flur\nros2 bag info fahrt_flur\nros2 bag play fahrt_flur --rate 0.5"
+   },
+   "robotik": "Foxglove Studio öffnet MCAP-Dateien direkt und zeigt Plots, Kamerabilder und Karten.",
+   "verwandt": [
+    {
+     "id": "serialisierung",
+     "art": "braucht"
+    },
+    {
+     "id": "csv",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "bildformate",
+   "wort": "PNG und JPEG",
+   "alias": [
+    "PNG",
+    "JPEG",
+    "JPG",
+    ".png",
+    ".jpg",
+    "PGM"
+   ],
+   "art": "datei",
+   "feld": "format-binaer",
+   "ebene": 2,
+   "name": "Verlustfrei gegen verlustbehaftet",
+   "kurz": "**PNG** speichert jedes Pixel exakt (verlustfrei), gut für Screenshots, Diagramme, Karten. **JPEG** wirft Details weg, die das Auge kaum sieht (verlustbehaftet), gut für Fotos.",
+   "warum": "Ein unkomprimiertes Foto hat schnell 20 MB. JPEG macht daraus 2 MB mit kaum sichtbarem Unterschied. Bei Karten und Masken muss aber jedes Pixel stimmen, dort ist PNG richtig.",
+   "vorstellen": "PNG ist ein Kopierer, JPEG ein Maler, der das Bild aus dem Gedächtnis nachmalt: fast gleich, aber nicht exakt.",
+   "regeln": [
+    "PNG kann Transparenz, JPEG nicht.",
+    "JPEG mehrfach speichern verschlechtert es jedes Mal.",
+    "Für Daten (Tiefe, Masken, Karten) nie JPEG."
+   ],
+   "beispiel": {
+    "code": "# map.yaml (Nav2-Karte)\nimage: flur.pgm\nresolution: 0.05\norigin: [-10.0, -5.0, 0.0]\noccupied_thresh: 0.65\nfree_thresh: 0.25",
+    "text": "Nav2 speichert Karten als Graustufenbild (PGM oder PNG) plus YAML mit Auflösung und Ursprung."
+   },
+   "robotik": "Kamerabilder werden in ROS 2 oft als `CompressedImage` (JPEG) verschickt, um Bandbreite zu sparen.",
+   "verwandt": [
+    {
+     "id": "text-binaer",
+     "art": "teil-von"
+    },
+    {
+     "id": "magic-number",
+     "art": "braucht"
+    },
+    {
+     "id": "yaml",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "dateisystem",
+   "wort": "Dateisystem",
+   "alias": [
+    "Dateisysteme",
+    "filesystem",
+    "Journaling"
+   ],
+   "art": "begriff",
+   "feld": "dateisystem",
+   "ebene": 3,
+   "name": "Ordnung auf dem Datenträger: aus Blöcken werden Dateien und Ordner",
+   "kurz": "Ein Datenträger kennt nur nummerierte **Blöcke**. Das Dateisystem legt fest, wo welche Datei liegt, wie Ordner aufgebaut sind und wer was darf.",
+   "warum": "Ohne Dateisystem müsste man sich merken „mein Bericht liegt in Block 48 213 bis 48 290“. Es verwaltet Namen, Größen, Zeiten, Rechte und freien Platz.",
+   "vorstellen": "Die Bibliothek mit Katalog: Regale sind die Blöcke, der Katalog sagt, welches Buch wo steht.",
+   "regeln": [
+    "Jedes Betriebssystem hat bevorzugte Dateisysteme: Windows NTFS, Linux ext4, Austausch FAT32 und exFAT.",
+    "**Journaling**: Änderungen werden erst ins Tagebuch geschrieben. Nach Stromausfall bleibt das Dateisystem heil.",
+    "Vor dem Abziehen „Auswerfen“, sonst sind Daten evtl. noch nicht geschrieben (Schreib-Cache)."
+   ],
+   "aufbau": "Datenträger → Partitionstabelle → Partition → Dateisystem → Ordner → Datei → Blöcke.",
+   "robotik": "Bei Stromausfall eines Roboters kann die SD-Karte beschädigt werden. Journaling (ext4) und sauberes Herunterfahren helfen.",
+   "analogie": [
+    "Im Kleinen: Die MMU übersetzt virtuelle Adressen in echte Speicherseiten. Im Mittleren: Das Dateisystem übersetzt Dateinamen in Blöcke. Im Großen: DNS übersetzt Namen in IP-Adressen. Überall ein Verzeichnis, das Namen auf Orte abbildet."
+   ],
+   "verwandt": [
+    {
+     "id": "partition",
+     "art": "teil-von"
+    },
+    {
+     "id": "fat32-exfat",
+     "art": "enthaelt"
+    },
+    {
+     "id": "ntfs",
+     "art": "enthaelt"
+    },
+    {
+     "id": "ext4",
+     "art": "enthaelt"
+    },
+    {
+     "id": "mount",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "partition",
+   "wort": "Partition, MBR und GPT",
+   "alias": [
+    "Partition",
+    "MBR",
+    "GPT",
+    "Partitionstabelle",
+    "lsblk"
+   ],
+   "art": "begriff",
+   "feld": "dateisystem",
+   "ebene": 3,
+   "name": "Einen Datenträger in Abschnitte teilen",
+   "kurz": "Eine **Partition** ist ein Abschnitt des Datenträgers mit eigenem Dateisystem. Die **Partitionstabelle** am Anfang sagt, wo welche liegt: alt **MBR**, neu **GPT**.",
+   "warum": "Auf einem Datenträger sollen manchmal mehrere Dateisysteme liegen, z. B. Boot und System beim Raspberry Pi oder Windows und Linux nebeneinander.",
+   "vorstellen": "Ein Grundstück mit Zäunen: Die Tabelle am Eingang zeigt, welches Beet wem gehört.",
+   "regeln": [
+    "MBR (Master Boot Record): höchstens 4 primäre Partitionen und 2 TiB.",
+    "GPT (GUID Partition Table): praktisch keine Grenze, gehört zu UEFI.",
+    "Unter Linux heißen Partitionen `/dev/sda1`, `/dev/nvme0n1p2`, `/dev/mmcblk0p1`."
+   ],
+   "beispiel": {
+    "code": "$ lsblk\nNAME        SIZE TYPE MOUNTPOINTS\nmmcblk0    29.7G disk\n├─mmcblk0p1  512M part /boot/firmware\n└─mmcblk0p2 29.2G part /"
+   },
+   "verwandt": [
+    {
+     "id": "dateisystem",
+     "art": "enthaelt"
+    },
+    {
+     "id": "img",
+     "art": "teil-von"
+    }
+   ]
+  },
+  {
+   "id": "fat32-exfat",
+   "wort": "FAT32 und exFAT",
+   "alias": [
+    "FAT32",
+    "exFAT",
+    "FAT"
+   ],
+   "art": "begriff",
+   "feld": "dateisystem",
+   "ebene": 3,
+   "name": "Einfache Dateisysteme für den Austausch",
+   "kurz": "**FAT32** (File Allocation Table) versteht jedes Gerät. **exFAT** ist der Nachfolger für große Dateien und Speicherkarten.",
+   "warum": "USB-Sticks und SD-Karten sollen an Windows, Mac, Linux, Kamera und Mikrocontroller funktionieren. Dafür braucht es ein einfaches, überall eingebautes Dateisystem.",
+   "vorstellen": "Ein einfaches Karteikästchen: funktioniert überall, aber ohne Schloss und Tagebuch.",
+   "regeln": [
+    "FAT32: eine Datei höchstens 4 GiB minus 1 Byte.",
+    "exFAT: keine praktische Grenze für Dateigröße.",
+    "Beide ohne Journaling und ohne Linux-Rechte."
+   ],
+   "robotik": "Die Boot-Partition des Raspberry Pi ist FAT32, damit der Pi-Bootloader sie lesen kann. SD-Karten in Mikrocontrollern (Datenlogger) nutzen FAT32.",
+   "verwandt": [
+    {
+     "id": "dateisystem",
+     "art": "teil-von"
+    },
+    {
+     "id": "ntfs",
+     "art": "geschwister"
+    },
+    {
+     "id": "ext4",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "ntfs",
+   "wort": "NTFS",
+   "alias": [
+    "NTFS"
+   ],
+   "art": "begriff",
+   "feld": "dateisystem",
+   "ebene": 3,
+   "name": "New Technology File System: das Dateisystem von Windows",
+   "kurz": "Standard unter Windows. Mit Journaling, Zugriffsrechten (ACL), Kompression und Verschlüsselung (BitLocker arbeitet darunter).",
+   "warum": "Windows braucht ein robustes Dateisystem mit Rechten für mehrere Benutzer. FAT32 kann das nicht.",
+   "vorstellen": "Ein Archiv mit Pförtner und Protokollbuch.",
+   "regeln": [
+    "Linux liest und schreibt NTFS (Treiber `ntfs3`), Rechte werden aber nicht wie unter Linux abgebildet.",
+    "Für Linux-Software und ROS-Workspaces nicht auf NTFS arbeiten: Rechte und Groß-/Kleinschreibung machen Ärger."
+   ],
+   "robotik": "In WSL liegen Windows-Laufwerke unter `/mnt/c`. Der ROS-Workspace gehört ins Linux-Dateisystem (`~/`), dort ist er viel schneller.",
+   "verwandt": [
+    {
+     "id": "dateisystem",
+     "art": "teil-von"
+    },
+    {
+     "id": "ext4",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "ext4",
+   "wort": "ext4",
+   "alias": [
+    "Inode",
+    "ext4"
+   ],
+   "art": "begriff",
+   "feld": "dateisystem",
+   "ebene": 3,
+   "name": "Fourth Extended Filesystem: der Linux-Standard",
+   "kurz": "Standard-Dateisystem fast aller Linux-Systeme. Mit Journaling, Linux-Rechten (`rwx`) und **Inodes** für die Verwaltungsdaten.",
+   "warum": "Linux braucht Dateirechte, symbolische Links und Robustheit. ext4 ist ausgereift, schnell und wird von jedem Linux verstanden.",
+   "vorstellen": "Die Bibliothek, in der jedes Buch eine Karteikarte (Inode) mit Besitzer, Rechten und Standort hat. Der Name im Ordner zeigt nur auf die Karte.",
+   "regeln": [
+    "Ordner speichern nur Name → Inode-Nummer. Der Inode hat Größe, Rechte, Zeiten und Blöcke.",
+    "Windows kann ext4 ohne Zusatzwerkzeug nicht lesen.",
+    "Platte voll, obwohl Platz frei? Dann sind evtl. die Inodes alle (`df -i`)."
+   ],
+   "beispiel": {
+    "code": "$ ls -li notiz.md\n1835221 -rw-r--r-- 1 caio caio 412 Dez 20 18:00 notiz.md",
+    "text": "Die erste Zahl ist die Inode-Nummer."
+   },
+   "robotik": "Die System-Partition eines Raspberry Pi oder Jetson ist ext4.",
+   "verwandt": [
+    {
+     "id": "dateisystem",
+     "art": "teil-von"
+    },
+    {
+     "id": "ntfs",
+     "art": "geschwister"
+    },
+    {
+     "id": "permissionerror",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "mount",
+   "wort": "Einhängen (mount)",
+   "alias": [
+    "mount",
+    "umount",
+    "fstab",
+    "/etc/fstab"
+   ],
+   "art": "befehl",
+   "feld": "dateisystem",
+   "ebene": 3,
+   "name": "Ein Dateisystem an einer Stelle im Verzeichnisbaum sichtbar machen",
+   "kurz": "Unter Linux gibt es nur **einen** Baum ab `/`. Ein USB-Stick, eine Partition oder ein Netzlaufwerk wird in einen Ordner „eingehängt“. Windows vergibt stattdessen Laufwerksbuchstaben.",
+   "warum": "Programme sollen Dateien gleich behandeln, egal ob sie auf SD-Karte, USB-Stick oder einem anderen Rechner liegen. Durch Einhängen ist alles ein Pfad.",
+   "vorstellen": "Ein Anbau, der über eine Tür mit dem Haus verbunden wird. Hinter der Tür liegt etwas ganz anderes, aber man geht einfach hindurch.",
+   "regeln": [
+    "`mount` zeigt, was wo hängt. `umount` hängt aus (ohne n).",
+    "Feste Einhängungen stehen in `/etc/fstab`.",
+    "Aushängen geht nicht, solange ein Programm darin arbeitet („target is busy“)."
+   ],
+   "beispiel": {
+    "code": "sudo mount /dev/sda1 /mnt/stick\ndf -h /mnt/stick\nsudo umount /mnt/stick"
+   },
+   "analogie": [
+    "Im Kleinen: Geräte werden in den Adressraum des Prozessors eingeblendet (Memory-Mapped I/O). Im Großen: Ein Netzlaufwerk wird in den Verzeichnisbaum eingehängt. Beide Male sieht etwas Fremdes aus wie das Eigene."
+   ],
+   "verwandt": [
+    {
+     "id": "dateisystem",
+     "art": "braucht"
+    },
+    {
+     "id": "nfs-smb",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "iso",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "osi-modell",
+   "wort": "OSI- und TCP/IP-Modell",
+   "alias": [
+    "OSI",
+    "OSI-Modell",
+    "TCP/IP-Modell",
+    "Schichtenmodell",
+    "Kapselung"
+   ],
+   "art": "begriff",
+   "feld": "netz-schichten",
+   "ebene": 5,
+   "name": "Netzwerk in Schichten: jede löst ein Problem",
+   "kurz": "Kommunikation wird in **Schichten** zerlegt. Jede Schicht nutzt die darunter und bietet der darüber einen Dienst. OSI hat 7 Schichten, das praktisch genutzte TCP/IP-Modell 4.",
+   "warum": "Ein Programm soll nicht wissen müssen, ob es über WLAN, Kabel oder Mobilfunk geht. Durch Schichten kann man jede austauschen, ohne die anderen zu ändern.",
+   "vorstellen": "Ein Brief: Du schreibst den Inhalt (Anwendung), steckst ihn in einen Umschlag mit Adresse (IP), die Post legt ihn in einen Sack (Ethernet) und fährt ihn mit dem Lkw (Kabel).",
+   "regeln": [
+    "TCP/IP: 4 Anwendung (HTTP, MQTT, DDS) · 3 Transport (TCP, UDP) · 2 Internet (IP) · 1 Netzzugang (Ethernet, WLAN).",
+    "OSI: 7 Anwendung, 6 Darstellung, 5 Sitzung, 4 Transport, 3 Vermittlung, 2 Sicherung, 1 Bitübertragung.",
+    "**Kapselung**: Jede Schicht setzt ihren Kopf vor die Daten der Schicht darüber.",
+    "Merksatz OSI von unten: „**P**lease **D**o **N**ot **T**hrow **S**alami **P**izza **A**way“ (Physical, Data Link, Network, Transport, Session, Presentation, Application)."
+   ],
+   "aufbau": "Ethernet-Kopf | IP-Kopf | TCP-Kopf | HTTP-Kopf | Daten | Ethernet-Prüfsumme",
+   "robotik": "ROS 2 sitzt ganz oben: DDS (Anwendung) über UDP (Transport) über IP über WLAN oder Ethernet.",
+   "analogie": [
+    "Im Kleinen: Im Rechner sitzen Hardware, Treiber, Betriebssystem und Programm in Schichten. Im Großen: Im Netz sitzen Kabel, Ethernet, IP, TCP und Anwendung in Schichten. Beide Male spricht jede Schicht nur mit ihren Nachbarn."
+   ],
+   "verwandt": [
+    {
+     "id": "ethernet",
+     "art": "enthaelt"
+    },
+    {
+     "id": "ip",
+     "art": "enthaelt"
+    },
+    {
+     "id": "tcp",
+     "art": "enthaelt"
+    },
+    {
+     "id": "udp",
+     "art": "enthaelt"
+    },
+    {
+     "id": "http",
+     "art": "enthaelt"
+    }
+   ]
+  },
+  {
+   "id": "ethernet",
+   "wort": "Ethernet und MAC-Adresse",
+   "alias": [
+    "Ethernet",
+    "MAC-Adresse",
+    "MTU"
+   ],
+   "art": "protokoll",
+   "feld": "netz-schichten",
+   "ebene": 4,
+   "name": "Daten zwischen Geräten im selben Netz",
+   "kurz": "**Ethernet** verschickt Rahmen (Frames) zwischen Geräten am selben Switch oder Kabel. Jedes Gerät hat eine weltweit eindeutige **MAC-Adresse** (48 Bit).",
+   "warum": "Bevor Daten durchs Internet reisen, müssen sie erst einmal zum nächsten Gerät kommen. Das regelt Ethernet (bzw. WLAN nach demselben Prinzip).",
+   "vorstellen": "Die Hausnummer im eigenen Flur: reicht, um den Nachbarn zu finden, aber nicht für einen Brief nach Berlin (dafür braucht es die IP).",
+   "regeln": [
+    "MAC-Adresse: 6 Bytes in Hex, z. B. `dc:a6:32:1b:4e:9f`. Die ersten 3 Bytes zeigen den Hersteller.",
+    "Ein Switch lernt, an welchem Anschluss welche MAC hängt.",
+    "Jeder Rahmen hat eine Prüfsumme (CRC-32), kaputte Rahmen werden verworfen.",
+    "MTU: höchstens 1500 Bytes Nutzdaten je Rahmen."
+   ],
+   "beispiel": {
+    "code": "$ ip link show eth0\n2: eth0: <BROADCAST,MULTICAST,UP> mtu 1500 …\n    link/ether dc:a6:32:1b:4e:9f"
+   },
+   "robotik": "Industrie-Roboter nutzen Echtzeit-Ethernet (EtherCAT, PROFINET). Lidars schicken ihre Daten oft per Ethernet-Kabel.",
+   "verwandt": [
+    {
+     "id": "osi-modell",
+     "art": "teil-von"
+    },
+    {
+     "id": "ip",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "pruefsumme",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "ip",
+   "wort": "IP",
+   "alias": [
+    "IPv4",
+    "IPv6",
+    "IP-Adresse",
+    "Internet Protocol",
+    "TTL"
+   ],
+   "art": "protokoll",
+   "feld": "netz-schichten",
+   "ebene": 5,
+   "name": "Internet Protocol: Adressen und Weg durchs Netz",
+   "kurz": "IP gibt jedem Gerät eine **Adresse** und bringt Pakete über viele Router hinweg ans Ziel. Ohne Garantie: Pakete können verloren gehen oder sich überholen.",
+   "warum": "Ethernet reicht nur bis zum nächsten Router. IP verbindet viele Netze zu einem Internet. Es bleibt bewusst einfach („best effort“), Zuverlässigkeit kommt eine Schicht höher mit TCP.",
+   "vorstellen": "Die Postleitzahl und Straße auf dem Umschlag. Jedes Postamt schaut nur, in welche Richtung es weitergeht.",
+   "regeln": [
+    "IPv4: 32 Bit, z. B. `192.168.1.42`. IPv6: 128 Bit, z. B. `fe80::1`.",
+    "Subnetzmaske bzw. `/24` sagt, welcher Teil das Netz und welcher das Gerät ist.",
+    "TTL (Time to Live) zählt bei jedem Router herunter, damit kein Paket ewig kreist.",
+    "Private Netze: `10.x`, `172.16–31.x`, `192.168.x`."
+   ],
+   "beispiel": {
+    "code": "$ ip -4 addr show wlan0\n    inet 192.168.1.42/24 …\n$ traceroute 8.8.8.8   # jeden Router auf dem Weg zeigen"
+   },
+   "robotik": "Roboter und Laptop müssen im selben Subnetz sein, sonst findet die DDS-Erkennung von ROS 2 die Knoten nicht.",
+   "verwandt": [
+    {
+     "id": "osi-modell",
+     "art": "teil-von"
+    },
+    {
+     "id": "tcp",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "udp",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "dns",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "ethernet",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "tcp",
+   "wort": "TCP",
+   "alias": [
+    "Transmission Control Protocol",
+    "Drei-Wege-Handschlag"
+   ],
+   "art": "protokoll",
+   "feld": "netz-schichten",
+   "ebene": 4,
+   "name": "Transmission Control Protocol: zuverlässiger Datenstrom",
+   "kurz": "TCP baut erst eine **Verbindung** auf, dann kommen alle Bytes vollständig und in der richtigen Reihenfolge an. Verlorenes wird automatisch neu gesendet.",
+   "warum": "IP verliert und vertauscht Pakete. Für Webseiten, Dateien und SSH muss aber jedes Byte stimmen. TCP übernimmt das, damit nicht jedes Programm es selbst machen muss.",
+   "vorstellen": "Ein Telefonat: erst wählen und „Hallo“ sagen, dann reden, bei Rauschen „Wie bitte?“, am Ende auflegen.",
+   "regeln": [
+    "Verbindungsaufbau mit Drei-Wege-Handschlag: SYN → SYN-ACK → ACK.",
+    "Jedes Byte hat eine Nummer, der Empfänger bestätigt (ACK).",
+    "Staukontrolle: Wird das Netz voll, sendet TCP langsamer.",
+    "TCP ist ein **Datenstrom** ohne Nachrichtengrenzen: Zwei `send()` können als ein `recv()` ankommen."
+   ],
+   "aufbau": "Quell-Port · Ziel-Port · Sequenznummer · Bestätigungsnummer · Flags (SYN, ACK, FIN, RST) · Fenstergröße · Prüfsumme · Daten",
+   "fallstricke": [
+    "Ein verlorenes Paket hält alle späteren auf (Head-of-Line-Blocking). Für Echtzeit-Sensordaten oft schlecht."
+   ],
+   "robotik": "HTTP, SSH, MQTT und rosbridge laufen über TCP. Sensordaten in ROS 2 laufen meist über UDP (DDS), weil ein veralteter Wert nichts nützt.",
+   "analogie": [
+    "Im Kleinen: Ein Bus mit Handshake (I²C mit ACK-Bit) bestätigt jedes Byte. Im Großen: TCP bestätigt jedes Segment. Gleiche Idee, Sicherheit durch Rückmeldung."
+   ],
+   "verwandt": [
+    {
+     "id": "udp",
+     "art": "gegenteil"
+    },
+    {
+     "id": "ip",
+     "art": "braucht"
+    },
+    {
+     "id": "http",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "ssh",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "udp",
+   "wort": "UDP",
+   "alias": [
+    "User Datagram Protocol",
+    "Datagramm",
+    "Multicast"
+   ],
+   "art": "protokoll",
+   "feld": "netz-schichten",
+   "ebene": 4,
+   "name": "User Datagram Protocol: schnell, ohne Garantie",
+   "kurz": "UDP schickt einzelne **Datagramme** sofort los: keine Verbindung, keine Bestätigung, keine Reihenfolge. Dafür minimale Verzögerung.",
+   "warum": "Bei Live-Daten ist ein neuer Wert wichtiger als ein alter, verspäteter. UDP gibt der Anwendung die Wahl, was sie bei Verlust tut.",
+   "vorstellen": "Postkarten einwerfen: schnell, billig, aber man weiß nicht, ob und in welcher Reihenfolge sie ankommen.",
+   "regeln": [
+    "Kopf nur 8 Bytes: Quell-Port, Ziel-Port, Länge, Prüfsumme.",
+    "Nachrichtengrenzen bleiben erhalten: ein Datagramm = eine Nachricht.",
+    "Kann an viele gleichzeitig gehen (Broadcast, Multicast).",
+    "Zu große Datagramme werden zerteilt, geht ein Teil verloren, ist alles weg."
+   ],
+   "robotik": "DDS (ROS 2), DNS, Videostreams, Online-Spiele und QUIC (HTTP/3) nutzen UDP. Die ROS-2-Erkennung nutzt Multicast.",
+   "verwandt": [
+    {
+     "id": "tcp",
+     "art": "gegenteil"
+    },
+    {
+     "id": "dds",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "dns",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "quic",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "http",
+   "wort": "HTTP",
+   "alias": [
+    "HTTP/1.1",
+    "HTTP/2",
+    "Hypertext Transfer Protocol"
+   ],
+   "art": "protokoll",
+   "feld": "netz-anwendung",
+   "ebene": 5,
+   "name": "Hypertext Transfer Protocol: Anfrage und Antwort im Web",
+   "kurz": "Ein Client schickt eine **Anfrage** (Methode, Pfad, Kopfzeilen, evtl. Inhalt), der Server eine **Antwort** (Statuscode, Kopfzeilen, Inhalt). Jede Anfrage steht für sich (zustandslos).",
+   "warum": "Das Web braucht eine einfache, einheitliche Art, Dokumente und Daten abzurufen. HTTP ist so allgemein, dass heute fast jede API darüber läuft.",
+   "vorstellen": "Ein Bestellschein am Schalter: Du gibst ihn ab, bekommst eine Antwort mit Nummer (200 = erledigt, 404 = gibt es nicht). Der Schalter merkt sich dich nicht.",
+   "regeln": [
+    "Methoden: GET lesen, POST anlegen, PUT ersetzen, PATCH ändern, DELETE löschen.",
+    "Statuscodes: 2xx gut, 3xx woanders, 4xx du hast etwas falsch gemacht, 5xx der Server hat ein Problem.",
+    "Zustandslos: Anmeldung läuft über Cookies oder Tokens in jeder Anfrage.",
+    "Port 80, mit TLS (HTTPS) 443."
+   ],
+   "aufbau": "HTTP/1.1 ist lesbarer Text, HTTP/2 binär mit vielen Anfragen auf einer Verbindung, HTTP/3 läuft über QUIC (UDP).",
+   "beispiel": {
+    "code": "GET /api/akku HTTP/1.1\nHost: robo.local:8000\nAccept: application/json\n\nHTTP/1.1 200 OK\nContent-Type: application/json\n\n{\"akku\": 87.5}",
+    "text": "Ausprobieren: `curl -i http://robo.local:8000/api/akku`"
+   },
+   "robotik": "Web-Oberflächen, FastAPI-Server auf dem Roboter und Firmware-Updates per OTA nutzen HTTP.",
+   "verwandt": [
+    {
+     "id": "tcp",
+     "art": "braucht"
+    },
+    {
+     "id": "https-tls",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "json",
+     "art": "braucht"
+    },
+    {
+     "id": "statuscodes",
+     "art": "enthaelt"
+    },
+    {
+     "id": "http-get",
+     "art": "enthaelt"
+    },
+    {
+     "id": "idempotenz",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "https-tls",
+   "wort": "HTTPS und TLS",
+   "alias": [
+    "HTTPS",
+    "TLS",
+    "SSL",
+    "Zertifikat"
+   ],
+   "art": "protokoll",
+   "feld": "netz-anwendung",
+   "ebene": 5,
+   "name": "Transport Layer Security: verschlüsselt und echt",
+   "kurz": "**TLS** legt sich zwischen TCP und die Anwendung. Es **verschlüsselt** und prüft mit einem **Zertifikat**, dass der Server der ist, der er vorgibt. HTTPS = HTTP über TLS.",
+   "warum": "Ohne TLS kann jeder im selben WLAN mitlesen und Antworten fälschen. TLS schützt Passwörter, Daten und Updates.",
+   "vorstellen": "Ein versiegelter Brief mit Ausweiskontrolle: Nur der Empfänger kann öffnen, und du weißt, dass wirklich die Bank antwortet.",
+   "regeln": [
+    "Handschlag: Server zeigt Zertifikat, beide handeln einen gemeinsamen Schlüssel aus, dann wird symmetrisch verschlüsselt.",
+    "Zertifikate stellt eine Zertifizierungsstelle aus (z. B. Let's Encrypt), Browser vertrauen ihr.",
+    "Aktuell ist TLS 1.3. SSL ist der veraltete Vorgänger, der Name hält sich."
+   ],
+   "beispiel": {
+    "code": "openssl s_client -connect github.com:443 -brief",
+    "text": "Zeigt Protokoll-Version, Verschlüsselung und Zertifikat."
+   },
+   "robotik": "MQTT über TLS (Port 8883), SROS 2 (Sicherheit für ROS 2) und OTA-Updates nutzen dieselbe Idee.",
+   "verwandt": [
+    {
+     "id": "http",
+     "art": "braucht"
+    },
+    {
+     "id": "tcp",
+     "art": "braucht"
+    },
+    {
+     "id": "ssh",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "dns",
+   "wort": "DNS",
+   "alias": [
+    "Domain Name System",
+    "mDNS",
+    "nslookup",
+    ".local"
+   ],
+   "art": "protokoll",
+   "feld": "netz-anwendung",
+   "ebene": 5,
+   "name": "Domain Name System: das Telefonbuch des Internets",
+   "kurz": "DNS übersetzt Namen wie `github.com` in IP-Adressen. Antworten werden für eine Zeit (TTL) zwischengespeichert.",
+   "warum": "Menschen merken sich Namen, Rechner brauchen Adressen. Und Adressen ändern sich, Namen bleiben.",
+   "vorstellen": "Kontakte im Handy: Du tippst „Mama“, das Handy wählt die Nummer.",
+   "regeln": [
+    "Läuft meist über UDP Port 53.",
+    "Einträge: `A` (IPv4), `AAAA` (IPv6), `CNAME` (anderer Name), `MX` (Mailserver).",
+    "Hierarchisch: Wurzel → `.com` → `github.com`.",
+    "Im Heimnetz löst `mDNS` Namen wie `robo.local` ohne Server auf."
+   ],
+   "beispiel": {
+    "code": "$ nslookup github.com\nName:    github.com\nAddress: 140.82.121.4"
+   },
+   "robotik": "`ssh pi@raspberrypi.local` funktioniert dank mDNS (Avahi), ohne die IP zu kennen.",
+   "analogie": [
+    "DNS ist ein **Cache** mit Ablaufzeit, genau wie der CPU-Cache eine Kopie vom RAM hält. Ändert sich das Original, sieht man es erst nach Ablauf."
+   ],
+   "verwandt": [
+    {
+     "id": "udp",
+     "art": "braucht"
+    },
+    {
+     "id": "ip",
+     "art": "braucht"
+    },
+    {
+     "id": "cache",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "mqtt",
+   "wort": "MQTT",
+   "alias": [
+    "Mosquitto",
+    "Publish/Subscribe",
+    "Pub/Sub"
+   ],
+   "art": "protokoll",
+   "feld": "netz-anwendung",
+   "ebene": 5,
+   "name": "Leichtes Publish/Subscribe über einen Broker",
+   "kurz": "Geräte **veröffentlichen** Nachrichten unter einem **Topic** an einen zentralen **Broker**. Wer ein Topic **abonniert**, bekommt sie. Sender und Empfänger kennen sich nicht.",
+   "warum": "Kleine Geräte (ESP32, Sensoren) mit wenig Speicher und wackligem WLAN sollen Daten verteilen. MQTT ist winzig, läuft über TCP und puffert über den Broker.",
+   "vorstellen": "Ein schwarzes Brett mit Rubriken: Du hängst einen Zettel in „Küche/Temperatur“, alle, die die Rubrik verfolgen, sehen ihn.",
+   "regeln": [
+    "Topics mit `/`: `halle/roboter1/akku`. Platzhalter: `+` eine Ebene, `#` alles darunter.",
+    "QoS 0 höchstens einmal, 1 mindestens einmal, 2 genau einmal.",
+    "`retain`: Der Broker merkt sich die letzte Nachricht für neue Abonnenten.",
+    "Port 1883, mit TLS 8883. Broker z. B. Mosquitto."
+   ],
+   "beispiel": {
+    "code": "mosquitto_sub -h localhost -t \"halle/+/akku\" -v\nmosquitto_pub -h localhost -t \"halle/robo1/akku\" -m 87"
+   },
+   "robotik": "ESP32-Sensorknoten senden per MQTT. Eine Brücke (z. B. `mqtt_client`) verbindet MQTT-Topics mit ROS-2-Topics.",
+   "analogie": [
+    "Gleiches Muster wie ROS-2-Topics, nur mit zentralem Broker. DDS kommt ohne Broker aus."
+   ],
+   "verwandt": [
+    {
+     "id": "dds",
+     "art": "geschwister"
+    },
+    {
+     "id": "tcp",
+     "art": "braucht"
+    },
+    {
+     "id": "message-queue",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "dds",
+   "wort": "DDS",
+   "alias": [
+    "ROS_DOMAIN_ID",
+    "RTPS",
+    "Fast DDS",
+    "Cyclone DDS",
+    "Zenoh"
+   ],
+   "art": "protokoll",
+   "feld": "netz-anwendung",
+   "ebene": 5,
+   "name": "Data Distribution Service: die Datenschicht unter ROS 2",
+   "kurz": "DDS verteilt Daten per Publish/Subscribe **ohne zentralen Broker**. Teilnehmer finden sich selbst (Discovery) und handeln Qualitäts-Einstellungen (QoS) aus. Übertragen wird mit RTPS meist über UDP.",
+   "warum": "In ROS 1 war der zentrale `roscore` ein Ausfallpunkt. ROS 2 nutzt DDS, einen Industrie-Standard aus Luftfahrt und Militär, der dezentral und echtzeitfähig ist.",
+   "vorstellen": "Ein Funkkanal: Jeder, der auf derselben Frequenz (Domain-ID) ist, hört mit, ohne Vermittlung.",
+   "regeln": [
+    "`ROS_DOMAIN_ID` trennt Gruppen: Nur gleiche ID sehen sich.",
+    "QoS: `reliable` oder `best_effort`, `durability` (spät Beitretende bekommen alte Daten), `history depth`.",
+    "Passen die QoS von Sender und Empfänger nicht zusammen, kommt nichts an, ohne Fehler.",
+    "Implementierungen: Fast DDS (Standard), Cyclone DDS, Connext. Zenoh ist eine neuere Alternative."
+   ],
+   "beispiel": {
+    "code": "export ROS_DOMAIN_ID=7\nros2 topic info /scan --verbose   # zeigt die QoS von Sender und Empfänger"
+   },
+   "robotik": "Jede ROS-2-Nachricht läuft über DDS. Sieht der Laptop die Topics des Roboters nicht: Domain-ID, Subnetz, Firewall und Multicast prüfen.",
+   "verwandt": [
+    {
+     "id": "mqtt",
+     "art": "geschwister"
+    },
+    {
+     "id": "udp",
+     "art": "braucht"
+    },
+    {
+     "id": "serialisierung",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "ssh",
+   "wort": "SSH",
+   "alias": [
+    "Secure Shell",
+    "ssh-keygen",
+    "Port 22"
+   ],
+   "art": "protokoll",
+   "feld": "netz-anwendung",
+   "ebene": 4,
+   "name": "Secure Shell: verschlüsseltes Terminal auf einem anderen Rechner",
+   "kurz": "SSH öffnet eine verschlüsselte Verbindung (Port 22) zu einem anderen Rechner und gibt dir dort ein Terminal. Darauf bauen `scp`, `sftp`, `rsync` und Tunnel auf.",
+   "warum": "Roboter haben oft keinen Bildschirm. Mit SSH arbeitest du vom Laptop aus, als säßest du davor, und niemand kann mitlesen.",
+   "vorstellen": "Ein abhörsicheres Telefon direkt in den Maschinenraum.",
+   "regeln": [
+    "Anmeldung mit Passwort oder besser mit **Schlüsselpaar**: privater Schlüssel bleibt bei dir, öffentlicher kommt nach `~/.ssh/authorized_keys`.",
+    "Beim ersten Verbinden den Fingerabdruck des Servers bestätigen, danach warnt SSH bei Änderung.",
+    "Port-Weiterleitung: `ssh -L 8080:localhost:8080 pi@robo` holt einen Dienst des Roboters auf den Laptop."
+   ],
+   "beispiel": {
+    "code": "ssh-keygen -t ed25519\nssh-copy-id pi@robo.local\nssh pi@robo.local"
+   },
+   "robotik": "Standard-Zugang zu Raspberry Pi, Jetson und jedem Roboter-PC. VS Code „Remote SSH“ nutzt es ebenfalls.",
+   "verwandt": [
+    {
+     "id": "tcp",
+     "art": "braucht"
+    },
+    {
+     "id": "scp-sftp",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "rsync",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "https-tls",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "scp-sftp",
+   "wort": "SCP, SFTP und FTP",
+   "alias": [
+    "scp",
+    "SFTP",
+    "FTP",
+    "sftp"
+   ],
+   "art": "protokoll",
+   "feld": "netz-anwendung",
+   "ebene": 4,
+   "name": "Dateien zwischen Rechnern kopieren",
+   "kurz": "**FTP** ist das alte, unverschlüsselte Dateiübertragungsprotokoll. **SFTP** und **scp** übertragen Dateien sicher über SSH.",
+   "warum": "Code, Karten und Aufnahmen müssen zwischen Laptop und Roboter hin und her.",
+   "vorstellen": "FTP ist eine Postkarte, SFTP ein versiegeltes Paket mit demselben Kurier wie SSH.",
+   "regeln": [
+    "FTP (Port 21) schickt sogar das Passwort lesbar: nicht mehr verwenden.",
+    "`scp` kopiert einfach, `sftp` ist interaktiv (wie ein Dateimanager), beide über SSH Port 22.",
+    "Für große oder wiederholte Kopien besser `rsync`."
+   ],
+   "beispiel": {
+    "code": "scp karte.yaml karte.pgm pi@robo.local:~/maps/\nscp -r pi@robo.local:~/bags/fahrt_flur ./",
+    "text": "`-r` für ganze Ordner. Ziel- und Quellseite mit `rechner:pfad`."
+   },
+   "verwandt": [
+    {
+     "id": "ssh",
+     "art": "braucht"
+    },
+    {
+     "id": "rsync",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "nfs-smb",
+   "wort": "NFS und SMB",
+   "alias": [
+    "SMB",
+    "NFS",
+    "Samba",
+    "CIFS",
+    "Netzlaufwerk",
+    "NAS"
+   ],
+   "art": "protokoll",
+   "feld": "netz-anwendung",
+   "ebene": 5,
+   "name": "Netzlaufwerke: Ordner eines anderen Rechners einhängen",
+   "kurz": "**SMB** (Windows-Freigaben, Samba unter Linux, Port 445) und **NFS** (Network File System, Unix-Welt) machen Ordner eines Servers so nutzbar, als lägen sie lokal.",
+   "warum": "Mehrere Rechner sollen auf dieselben Dateien zugreifen, ohne zu kopieren: Projektlaufwerk, NAS, gemeinsame Datensätze.",
+   "vorstellen": "Ein gemeinsamer Aktenschrank im Flur, den jeder von seinem Schreibtisch aus öffnen kann.",
+   "regeln": [
+    "Clients hängen das Laufwerk ein (`mount`), danach ist es ein normaler Pfad.",
+    "Gleichzeitiges Schreiben mehrerer Clients braucht Sperren, sonst überschreiben sie sich.",
+    "Langsamer als lokal: für Builds besser lokal arbeiten."
+   ],
+   "beispiel": {
+    "code": "sudo mount -t cifs //nas/projekte /mnt/projekte -o username=caio\nsudo mount -t nfs nas:/export/daten /mnt/daten"
+   },
+   "verwandt": [
+    {
+     "id": "mount",
+     "art": "braucht"
+    },
+    {
+     "id": "konsistenz",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "replikation",
+   "wort": "Replikation",
+   "alias": [
+    "Replikat",
+    "Leader/Follower",
+    "Master/Slave"
+   ],
+   "art": "begriff",
+   "feld": "vs-konsistenz",
+   "ebene": 6,
+   "name": "Dieselben Daten auf mehreren Rechnern",
+   "kurz": "Daten werden auf mehrere Knoten **kopiert** (Replikate). Fällt einer aus, sind sie noch da, und Lesen kann auf viele verteilt werden.",
+   "warum": "Ein einzelner Server ist ein Ausfallpunkt und irgendwann zu langsam. Mehrere Kopien bringen **Verfügbarkeit** und **Leistung**, aber das Problem, sie gleich zu halten.",
+   "vorstellen": "Mehrere Kopien des Klausurskripts bei verschiedenen Freunden: Verliert einer seins, ist es nicht weg. Korrigiert einer einen Fehler, müssen alle anderen es auch.",
+   "regeln": [
+    "Leader/Follower: Schreiben nur beim Leader, er verteilt an die Follower.",
+    "**Synchron**: Erst bestätigen, wenn alle Kopien geschrieben sind (sicher, langsam). **Asynchron**: Sofort bestätigen, Kopien folgen (schnell, kurz veraltet).",
+    "Replikation schützt vor Ausfall, **nicht** vor Fehlern: Ein gelöschter Datensatz wird überall gelöscht. Dafür braucht es Backups."
+   ],
+   "robotik": "Mehrere Roboter mit gemeinsamer Karte: Jeder hat eine Kopie, Änderungen müssen verteilt werden.",
+   "analogie": [
+    "Im Kleinen: Jeder CPU-Kern hat eine Kopie der Daten in seinem L1-Cache, ein Kohärenz-Protokoll (MESI) hält sie gleich. Im Großen: Jeder Server hat eine Kopie der Datenbank, ein Replikationsprotokoll hält sie gleich. Gleiches Problem, gleiche Lösungsideen.",
+    "RAID 1 ist Replikation innerhalb eines Rechners (zwei Platten), Replikation im Netz ist dasselbe über mehrere Rechner."
+   ],
+   "verwandt": [
+    {
+     "id": "konsistenz",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "raid",
+     "art": "geschwister"
+    },
+    {
+     "id": "konsens",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "backup-321",
+     "art": "geschwister"
+    },
+    {
+     "id": "cache",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "konsistenz",
+   "wort": "Konsistenzmodelle",
+   "alias": [
+    "Eventual Consistency",
+    "starke Konsistenz",
+    "Konsistenz",
+    "linearisierbar"
+   ],
+   "art": "begriff",
+   "feld": "vs-konsistenz",
+   "ebene": 6,
+   "name": "Wie aktuell ist das, was ich lese?",
+   "kurz": "Ein Konsistenzmodell verspricht, was ein Leser nach einem Schreiben sieht. **Starke Konsistenz**: immer den neuesten Wert. **Eventual Consistency**: irgendwann alle denselben Wert, kurz evtl. veraltet.",
+   "warum": "Kopien auf mehreren Rechnern können nicht im selben Augenblick aktualisiert werden, das Netz braucht Zeit. Man muss festlegen, welche Abweichung erlaubt ist.",
+   "vorstellen": "Starke Konsistenz: Ein Lehrer schreibt an die Tafel, alle sehen es sofort. Eventual: Er schickt eine Rundmail, manche lesen sie später.",
+   "regeln": [
+    "Stark (linearisierbar): wie ein einziger Rechner, kostet Wartezeit.",
+    "Eventual: schnell und verfügbar, Leser können alte Werte sehen.",
+    "Read-your-writes: Wenigstens du selbst siehst sofort deine Änderung.",
+    "Welches Modell nötig ist, hängt am Anwendungsfall: Kontostand stark, Like-Zähler eventual."
+   ],
+   "robotik": "Teilen Roboter eine Karte eventual consistent, kann einer kurz durch eine Tür planen, die ein anderer schon als blockiert gemeldet hat.",
+   "analogie": [
+    "Im Kleinen: Moderne CPUs ordnen Speicherzugriffe um (Memory Model), mehrere Threads können Werte in anderer Reihenfolge sehen. Darum gibt es Locks und Barrieren. Im Großen: Repliken sehen Änderungen in anderer Reihenfolge, darum gibt es Konsistenzmodelle und Konsens."
+   ],
+   "verwandt": [
+    {
+     "id": "replikation",
+     "art": "braucht"
+    },
+    {
+     "id": "cap-theorem",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "race-condition",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "cap-theorem",
+   "wort": "CAP-Theorem",
+   "alias": [
+    "CAP",
+    "PACELC"
+   ],
+   "art": "begriff",
+   "feld": "vs-konsistenz",
+   "ebene": 6,
+   "name": "Bei Netzausfall: Konsistenz oder Verfügbarkeit",
+   "kurz": "Ein verteiltes System kann bei einer **Netzwerkteilung** (Partition) nicht zugleich **konsistent** (alle sehen dasselbe) und **verfügbar** (jeder bekommt eine Antwort) sein. Es muss wählen.",
+   "warum": "Netze fallen aus, das ist sicher. CAP zwingt dazu, vorher zu entscheiden, was dann wichtiger ist.",
+   "vorstellen": "Zwei Filialen, Telefonleitung tot. Entweder verkaufen beide weiter und riskieren, dasselbe Einzelstück doppelt zu verkaufen (verfügbar), oder eine schließt, bis die Leitung geht (konsistent).",
+   "regeln": [
+    "C = Consistency, A = Availability, P = Partition tolerance.",
+    "P ist keine Wahl: Teilungen passieren. Die Wahl ist C oder A, während sie bestehen.",
+    "CP-Systeme: etcd, ZooKeeper. AP-Systeme: Cassandra, DNS.",
+    "Ohne Teilung geht es um Latenz gegen Konsistenz (PACELC)."
+   ],
+   "verwandt": [
+    {
+     "id": "konsistenz",
+     "art": "braucht"
+    },
+    {
+     "id": "konsens",
+     "art": "geschwister"
+    },
+    {
+     "id": "replikation",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "konsens",
+   "wort": "Konsens (Raft, Paxos)",
+   "alias": [
+    "Raft",
+    "Paxos",
+    "Quorum",
+    "Split Brain",
+    "etcd"
+   ],
+   "art": "begriff",
+   "feld": "vs-konsistenz",
+   "ebene": 6,
+   "name": "Mehrere Rechner einigen sich auf einen Wert",
+   "kurz": "Ein Konsens-Verfahren sorgt dafür, dass sich eine Gruppe von Knoten auf **eine** Reihenfolge von Änderungen einigt, auch wenn einzelne ausfallen. Grundlage: **Mehrheit** (Quorum).",
+   "warum": "Wer ist gerade der Leader? Welche Änderung kam zuerst? Ohne Einigung entstehen zwei Wahrheiten (Split Brain).",
+   "vorstellen": "Eine Abstimmung im Rat: Beschlossen ist, was die Mehrheit bestätigt hat. Fehlt ein Mitglied, entscheidet trotzdem die Mehrheit.",
+   "regeln": [
+    "Mit 2f+1 Knoten werden f Ausfälle überstanden: 3 Knoten → 1, 5 Knoten → 2.",
+    "Raft: Leader-Wahl, Leader schreibt ins Log, Änderung gilt, wenn die Mehrheit sie hat.",
+    "Gerade Anzahl Knoten bringt nichts: 4 übersteht auch nur 1 Ausfall."
+   ],
+   "robotik": "Kubernetes speichert seinen Zustand in etcd (Raft). Roboterflotten, die sich ohne Zentrale auf Aufgaben einigen, nutzen ähnliche Abstimmungen.",
+   "analogie": [
+    "Im Kleinen: Ein Lock entscheidet, welcher Thread als Nächster schreiben darf. Im Großen: Raft entscheidet, welcher Server Leader ist und schreiben darf."
+   ],
+   "verwandt": [
+    {
+     "id": "replikation",
+     "art": "braucht"
+    },
+    {
+     "id": "cap-theorem",
+     "art": "geschwister"
+    },
+    {
+     "id": "deadlock",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "sharding",
+   "wort": "Partitionierung (Sharding)",
+   "alias": [
+    "Sharding",
+    "Shard",
+    "Partitionierung"
+   ],
+   "art": "begriff",
+   "feld": "vs-konsistenz",
+   "ebene": 6,
+   "name": "Daten auf mehrere Rechner aufteilen",
+   "kurz": "Statt alles überall zu kopieren, bekommt jeder Knoten nur einen **Teil** der Daten, z. B. nach Kunde oder nach Hash des Schlüssels.",
+   "warum": "Wenn die Daten nicht mehr auf einen Rechner passen oder ein Rechner nicht alle Schreibzugriffe schafft, muss man teilen.",
+   "vorstellen": "Ein Telefonbuch in Bänden: A–K und L–Z. Jeder Band ist kleiner und schneller zu durchsuchen.",
+   "regeln": [
+    "Nach Bereich (A–K) oder nach Hash. Hash verteilt gleichmäßig, Bereich erlaubt Bereichsabfragen.",
+    "Hotspot: Liegen alle beliebten Daten in einem Teil, hilft das Teilen nicht.",
+    "Meist kombiniert: jede Partition ist zusätzlich repliziert."
+   ],
+   "analogie": [
+    "Im Kleinen: Ein Cache teilt Adressen nach einigen Bits in Sets auf. Im Großen: Sharding teilt Schlüssel nach Hash auf Server auf. Beide Male entscheidet ein Teil des Schlüssels über den Ort."
+   ],
+   "verwandt": [
+    {
+     "id": "replikation",
+     "art": "geschwister"
+    },
+    {
+     "id": "pruefsumme",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "cache",
+   "wort": "Cache",
+   "alias": [
+    "Caching",
+    "Cache-Hit",
+    "Cache-Miss",
+    "LRU",
+    "CDN",
+    "Zwischenspeicher"
+   ],
+   "art": "begriff",
+   "feld": "vs-konsistenz",
+   "ebene": 6,
+   "name": "Schneller Zwischenspeicher mit Kopien",
+   "kurz": "Ein Cache hält **Kopien** häufig gebrauchter Daten nah und schnell. **Treffer** (hit): schnell. **Fehlschuss** (miss): vom langsamen Original holen.",
+   "warum": "Das Original ist weit weg oder langsam (RAM, Festplatte, Server in Übersee). Weil Programme dieselben Daten oft wiederholt brauchen, lohnt sich eine nahe Kopie.",
+   "vorstellen": "Der Kühlschrank in der Küche statt jedes Mal zum Supermarkt: Was du oft brauchst, liegt griffbereit. Aber er ist klein, und die Milch kann abgelaufen sein.",
+   "regeln": [
+    "Wichtigste Frage: Wann ist die Kopie veraltet (Invalidierung)? Lösungen: Ablaufzeit (TTL), Benachrichtigen, Version prüfen.",
+    "Verdrängen bei Platzmangel, meist das am längsten Unbenutzte (LRU).",
+    "Schreibend: write-through (sofort ins Original) oder write-back (später)."
+   ],
+   "aufbau": "Die Kette vom Kleinsten zum Größten: Register → L1 → L2 → L3 → RAM → SSD → Browser-Cache → CDN → Server.",
+   "robotik": "tf2 hält einen Puffer der letzten Transformationen, damit Abfragen schnell sind. Diese App hält Inhalte im Service-Worker-Cache für offline.",
+   "analogie": [
+    "Dasselbe Prinzip auf jeder Ebene: CPU-Cache vor dem RAM, Seiten-Cache des Betriebssystems vor der SSD, DNS-Cache vor dem Namensserver, CDN vor dem Webserver. Immer: kleine schnelle Kopie, große langsame Quelle, Frage nach der Aktualität."
+   ],
+   "verwandt": [
+    {
+     "id": "dns",
+     "art": "geschwister"
+    },
+    {
+     "id": "replikation",
+     "art": "geschwister"
+    },
+    {
+     "id": "konsistenz",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "idempotenz",
+   "wort": "Idempotenz",
+   "alias": [
+    "idempotent"
+   ],
+   "art": "begriff",
+   "feld": "vs-konsistenz",
+   "ebene": 6,
+   "name": "Doppelt ausführen schadet nicht",
+   "kurz": "Eine Operation ist **idempotent**, wenn mehrfaches Ausführen dasselbe Ergebnis hat wie einmaliges. „Setze Akku-Warnung auf an“ ja, „erhöhe Zähler um 1“ nein.",
+   "warum": "Im Netz weiß der Sender oft nicht, ob seine Anfrage ankam oder nur die Antwort verloren ging. Er wiederholt. Ist die Operation idempotent, ist das gefahrlos.",
+   "vorstellen": "Ein Lichtschalter mit „Ein“ und „Aus“ ist idempotent: zweimal „Ein“ bleibt ein. Ein Taster, der umschaltet, ist es nicht.",
+   "regeln": [
+    "HTTP: GET, PUT, DELETE sind idempotent, POST nicht.",
+    "Nicht-idempotentes idempotent machen: eindeutige Anfrage-ID mitschicken, der Server erkennt Wiederholungen.",
+    "Grundlage für „mindestens einmal zustellen“ (at-least-once) ohne doppelte Wirkung."
+   ],
+   "robotik": "Ein Fahrbefehl „fahre zu Position (3, 2)“ ist idempotent, „fahre 1 m vor“ nicht. Bei wackligem WLAN macht das einen großen Unterschied.",
+   "verwandt": [
+    {
+     "id": "http",
+     "art": "geschwister"
+    },
+    {
+     "id": "http-put",
+     "art": "geschwister"
+    },
+    {
+     "id": "message-queue",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "pruefsumme",
+   "wort": "Prüfsumme und Hash",
+   "alias": [
+    "Hash",
+    "Prüfsumme",
+    "CRC",
+    "SHA-256",
+    "MD5",
+    "sha256sum",
+    "Checksumme"
+   ],
+   "art": "begriff",
+   "feld": "vs-sicherung",
+   "ebene": 2,
+   "name": "Ein kurzer Fingerabdruck für beliebig viele Daten",
+   "kurz": "Aus den Daten wird eine kurze Zahl berechnet. Ändert sich auch nur ein Bit, ändert sich die Zahl. **CRC** erkennt Übertragungsfehler, **SHA-256** zusätzlich absichtliche Änderungen.",
+   "warum": "Bei Übertragung und Speicherung kippen Bits. Und man will prüfen, ob eine Datei wirklich die echte ist. Den Fingerabdruck zu vergleichen ist viel schneller als die ganze Datei.",
+   "vorstellen": "Ein Siegel auf einem Paket: Ist es heil, wurde nichts verändert.",
+   "regeln": [
+    "CRC-32: schnell, für Fehlererkennung (Ethernet, ZIP, PNG). Nicht fälschungssicher.",
+    "SHA-256: kryptografisch, praktisch nicht zu fälschen. MD5 und SHA-1 gelten als gebrochen.",
+    "Gleiche Daten → gleicher Hash. Das nutzt Git: jeder Commit ist ein Hash seines Inhalts."
+   ],
+   "beispiel": {
+    "code": "$ sha256sum ubuntu-24.04.iso\n8762f7e7…  ubuntu-24.04.iso",
+    "text": "Mit dem Wert auf der Download-Seite vergleichen."
+   },
+   "robotik": "Firmware-Updates prüfen den Hash vor dem Flashen. Serielle Protokolle zu Motortreibern hängen oft eine CRC an jede Nachricht.",
+   "analogie": [
+    "Im Kleinen: Das Paritätsbit im UART und ECC im Arbeitsspeicher erkennen gekippte Bits. Im Mittleren: CRC im Ethernet-Rahmen. Im Großen: SHA-256 für ganze Dateien und Git-Commits. Immer dieselbe Idee in größer."
+   ],
+   "verwandt": [
+    {
+     "id": "backup-321",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "rsync",
+     "art": "fuehrt-zu"
+    },
+    {
+     "id": "zip",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "backup-321",
+   "wort": "Backup und 3-2-1-Regel",
+   "alias": [
+    "Backup",
+    "Datensicherung",
+    "3-2-1",
+    "inkrementell"
+   ],
+   "art": "begriff",
+   "feld": "vs-sicherung",
+   "ebene": 6,
+   "name": "Daten so sichern, dass sie jeden Unfall überleben",
+   "kurz": "Ein **Backup** ist eine getrennte, ältere Kopie, aus der man zurückholen kann. Faustregel **3-2-1**: 3 Kopien, auf 2 verschiedenen Medien, 1 davon außer Haus.",
+   "warum": "Festplatten sterben, Handys gehen verloren, man löscht aus Versehen, Schadsoftware verschlüsselt alles. Nur eine unabhängige, ältere Kopie hilft gegen all das.",
+   "vorstellen": "Der Zweitschlüssel bei den Eltern: Brennt die Wohnung, ist er noch da.",
+   "regeln": [
+    "Replikation und RAID sind **kein** Backup: Fehler werden mitkopiert.",
+    "Versionen behalten (nicht nur die letzte), sonst ist der Fehler auch im Backup.",
+    "Ein Backup ist erst gut, wenn das **Zurückholen** getestet ist.",
+    "Voll, inkrementell (nur Änderungen seit dem letzten) oder differentiell (seit dem letzten vollen)."
+   ],
+   "beispiel": {
+    "code": "rsync -a --delete ~/ros2_ws/ /media/usb/sicherung/ros2_ws/\ngit push   # Code liegt zusätzlich auf GitHub",
+    "text": "Zwei Medien (USB, GitHub), eins davon außer Haus."
+   },
+   "robotik": "Den Roboter-Workspace in Git, Karten und Parameter zusätzlich sichern, die ganze SD-Karte vor großen Updates als .img.",
+   "verwandt": [
+    {
+     "id": "replikation",
+     "art": "geschwister"
+    },
+    {
+     "id": "snapshot",
+     "art": "geschwister"
+    },
+    {
+     "id": "raid",
+     "art": "gegenteil"
+    },
+    {
+     "id": "rsync",
+     "art": "braucht"
+    },
+    {
+     "id": "pruefsumme",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "snapshot",
+   "wort": "Snapshot",
+   "alias": [
+    "Copy-on-Write",
+    "Snapshots",
+    "Btrfs",
+    "ZFS"
+   ],
+   "art": "begriff",
+   "feld": "vs-sicherung",
+   "ebene": 3,
+   "name": "Einfrieren eines Zustands in einem Augenblick",
+   "kurz": "Ein Snapshot hält den Zustand eines Dateisystems, einer VM oder Datenbank zu einem Zeitpunkt fest, meist in Sekunden, weil nur später geänderte Blöcke kopiert werden (**Copy-on-Write**).",
+   "warum": "Vor einem riskanten Update will man schnell einen Rückweg. Ein volles Backup dauert lange, ein Snapshot nicht.",
+   "vorstellen": "Ein Lesezeichen mit Foto: Du kannst jederzeit zu genau dieser Seite zurück.",
+   "regeln": [
+    "Liegt auf demselben Datenträger: Stirbt der, ist auch der Snapshot weg. Also kein Ersatz für Backup.",
+    "Copy-on-Write: Erst beim Ändern eines Blocks wird die alte Fassung aufgehoben.",
+    "Gibt es in Btrfs, ZFS, LVM, VirtualBox, Hyper-V und Cloud-Speichern."
+   ],
+   "analogie": [
+    "Im Kleinen: `fork()` teilt den Speicher zweier Prozesse per Copy-on-Write, erst beim Schreiben wird kopiert. Im Großen: Ein Dateisystem-Snapshot nutzt genau dasselbe für ganze Platten. Und Git speichert jeden Commit als Schnappschuss."
+   ],
+   "verwandt": [
+    {
+     "id": "backup-321",
+     "art": "geschwister"
+    },
+    {
+     "id": "img",
+     "art": "geschwister"
+    },
+    {
+     "id": "dateisystem",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "raid",
+   "wort": "RAID",
+   "alias": [
+    "RAID 0",
+    "RAID 1",
+    "RAID 5",
+    "Parität",
+    "Spiegelung"
+   ],
+   "art": "begriff",
+   "feld": "vs-sicherung",
+   "ebene": 3,
+   "name": "Redundant Array of Independent Disks: mehrere Platten als eine",
+   "kurz": "Mehrere Festplatten arbeiten zusammen, für mehr Tempo, mehr Ausfallsicherheit oder beides. Fällt eine Platte aus, läuft das System (je nach Stufe) weiter.",
+   "warum": "Platten fallen irgendwann aus. Für Server soll das keinen Stillstand bedeuten.",
+   "vorstellen": "RAID 1 ist ein Heft mit Durchschlag: Reißt eine Seite, steht alles noch auf der Kopie.",
+   "regeln": [
+    "RAID 0: aufteilen (Striping), schneller, **keine** Sicherheit, eine Platte weg = alles weg.",
+    "RAID 1: spiegeln, alles doppelt.",
+    "RAID 5: Daten plus **Parität** über mindestens 3 Platten, eine darf ausfallen.",
+    "RAID schützt vor Plattenausfall, nicht vor Löschen, Virus oder Brand: kein Backup."
+   ],
+   "analogie": [
+    "Parität ist dieselbe Idee wie das Paritätsbit bei UART oder ECC im RAM, nur über ganze Platten. Im Großen nutzen Cloud-Speicher Erasure Coding: Parität über viele Rechner."
+   ],
+   "verwandt": [
+    {
+     "id": "replikation",
+     "art": "geschwister"
+    },
+    {
+     "id": "backup-321",
+     "art": "gegenteil"
+    },
+    {
+     "id": "pruefsumme",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "rsync",
+   "wort": "rsync",
+   "alias": [
+    "rsync -avz"
+   ],
+   "art": "befehl",
+   "feld": "vs-sicherung",
+   "ebene": 4,
+   "name": "Nur die Unterschiede übertragen",
+   "kurz": "`rsync` gleicht zwei Ordner ab (lokal oder über SSH) und überträgt nur, was sich geändert hat, bei großen Dateien sogar nur geänderte Teile.",
+   "warum": "Wer täglich 20 GB sichert, von denen sich 50 MB ändern, will nicht 20 GB kopieren. rsync vergleicht Größe und Zeit (und bei Bedarf Prüfsummen) und spart so Zeit und Bandbreite.",
+   "vorstellen": "Ein Umzugshelfer, der vorher nachschaut, was schon in der neuen Wohnung steht, und nur den Rest trägt.",
+   "regeln": [
+    "`-a` Archiv: rekursiv, Rechte, Zeiten, Links bleiben erhalten. `-v` gesprächig, `-z` komprimiert übertragen.",
+    "Schrägstrich am Quellordner zählt: `quelle/` kopiert den **Inhalt**, `quelle` den Ordner selbst.",
+    "`--delete` löscht im Ziel, was in der Quelle fehlt. Vorher mit `-n` (Probelauf) prüfen."
+   ],
+   "beispiel": {
+    "code": "rsync -avz -n --delete ~/ros2_ws/src/ pi@robo.local:~/ros2_ws/src/\nrsync -avz --delete ~/ros2_ws/src/ pi@robo.local:~/ros2_ws/src/",
+    "text": "Erst Probelauf (`-n`), dann echt."
+   },
+   "robotik": "Workspace vom Laptop auf den Roboter schieben, ohne jedes Mal alles zu kopieren. Aufnahmen vom Roboter holen.",
+   "verwandt": [
+    {
+     "id": "ssh",
+     "art": "braucht"
+    },
+    {
+     "id": "pruefsumme",
+     "art": "braucht"
+    },
+    {
+     "id": "scp-sftp",
+     "art": "geschwister"
+    },
+    {
+     "id": "backup-321",
+     "art": "fuehrt-zu"
+    }
+   ]
+  },
+  {
+   "id": "transaktion",
+   "wort": "Transaktion und ACID",
+   "alias": [
+    "ACID",
+    "Transaktion",
+    "COMMIT",
+    "ROLLBACK",
+    "Write-Ahead-Log"
+   ],
+   "art": "begriff",
+   "feld": "vs-sicherung",
+   "ebene": 6,
+   "name": "Mehrere Änderungen ganz oder gar nicht",
+   "kurz": "Eine **Transaktion** fasst Änderungen zusammen, die nur gemeinsam gelten. **ACID** beschreibt, was eine Datenbank dafür garantiert.",
+   "warum": "Eine Überweisung bucht bei einem ab und beim anderen auf. Stürzt der Rechner dazwischen ab, darf nicht Geld verschwinden.",
+   "vorstellen": "Ein Kauf an der Kasse: Ware gegen Geld. Entweder beides passiert oder nichts.",
+   "regeln": [
+    "**A**tomicity: alles oder nichts.",
+    "**C**onsistency: Regeln der Datenbank bleiben erfüllt.",
+    "**I**solation: Gleichzeitige Transaktionen stören sich nicht.",
+    "**D**urability: Bestätigt heißt gespeichert, auch nach Stromausfall (über ein Write-Ahead-Log)."
+   ],
+   "beispiel": {
+    "code": "BEGIN;\nUPDATE lager SET anzahl = anzahl - 1 WHERE teil = 'motor';\nINSERT INTO auftrag (teil) VALUES ('motor');\nCOMMIT;   -- oder ROLLBACK;"
+   },
+   "analogie": [
+    "Im Kleinen: Ein Lock macht einen Codeabschnitt für Threads unteilbar. Im Mittleren: Das Journal von ext4 macht eine Dateisystem-Änderung unteilbar. Im Großen: Eine verteilte Transaktion (Two-Phase Commit) macht Änderungen über mehrere Rechner unteilbar."
+   ],
+   "verwandt": [
+    {
+     "id": "konsistenz",
+     "art": "geschwister"
+    },
+    {
+     "id": "threading-lock",
+     "art": "geschwister"
+    },
+    {
+     "id": "ext4",
+     "art": "geschwister"
+    }
+   ]
+  },
+  {
+   "id": "message-queue",
+   "wort": "Nachrichtenwarteschlange",
+   "alias": [
+    "Message Queue",
+    "Queue",
+    "Kafka",
+    "RabbitMQ",
+    "Warteschlange"
+   ],
+   "art": "begriff",
+   "feld": "vs-sicherung",
+   "ebene": 6,
+   "name": "Message Queue: Sender und Empfänger entkoppeln",
+   "kurz": "Nachrichten werden in einer **Warteschlange** abgelegt und dort abgeholt. Sender und Empfänger müssen nicht gleichzeitig laufen und nicht gleich schnell sein.",
+   "warum": "Wenn ein Dienst kurz ausfällt oder überlastet ist, sollen keine Aufträge verloren gehen. Die Queue puffert.",
+   "vorstellen": "Der Briefkasten: Der Briefträger muss nicht warten, bis du zu Hause bist.",
+   "regeln": [
+    "Zustellgarantie: höchstens einmal, mindestens einmal, genau einmal (am teuersten).",
+    "Bei „mindestens einmal“ müssen Empfänger idempotent sein.",
+    "Beispiele: RabbitMQ, Kafka (ein dauerhaftes Log), Redis Streams, MQTT-Broker."
+   ],
+   "robotik": "Aufträge an eine Roboterflotte (Flottenmanager) laufen über Warteschlangen. In ROS 2 ist die `history depth` eine kleine Warteschlange je Topic.",
+   "analogie": [
+    "Im Kleinen: Ein Ringpuffer zwischen Interrupt und Hauptprogramm im Mikrocontroller. Im Mittleren: `queue.Queue` zwischen Threads in Python. Im Großen: Kafka zwischen Diensten. Überall das Erzeuger-Verbraucher-Muster."
+   ],
+   "verwandt": [
+    {
+     "id": "erzeuger-verbraucher",
+     "art": "geschwister"
+    },
+    {
+     "id": "mqtt",
+     "art": "geschwister"
+    },
+    {
+     "id": "idempotenz",
+     "art": "braucht"
+    }
+   ]
+  },
+  {
+   "id": "quic",
+   "wort": "QUIC",
+   "alias": [
+    "HTTP/3"
+   ],
+   "art": "protokoll",
+   "feld": "netz-schichten",
+   "ebene": 4,
+   "name": "Schneller, verschlüsselter Transport über UDP (Grundlage von HTTP/3)",
+   "kurz": "QUIC baut auf UDP die Zuverlässigkeit von TCP und die Verschlüsselung von TLS in einem nach. Verbindungsaufbau schneller, kein gegenseitiges Aufhalten mehrerer Ströme.",
+   "warum": "TCP ist im Betriebssystem fest eingebaut und schwer zu ändern. QUIC läuft im Programm über UDP und kann schneller weiterentwickelt werden.",
+   "vorstellen": "Mehrere Förderbänder statt einem: Klemmt eines, laufen die anderen weiter.",
+   "regeln": [
+    "Läuft über UDP, meist Port 443.",
+    "Immer verschlüsselt (TLS 1.3 eingebaut).",
+    "Mehrere Ströme in einer Verbindung, ohne Head-of-Line-Blocking."
+   ],
+   "verwandt": [
+    {
+     "id": "udp",
+     "art": "braucht"
+    },
+    {
+     "id": "tcp",
+     "art": "geschwister"
+    },
+    {
+     "id": "http",
+     "art": "fuehrt-zu"
+    }
+   ]
+  }
+ ]
+}

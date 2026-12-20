@@ -1,7 +1,9 @@
 /* RoboLernen – Glossar: Funktionen, Klassen, Adressen, Protokolle, Befehle und Fachbegriffe sind im Text farbig und antippbar.
  * Antippen öffnet ein Fenster mit Kurzinfo, Aufruf (Signatur, Parameter, Rückgabe), Warum, Vorstellen, Beispiel mit Ausgabe,
  * Fallstricken, Robotik-Bezug und verwandten Einträgen.
- * Daten: content/begriffe.json (eingebaut, optional) und das Feld begriffe in importierten Modulpaketen.
+ * Daten: content/begriffe.json (Python-Fehler, erzeugt), content/begriffe-daten.json (Dateiformate, Protokolle, verteilte Daten)
+ * und das Feld begriffe in importierten Modulpaketen. Gleiche id in einem Paket: Das Paket gewinnt, fehlende Felder kommen vom eingebauten Eintrag.
+ * Bereiche fassen Aufgabenfelder zusammen, Ebenen ordnen vom Kleinen (Bit) zum Großen (verteiltes System).
  * Erkannt wird Code in `Backticks` und **fetter** Text, wenn er zu wort oder alias eines Eintrags passt. Ausdrücklich: {g:<id>}.
  * An Karten, Quizfragen und Spicklisten-Einträgen: Feld begriff (eine id oder eine Liste), sonst Suche im Befehl.
  */
@@ -37,6 +39,9 @@ const Glossar = (() => {
   let alle = new Map();      // id → Eintrag
   let felder = new Map();    // Aufgabenfelder: id → { id, name, icon, text }
   let schluessel = new Map(); // normalisierter Text → id
+  let bereiche = [];         // [{ id, name, icon, felder: [feld-id] }]
+  let ebenen = [];           // [{ n, name, icon, text }] vom Kleinen zum Großen
+  const EINGEBAUT = ['content/begriffe.json', 'content/begriffe-daten.json'];
 
   /* Text vergleichbar machen: Leerraum vereinheitlichen, Doppelpunkt am Ende und „await “ am Anfang weg. */
   function keys(text) {
@@ -54,13 +59,23 @@ const Glossar = (() => {
   }
 
   function setze(listen) {
-    alle = new Map(); schluessel = new Map(); felder = new Map();
+    alle = new Map(); schluessel = new Map(); felder = new Map(); bereiche = []; ebenen = [];
+    for (const { bereiche: br, ebenen: eb } of listen) {
+      for (const x of br || []) if (x && /^[a-z0-9-]{1,40}$/.test(x.id || '') && !bereiche.some(y => y.id === x.id)) bereiche.push({ id: x.id, name: String(x.name || x.id), icon: String(x.icon || '📁'), felder: (x.felder || []).map(String) });
+      for (const x of eb || []) if (x && Number.isInteger(x.n) && !ebenen.some(y => y.n === x.n)) ebenen.push({ n: x.n, name: String(x.name || ''), icon: String(x.icon || ''), text: String(x.text || '') });
+    }
+    ebenen.sort((a, b) => a.n - b.n);
     for (const { felder: fl } of listen) for (const f of fl || []) {
       if (f && /^[a-z0-9-]{1,40}$/.test(f.id || '') && f.name && !felder.has(f.id)) felder.set(f.id, { id: f.id, name: String(f.name), icon: String(f.icon || '📁'), text: String(f.text || '') });
     }
     for (const { begriffe, quelle } of listen) for (const b of begriffe || []) {
       if (!b || !/^[a-z0-9-]{1,60}$/.test(b.id || '') || !b.wort) continue;
-      alle.set(b.id, Object.assign({}, b, { art: ARTEN[b.art] ? b.art : 'begriff', feld: felder.has(b.feld) ? b.feld : 'sonstiges', _quelle: quelle || '', _links: new Map() }));
+      // Gleiche id aus einem Paket: Paket gewinnt, fehlende Felder (Ebene, Kernregeln, Analogie) bleiben vom eingebauten Eintrag.
+      const alt = alle.get(b.id);
+      const basis = alt ? Object.fromEntries(Object.entries(alt).filter(([k]) => !k.startsWith('_'))) : {};
+      const neu = Object.assign(basis, b);
+      if (alt && Array.isArray(alt.verwandt) && Array.isArray(b.verwandt)) neu.verwandt = b.verwandt.concat(alt.verwandt.filter(v => !b.verwandt.some(w => w.id === v.id)));
+      alle.set(b.id, Object.assign(neu, { art: ARTEN[neu.art] ? neu.art : 'begriff', feld: felder.has(neu.feld) ? neu.feld : 'sonstiges', _quelle: quelle || (alt && alt._quelle) || '', _links: new Map() }));
     }
     // Erst die genauen Wörter, dann Aliasse, damit ein Alias kein Hauptwort überschreibt.
     for (const pass of [0, 1]) for (const b of alle.values()) {
@@ -74,10 +89,12 @@ const Glossar = (() => {
     }
   }
   async function laden(packs) {
-    let eingebaut = [], eingebautFelder = [];
-    try { const r = await fetch('content/begriffe.json'); if (r.ok) { const j = await r.json(); eingebaut = j.begriffe || []; eingebautFelder = j.felder || []; } } catch { /* keine eingebauten Begriffe */ }
+    const eingebaut = await Promise.all(EINGEBAUT.map(async url => {
+      try { const r = await fetch(url); if (r.ok) { const j = await r.json(); return { begriffe: j.begriffe || [], felder: j.felder || [], bereiche: j.bereiche || [], ebenen: j.ebenen || [], quelle: '' }; } } catch { /* Datei fehlt oder offline */ }
+      return { begriffe: [] };
+    }));
     const ausPaketen = Object.values(packs || {}).filter(p => Array.isArray(p.begriffe)).map(p => ({ begriffe: p.begriffe, felder: p.felder, quelle: p.topic && p.topic.title }));
-    setze([{ begriffe: eingebaut, felder: eingebautFelder, quelle: '' }].concat(ausPaketen));
+    setze(eingebaut.concat(ausPaketen));
   }
 
   const get = id => alle.get(id);
@@ -85,6 +102,21 @@ const Glossar = (() => {
   const arten = () => ARTEN;
   const SONSTIGES = { id: 'sonstiges', name: 'Sonstiges', icon: '📁', text: '' };
   const feldVon = b => felder.get(b.feld) || SONSTIGES;
+  const feldInfo = id => felder.get(id) || (id === 'sonstiges' ? SONSTIGES : null);
+  /* Bereich eines Eintrags: aus der Liste bereiche, sonst das Modulpaket, aus dem er kommt. */
+  const slug = t => String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+  function bereichVon(b) {
+    const br = bereiche.find(x => x.felder.includes(b.feld));
+    if (br) return br;
+    if (b._quelle) return { id: 'paket-' + slug(b._quelle), name: b._quelle, icon: '📦', felder: [] };
+    return { id: 'sonstiges', name: 'Sonstiges', icon: '📁', felder: [] };
+  }
+  function bereichsListe() {
+    const m = new Map();
+    for (const b of alle.values()) { const br = bereichVon(b); if (!m.has(br.id)) m.set(br.id, br); }
+    const reihe = bereiche.map(x => x.id);
+    return [...m.values()].sort((a, b) => (reihe.includes(a.id) ? reihe.indexOf(a.id) : 99) - (reihe.includes(b.id) ? reihe.indexOf(b.id) : 99) || a.name.localeCompare(b.name, 'de'));
+  }
   /* Von mir: ausdrücklich so im Paket (herkunft) oder als Wunsch im Lexikon (dort gespeichert, nur auf diesem Gerät). */
   function vonMirIds() {
     const ids = new Set([...alle.values()].filter(b => b.herkunft === 'caio').map(b => b.id));
@@ -150,7 +182,8 @@ const Glossar = (() => {
     document.addEventListener('click', e => {
       if (e.target.closest('[data-formel], [data-formel-neu]')) { schliesse(); return; } // Formel-Fenster übernimmt
       const b = e.target.closest('[data-begriff]');
-      if (!b || document.body.classList.contains('kp-picking')) return;
+      if (!b || document.body.classList.contains('kp-picking') || document.body.classList.contains('mk-picking')) return;
+      if (e.target.closest('.mk-knoepfe, .mk-stern, .hf-knopf')) return; // Stern und Bewertung in der Liste
       e.preventDefault(); e.stopPropagation();
       oeffne(b.dataset.begriff, $panel.contains(b));
     }, true);
@@ -197,6 +230,8 @@ const Glossar = (() => {
     const korrektur = codeBlock(b.korrektur, 'Ausgabe danach');
     const suchen = (b.suchen || []).length ? `<ol class="gx-suchen">${b.suchen.map(f => `<li>${inline(f)}</li>`).join('')}</ol>` : '';
     const varianten = (b.varianten || []).length ? `<div class="gx-var">${b.varianten.map(v => `<div class="gx-var-z"><code class="tb-fehler">${esc(v.meldung)}</code><div class="small">${inline(v.text)}</div></div>`).join('')}</div>` : '';
+    const regeln = (b.regeln || []).length ? `<ul class="gx-regeln">${b.regeln.map(f => `<li>${inline(f)}</li>`).join('')}</ul>` : '';
+    const analogie = (b.analogie || []).length ? b.analogie.map(a => `<div class="gx-analogie">${mdx(a)}</div>`).join('') : '';
     const fallen = (b.fallstricke || []).length ? `<ul class="gx-fallen">${b.fallstricke.map(f => `<li>${inline(f)}</li>`).join('')}</ul>` : '';
     const gruppen = REIHE.map(a => {
       const ids = [...b._links].filter(([, x]) => x === a).map(([x]) => x);
@@ -207,7 +242,7 @@ const Glossar = (() => {
         ${verlauf.length > 1 ? '<button type="button" class="fx-back" aria-label="Zurück">‹</button>' : ''}
         <div class="fx-titel"><div class="gx-wort ${b.art === 'begriff' ? '' : 'mono'}">${esc(b.wort)}</div>
           <div class="small"><span class="gx-art">${esc(art.name)}</span> <span class="muted">${esc(b.name || '')}</span></div>
-          <div class="small gx-etik"><span class="badge">${esc(feldVon(b).icon)} ${esc(feldVon(b).name)}</span>${vonMirIds().has(b.id) ? '<span class="badge gx-mir">von dir</span>' : ''}</div></div>
+          <div class="small gx-etik"><span class="badge">${esc(feldVon(b).icon)} ${esc(feldVon(b).name)}</span>${ebeneVon(b) ? `<span class="badge gx-eb">Ebene ${ebeneVon(b).n}: ${esc(ebeneVon(b).name)}</span>` : ''}${vonMirIds().has(b.id) ? '<span class="badge gx-mir">von dir</span>' : ''}</div></div>
         ${typeof Markieren !== 'undefined' ? Markieren.stern(`begriff:${id}`, { art: 'begriff', modul: b._modul || b.modul || '', titel: b.wort, text: b.kurz || '', pfad: location.hash || '#/' }) : ''}
         <button type="button" class="fx-x" aria-label="Schließen">✕</button></div>
       <div class="fx-body">
@@ -216,6 +251,8 @@ const Glossar = (() => {
         ${abschnitt('Wozu gibt es das?', b.warum ? mdx(b.warum) : '')}
         ${abschnitt(b.art === 'fehler' ? 'Typische Ursachen' : 'Wozu gibt es das?', b.ursache ? mdx(b.ursache) : '')}
         ${abschnitt('Stell es dir so vor', b.vorstellen ? mdx(b.vorstellen) : '')}
+        ${abschnitt('📌 Kernregeln', regeln)}
+        ${abschnitt('🧩 Aufbau', b.aufbau ? mdx(b.aufbau) : '')}
         ${abschnitt(istFehler && b.korrektur ? 'So sieht es aus' : 'Beispiel', beispiel)}
         ${abschnitt('So behebst du es', korrektur)}
         ${abschnitt('🔎 So findest du die Stelle', suchen)}
@@ -223,6 +260,8 @@ const Glossar = (() => {
         ${abschnitt('Aufpassen', fallen)}
         ${b.robotik ? `<div class="bezug">${mdx(b.robotik)}</div>` : ''}
         ${b.merke ? `<div class="memo">${esc(b.merke)}</div>` : ''}
+        ${abschnitt('🔭 Im Kleinen wie im Großen', analogie)}
+        ${abschnitt('Wo steht es? Vom Kleinen zum Großen', leiterHTML(b))}
         ${abschnitt('Zusammenhänge', gruppen)}
         ${b._quelle || b.quelle ? `<p class="muted small">Quelle: ${esc([b._quelle, b.quelle].filter(Boolean).join(', '))}</p>` : ''}
         <button type="button" class="link" data-go="#/glossar">Alle Einträge im Glossar</button>
@@ -233,6 +272,12 @@ const Glossar = (() => {
     $bg.hidden = false; $panel.hidden = false; $panel.scrollTop = 0;
     document.body.classList.add('fx-open');
   }
+  /* Ebene: Leiter vom Kleinen zum Großen, die eigene Stufe hervorgehoben. Antippen führt zur Ebene im Reiter „Klein → Groß“. */
+  const ebeneVon = b => (Number.isInteger(b.ebene) ? ebenen.find(x => x.n === b.ebene) : null);
+  function leiterHTML(b) {
+    if (!ebeneVon(b)) return '';
+    return `<div class="gx-leiter">${ebenen.slice().reverse().map(x => `<button type="button" class="gx-sprosse ${x.n === b.ebene ? 'on' : ''}" data-go="#/glossar/ebenen/${x.n}"><span class="gx-sp-n">${x.n}</span>${esc(x.icon)} ${esc(x.name)}${x.n === b.ebene ? ' <b>← hier</b>' : ''}</button>`).join('')}</div>`;
+  }
   const inline = s => (typeof window.inline === 'function' ? window.inline(s) : esc(s));
   function schliesse() {
     if (!$panel || $panel.hidden) return;
@@ -241,16 +286,17 @@ const Glossar = (() => {
   }
 
   /* ---------- Ansicht #/glossar: Liste, Baum, Formeln, Mein Lexikon ---------- */
-  let suche = '', artFilter = '', feldFilter = '', herkunftFilter = '';
+  let suche = '', artFilter = '', feldFilter = '', herkunftFilter = '', bereichFilter = '';
   const HERKUNFT = [['', 'Alle'], ['vorgeschlagen', 'Vorgeschlagen'], ['ich', 'Von mir']];
   const quelleVon = b => b._quelle || 'Allgemein';
   function treffer(b, q) {
     if (!q) return true;
     return [b.wort, b.name, b.kurz, ...(b.alias || [])].join(' ').toLowerCase().includes(q);
   }
+  const sternVon = b => (typeof Markieren !== 'undefined' ? Markieren.stern(`begriff:${b.id}`, { art: 'begriff', modul: b._modul || b.modul || '', titel: b.wort, text: b.kurz || '', pfad: '#/glossar' }) : '');
   function zeileHTML(b, mir) {
-    return `<div class="card gx-zeile" data-begriff="${esc(b.id)}" style="${stil(b)}"><div class="gx-z-kopf">${b.art === 'begriff' ? `<b class="gx-z-wort">${esc(b.wort)}</b>` : `<code class="gx-z-code">${esc(b.wort)}</code>`}${mir.has(b.id) ? '<span class="badge gx-mir">von dir</span>' : ''}<span class="gx-art small">${esc(ARTEN[b.art].name)}</span></div>
-      ${b.kurz ? `<div class="small muted">${esc(b.kurz.replace(/`/g, ''))}</div>` : ''}</div>`;
+    return `<div class="card gx-zeile" data-begriff="${esc(b.id)}" style="${stil(b)}">${sternVon(b)}<div class="gx-z-kopf">${b.art === 'begriff' ? `<b class="gx-z-wort">${esc(b.wort)}</b>` : `<code class="gx-z-code">${esc(b.wort)}</code>`}${mir.has(b.id) ? '<span class="badge gx-mir">von dir</span>' : ''}<span class="gx-art small">${esc(ARTEN[b.art].name)}</span></div>
+      ${b.kurz ? `<div class="small muted">${esc(b.kurz.replace(/`|\*\*/g, ''))}</div>` : ''}</div>`;
   }
   /* Felder in der Reihenfolge des Pakets, „Sonstiges“ zuletzt; nur Felder mit Einträgen. */
   function gruppiere(eintraege) {
@@ -274,7 +320,7 @@ const Glossar = (() => {
   }
   function ansicht($view, setHeader, tab = 'liste', teil, auswahl) {
     setHeader('Glossar', '#/');
-    const tabs = [['liste', 'Liste'], ['baum', 'Baum'], ['formeln', 'Formeln'], ...(typeof Gesetze !== 'undefined' ? [['gesetze', 'Naturgesetze']] : []), ['lexikon', `Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()})` : ''}`]];
+    const tabs = [['liste', 'Liste'], ['baum', 'Baum'], ...(ebenen.length ? [['ebenen', 'Klein → Groß']] : []), ['formeln', 'Formeln'], ...(typeof Gesetze !== 'undefined' ? [['gesetze', 'Naturgesetze']] : []), ['lexikon', `Mein Lexikon${typeof Lexikon !== 'undefined' && Lexikon.offen() ? ` (${Lexikon.offen()})` : ''}`]];
     const nav = `<div class="tabs">${tabs.map(([k, l]) => `<button class="tab ${k === tab ? 'on' : ''}" data-go="${k === 'gesetze' ? '#/gesetze' : `#/glossar/${k}`}">${esc(l)}</button>`).join('')}</div>`;
     if (tab === 'gesetze' && typeof Gesetze !== 'undefined') {
       $view.innerHTML = nav + '<div id="gx-gesetze"></div>';
@@ -286,6 +332,7 @@ const Glossar = (() => {
       if (typeof Lexikon !== 'undefined') Lexikon.inhalt($view.querySelector('#gx-lex'));
       return;
     }
+    if (tab === 'ebenen') { ebenenAnsicht($view, nav, teil); return; }
     if (tab === 'formeln') {
       const fs = typeof Formeln !== 'undefined' ? Formeln.liste() : [];
       $view.innerHTML = nav + `<input class="search" id="gx-q" placeholder="Formel oder Name suchen" value="${esc(suche)}" autocomplete="off"><div id="gx-list"></div>`;
@@ -300,10 +347,16 @@ const Glossar = (() => {
     }
     const mir0 = vonMirIds();
     const vorhandeneArten = Object.keys(ARTEN).filter(a => [...alle.values()].some(b => b.art === a));
-    const vorhandeneFelder = gruppiere([...alle.values()]).map(g => g.feld);
+    const brListe = bereichsListe();
+    if (bereichFilter && !brListe.some(x => x.id === bereichFilter)) bereichFilter = '';
+    const imBereich = b => !bereichFilter || bereichVon(b).id === bereichFilter;
+    const vorhandeneFelder = gruppiere([...alle.values()].filter(imBereich)).map(g => g.feld);
+    if (feldFilter && !vorhandeneFelder.some(f => f.id === feldFilter)) feldFilter = '';
     const pin = (attr, wert, aktiv, text, stylePart) => `<button type="button" class="pin ${aktiv ? 'on' : ''}" data-${attr}="${esc(wert)}" ${stylePart ? `style="${stylePart}"` : ''}>${text}</button>`;
     $view.innerHTML = nav + `<input class="search" id="gx-q" placeholder="Suchen, z. B. gather oder Deadlock" value="${esc(suche)}" autocomplete="off">
       <div class="gx-herkunft" role="group" aria-label="Herkunft">${HERKUNFT.map(([k, l]) => `<button type="button" class="gx-hk ${k === herkunftFilter ? 'on' : ''}" data-hk="${k}">${esc(l)}${k === 'ich' ? ` (${mir0.size + (typeof Lexikon !== 'undefined' ? Lexikon.liste().filter(e => !finde(e.wort)).length : 0)})` : ''}</button>`).join('')}</div>
+      ${brListe.length > 1 ? `<div class="label">Bereich</div>
+      <div class="gx-filter gx-bereiche">${pin('bereich', '', !bereichFilter, 'Alle')}${brListe.map(x => pin('bereich', x.id, bereichFilter === x.id, `${esc(x.icon)} ${esc(x.name)}`)).join('')}</div>` : ''}
       <div class="label">Aufgabenfeld</div>
       <div class="gx-filter">${pin('feld', '', !feldFilter, 'Alle')}${vorhandeneFelder.map(f => pin('feld', f.id, feldFilter === f.id, `${esc(f.icon)} ${esc(f.name)}`)).join('')}</div>
       <details class="gx-artbox"${artFilter ? ' open' : ''}><summary class="label">Art${artFilter ? `: ${esc(ARTEN[artFilter].name)}` : ''}</summary>
@@ -312,7 +365,7 @@ const Glossar = (() => {
     const zeichne = () => {
       const q = suche.trim().toLowerCase();
       const mir = vonMirIds();
-      const rows = [...alle.values()].filter(b => (!artFilter || b.art === artFilter) && (!feldFilter || b.feld === feldFilter) && treffer(b, q)
+      const rows = [...alle.values()].filter(b => imBereich(b) && (!artFilter || b.art === artFilter) && (!feldFilter || b.feld === feldFilter) && treffer(b, q)
         && (herkunftFilter === 'ich' ? mir.has(b.id) : herkunftFilter === 'vorgeschlagen' ? !mir.has(b.id) : true));
       const box = $view.querySelector('#gx-list');
       let kopf = '';
@@ -332,10 +385,30 @@ const Glossar = (() => {
     $view.querySelector('#gx-q').addEventListener('input', e => { suche = e.target.value; zeichne(); });
     $view.querySelectorAll('[data-art]').forEach(b => b.onclick = () => { artFilter = b.dataset.art; $view.querySelectorAll('[data-art]').forEach(x => x.classList.toggle('on', x === b)); zeichne(); });
     $view.querySelectorAll('[data-feld]').forEach(b => b.onclick = () => { feldFilter = b.dataset.feld; $view.querySelectorAll('[data-feld]').forEach(x => x.classList.toggle('on', x === b)); zeichne(); });
+    $view.querySelectorAll('[data-bereich]').forEach(b => b.onclick = () => { bereichFilter = b.dataset.bereich; feldFilter = ''; ansicht($view, setHeader, tab); });
     $view.querySelectorAll('[data-hk]').forEach(b => b.onclick = () => { herkunftFilter = b.dataset.hk; $view.querySelectorAll('[data-hk]').forEach(x => x.classList.toggle('on', x === b)); zeichne(); });
     zeichne();
   }
 
+  /* ---------- Reiter „Klein → Groß“: alle Einträge mit Ebene, vom Bit bis zum verteilten System ---------- */
+  function ebenenAnsicht($view, nav, teil) {
+    const mitEbene = [...alle.values()].filter(b => ebeneVon(b));
+    const ziel = +teil || 0;
+    const stufe = x => {
+      const l = mitEbene.filter(b => b.ebene === x.n).sort((a, b) => a.wort.localeCompare(b.wort, 'de'));
+      const analogien = l.filter(b => (b.analogie || []).length);
+      return `<section class="gx-ebene ${x.n === ziel ? 'ziel' : ''}" id="gx-ebene-${x.n}">
+        <h2 class="gx-h"><span class="gx-sp-n">${x.n}</span>${esc(x.icon)} ${esc(x.name)} <span class="muted small">${l.length}</span></h2>
+        <p class="small muted gx-feldtext">${esc(x.text)}</p>
+        <div class="gx-ebene-chips">${l.map(b => chip(b.id)).join('')}</div>
+        ${analogien.length ? `<details class="gx-ana-box"><summary class="small">🔭 Im Kleinen wie im Großen (${analogien.length})</summary>${analogien.map(b => `<div class="gx-analogie"><div class="small">${chip(b.id)}</div>${b.analogie.map(a => mdx(a)).join('')}</div>`).join('')}</details>` : ''}
+      </section>`;
+    };
+    $view.innerHTML = nav + `<div class="card"><h3>Vom Kleinen zum Großen</h3><p class="muted small">Dieselben Ideen kommen auf jeder Ebene wieder: Zwischenspeicher, Prüfsumme, Warteschlange, Verzeichnis, Kopie. Unten Ebene 1 (Bits), oben Ebene 6 (viele Rechner). Antippen öffnet den Eintrag, „Im Kleinen wie im Großen“ zeigt die Verbindungen.</p></div>`
+      + ebenen.slice().reverse().map(stufe).join('<div class="gx-pfeil" aria-hidden="true">▲</div>');
+    if (ziel) { const el = $view.querySelector(`#gx-ebene-${ziel}`); if (el) setTimeout(() => el.scrollIntoView({ block: 'start' }), 0); }
+  }
+
   baue();
-  return { ansicht, laden, setze, get, liste, arten, finde, findeIn, chip, ersetze, zeile, oeffne, schliesse };
+  return { feldVon, feldInfo, bereichVon, felderListe: () => [...felder.values()], ansicht, laden, setze, get, liste, arten, finde, findeIn, chip, ersetze, zeile, oeffne, schliesse };
 })();

@@ -10,7 +10,7 @@ const LEVELS = { beginner: 'Beginner', fortgeschritten: 'Fortgeschritten', exper
 const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
 const SESSION_SIZE = 10;
 const NEW_PER_SESSION = 7;
-const APP_STAND = 'v29 · 20. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
+const APP_STAND = 'v30 · 20. Dezember'; // mit CACHE in sw.js und ?v= in index.html hochzählen
 
 const $view = document.getElementById('view');
 const $title = document.getElementById('title');
@@ -628,9 +628,13 @@ function viewModules() {
 }
 
 /* ---------- Markiert: Liste, Zusammenfassung, Üben ---------- */
-const mkFilter = { modul: '', stufe: 0, sammlung: '', ziel: '' };
+const mkFilter = { modul: '', stufe: 0, sammlung: '', ziel: '', feld: '' };
+/* Lernfeld einer Markierung: bei Glossar-Einträgen das Aufgabenfeld (z. B. „Anwendungsprotokolle“), sonst leer. */
+function mkGlossarEintrag(m) { return m.art === 'begriff' && typeof Glossar !== 'undefined' ? Glossar.get(String(m.ref).slice(8)) : null; }
+function mkFeld(m) { const b = mkGlossarEintrag(m); return b ? Glossar.feldVon(b) : null; }
 function mkGefiltert() {
   return Markieren.liste().filter(m => (!mkFilter.modul || m.modul === mkFilter.modul) && m.stufe >= mkFilter.stufe
+    && (!mkFilter.feld || (mkFeld(m) || {}).id === mkFilter.feld)
     && (!mkFilter.sammlung || (m.sammlungen || []).includes(mkFilter.sammlung)) && (!mkFilter.ziel || (m.ziele || {})[mkFilter.ziel]))
     .sort((a, b) => b.stufe - a.stufe || String(b.geaendert || b.erstellt).localeCompare(String(a.geaendert || a.erstellt)));
 }
@@ -690,15 +694,84 @@ function mkMarkdown(blocks) {
   if (gl.length) s += `## Fürs Glossar ausarbeiten\n\n${gl.map(({ m }) => `- [ ] ${m.art === 'textstelle' ? m.text : m.titel}${m.notiz ? ` (${m.notiz})` : ''}`).join('\n')}\n`;
   return s;
 }
+/* ---------- Markiert: neu erklären lassen ----------
+ * Baut aus den gefilterten Markierungen einen fertigen Auftrag an Claude (Markdown). Caio kopiert, speichert oder teilt ihn.
+ * Die Antwort kommt als Glossar-Eintrag im gleichen Format zurück und kann den bestehenden ersetzen (gleiche id). */
+const MK_AUFTRAEGE = {
+  zusammenfassung: { name: '📝 Zusammenfassung', text: 'Fasse die markierten Inhalte zu einer kompakten Lernzusammenfassung zusammen. Gliedere nach Lernfeld, das Wichtigste (★★★) zuerst. Zeige Zusammenhänge zwischen den Einträgen.' },
+  tiefer: { name: '🔬 Tiefer erklären', text: 'Erkläre jeden markierten Inhalt tiefer und von Grund auf: Was passiert im Inneren, warum ist es so gebaut, was sind typische Missverständnisse. Knüpfe an Bekanntes an und zeige den Bezug zur Robotik.' },
+  lernideen: { name: '🎲 Neue Lernideen', text: 'Entwickle neue Wege, die markierten Inhalte zu lernen: Lernkarten, Quizfragen mit Erklärung, eine interaktive Anschauung (was man antippt, was man sieht), eine Eselsbrücke und eine Analogie vom Kleinen (im Rechner) zum Großen (im verteilten System).' },
+  austausch: { name: '🔁 Bessere Fassung zum Austauschen', text: 'Schreibe für jeden markierten Glossar-Eintrag eine bessere Fassung. Behalte die id bei, damit die neue Fassung die alte ersetzen kann. Liefere sie als JSON im Glossar-Format der Lern-App (Felder wort, art, feld, ebene, name, kurz, warum, vorstellen, regeln, aufbau, beispiel, fallstricke, robotik, analogie, verwandt), dazu je Eintrag einen Satz, was besser ist.' },
+};
+const mkErklaerWahl = { auftrag: 'zusammenfassung', wunsch: '' };
+function mkGlossarMd(b) {
+  const z = [];
+  if (b.name) z.push(`*${b.name}*`);
+  if (b.kurz) z.push(b.kurz);
+  if (b.warum) z.push(`Wozu: ${b.warum}`);
+  if (b.vorstellen) z.push(`Vorstellen: ${b.vorstellen}`);
+  if ((b.regeln || []).length) z.push('Kernregeln:\n' + b.regeln.map(r => `- ${r}`).join('\n'));
+  if (b.beispiel && b.beispiel.code) z.push('```\n' + b.beispiel.code + '\n```');
+  if ((b.analogie || []).length) z.push('Im Kleinen wie im Großen: ' + b.analogie.join(' '));
+  return z.join('\n\n');
+}
+async function mkErklaeren(nav, filter, wireFilter, liste, leer) {
+  if (!liste.length) { h(nav + filter + leer); wireFilter(); return; }
+  const blocks = await Promise.all(liste.map(async m => ({ m, b: await mkBlock(m), g: mkGlossarEintrag(m) })));
+  const text = () => {
+    const a = MK_AUFTRAEGE[mkErklaerWahl.auftrag];
+    const felderTxt = [...new Set(blocks.map(({ m }) => (mkFeld(m) || {}).name || mkModulName(m.modul).replace(/^\S+ /, '')))].join(', ');
+    let s = `---\ntyp: auftrag-claude\nquelle: RoboLernen Markierungen\nexportiert: ${today()}\nauftrag: ${mkErklaerWahl.auftrag}\nanzahl: ${blocks.length}\n---\n\n`;
+    s += `# Auftrag: ${a.name.replace(/^\S+ /, '')}\n\n${a.text}\n\n`;
+    if (mkErklaerWahl.wunsch.trim()) s += `Mein Wunsch dazu: ${mkErklaerWahl.wunsch.trim()}\n\n`;
+    s += `Lernfelder: ${felderTxt}\n\nRegeln für die Antwort: Deutsch, kurze klare Sätze, visuell denken (was würde man zeichnen oder antippen?), Bezug zur Robotik, zu jeder Abkürzung wofür sie steht.\n\n# Markierte Inhalte\n\n`;
+    for (const { m, b, g } of blocks) {
+      s += `## ${Markieren.STERNE(m.stufe)} ${g ? `${g.wort} (Glossar, id \`${g.id}\`)` : `${Markieren.ARTEN[m.art] || ''}: ${m.titel || ''}`}\n\n`;
+      s += (g ? mkGlossarMd(g) : b.md) + '\n\n';
+      if (m.notiz) s += `Meine Notiz: ${m.notiz}\n\n`;
+    }
+    return s;
+  };
+  h(nav + filter + `<div class="card"><h3>🧠 Neu erklären lassen</h3>
+      <p class="muted small">${blocks.length} Markierungen im Filter oben. Wähle, was daraus werden soll. Die App baut einen fertigen Auftrag mit allen Inhalten. Kopieren und in Claude einfügen, teilen oder nach <span class="mono">S:\\AI_Workspace\\_eingang</span> speichern.</p>
+      <div class="label">Was soll entstehen?</div>
+      <div class="kp-arten mk-auftraege">${Object.entries(MK_AUFTRAEGE).map(([k, a]) => `<button type="button" data-auftrag="${k}" class="${k === mkErklaerWahl.auftrag ? 'on' : ''}">${esc(a.name)}</button>`).join('')}</div>
+      <p class="small" id="mk-auftrag-text">${esc(MK_AUFTRAEGE[mkErklaerWahl.auftrag].text)}</p>
+      <textarea id="mk-wunsch" placeholder="Eigener Wunsch (optional), z. B. „mit Vergleich zu UART“">${esc(mkErklaerWahl.wunsch)}</textarea>
+      <div class="row"><button class="btn primary" id="mk-e-copy">Auftrag kopieren</button><button class="btn" id="mk-e-md">Als Markdown speichern</button></div>
+      ${navigator.share ? '<button class="btn" id="mk-e-share" style="margin-top:10px">Teilen …</button>' : ''}<p class="small" id="mk-e-msg"></p>
+      <p class="muted small">Die bessere Fassung kommt mit derselben id zurück und ersetzt beim nächsten Update den alten Eintrag.</p></div>
+    <details class="card"><summary class="small">Vorschau des Auftrags</summary><pre class="mk-vorschau"><code id="mk-e-vorschau"></code></pre></details>`);
+  wireFilter();
+  const vorschau = () => { document.getElementById('mk-e-vorschau').textContent = text(); };
+  vorschau();
+  $view.querySelectorAll('[data-auftrag]').forEach(b => b.onclick = () => {
+    mkErklaerWahl.auftrag = b.dataset.auftrag;
+    $view.querySelectorAll('[data-auftrag]').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('mk-auftrag-text').textContent = MK_AUFTRAEGE[mkErklaerWahl.auftrag].text;
+    vorschau();
+  });
+  document.getElementById('mk-wunsch').oninput = e => { mkErklaerWahl.wunsch = e.target.value; vorschau(); };
+  const msg = t => { document.getElementById('mk-e-msg').textContent = t; };
+  const name = () => `${today()}-auftrag-${mkErklaerWahl.auftrag}.md`;
+  document.getElementById('mk-e-copy').onclick = async () => { try { await navigator.clipboard.writeText(text()); msg('Kopiert. Jetzt in Claude einfügen.'); } catch { msg('Kopieren nicht erlaubt, bitte Datei speichern.'); } };
+  document.getElementById('mk-e-md').onclick = () => Markieren.datei(name(), text(), 'text/markdown');
+  const sh = document.getElementById('mk-e-share');
+  if (sh) sh.onclick = async () => { try { await navigator.share({ title: MK_AUFTRAEGE[mkErklaerWahl.auftrag].name, text: text() }); } catch (e) { if (e.name !== 'AbortError') msg('Teilen hat nicht geklappt.'); } };
+}
+
 async function viewMarkiert(tab = 'liste', modus) {
   setHeader('⭐ Markiert', '#/');
   if (typeof Markieren === 'undefined') { h('<p class="muted">Markieren ist nicht geladen.</p>'); return; }
   const alle = Markieren.liste();
-  const nav = `<div class="tabs">${[['liste', 'Liste'], ['zusammenfassung', 'Zusammenfassung'], ['ueben', 'Üben']].map(([k, l]) =>
+  const nav = `<div class="tabs">${[['liste', 'Liste'], ['zusammenfassung', 'Zusammenfassung'], ['ueben', 'Üben'], ['erklaeren', '🧠 Neu erklären']].map(([k, l]) =>
     `<button class="tab ${k === tab ? 'on' : ''}" data-go="#/markiert/${k}">${l}</button>`).join('')}</div>`;
   const module = [...new Set(alle.map(m => m.modul))].filter(Boolean);
   const opt = (wert, aktiv, text) => `<option value="${esc(wert)}" ${String(wert) === String(aktiv) ? 'selected' : ''}>${esc(text)}</option>`;
+  const felder = [...new Map(alle.map(mkFeld).filter(Boolean).map(f => [f.id, f])).values()];
+  if (mkFilter.feld && !felder.some(f => f.id === mkFilter.feld)) mkFilter.feld = '';
   const filter = `<div class="mk-filter">
+      ${felder.length ? `<select id="f-feld">${opt('', mkFilter.feld, 'Alle Lernfelder')}${felder.map(f => opt(f.id, mkFilter.feld, `${f.icon} ${f.name}`)).join('')}</select>` : ''}
       <select id="f-modul">${opt('', mkFilter.modul, 'Alle Module')}${module.map(id => opt(id, mkFilter.modul, mkModulName(id))).join('')}</select>
       <select id="f-stufe">${[0, 1, 2, 3].map(n => opt(n, mkFilter.stufe, n ? `ab ${Markieren.STERNE(n)}` : 'Alle Stufen')).join('')}</select>
       <select id="f-samml">${opt('', mkFilter.sammlung, 'Alle Sammlungen')}${Markieren.sammlungen().map(x => opt(x, mkFilter.sammlung, x)).join('')}</select>
@@ -706,10 +779,13 @@ async function viewMarkiert(tab = 'liste', modus) {
     </div>`;
   const wireFilter = () => {
     const set = (id, k, num) => { const el = document.getElementById(id); if (el) el.onchange = () => { mkFilter[k] = num ? +el.value : el.value; route(); }; };
-    set('f-modul', 'modul'); set('f-stufe', 'stufe', true); set('f-samml', 'sammlung'); set('f-ziel', 'ziel');
+    set('f-feld', 'feld'); set('f-modul', 'modul'); set('f-stufe', 'stufe', true); set('f-samml', 'sammlung'); set('f-ziel', 'ziel');
   };
   const leer = `<div class="card"><h3>Noch nichts markiert</h3><p class="muted small">Tippe auf das ☆ oben rechts an einer Lernkarte, Quizfrage, einem Spicklisten-Eintrag, Leitfaden-Abschnitt oder im Fenster einer Formel. Jedes Antippen erhöht die Stufe: ★ wichtig, ★★ sehr wichtig, ★★★ Kern. Für einen einzelnen Satz: Text lange drücken und auswählen, dann unten rechts ⭐ tippen.</p></div>`;
   const liste = mkGefiltert();
+  const erklaerKnopf = n => (n ? `<button class="btn mk-erkl-knopf" data-go="#/markiert/erklaeren">🧠 Diese ${n} neu erklären lassen</button>` : '');
+
+  if (tab === 'erklaeren') { await mkErklaeren(nav, filter, wireFilter, liste, leer); return; }
 
   if (tab === 'zusammenfassung') {
     const teil = liste.filter(m => (m.ziele || {}).zusammenfassung);
@@ -725,7 +801,7 @@ async function viewMarkiert(tab = 'liste', modus) {
     }
     h(nav + filter + (blocks.length ? `<div class="card"><h3>Zusammenfassung</h3><p class="muted small">${blocks.length} markierte Stellen, ★★★ zuerst. Speichern zum Beispiel nach <span class="mono">S:\\AI_Workspace\\_eingang</span>.</p>
         <div class="row"><button class="btn primary" id="mk-md">Als Markdown speichern</button><button class="btn" id="mk-copy">Text kopieren</button></div>
-        ${navigator.share ? '<button class="btn" id="mk-share" style="margin-top:10px">Teilen …</button>' : ''}<p class="small" id="mk-msg"></p></div>` + inhalt : leer));
+        ${navigator.share ? '<button class="btn" id="mk-share" style="margin-top:10px">Teilen …</button>' : ''}<p class="small" id="mk-msg"></p></div>` + inhalt + erklaerKnopf(blocks.length) : leer));
     wireFilter();
     if (!blocks.length) return;
     const text = mkMarkdown(blocks), name = `${today()}-robolernen-markierungen.md`;
@@ -764,7 +840,7 @@ async function viewMarkiert(tab = 'liste', modus) {
   // Liste
   const zeile = m => `<div class="card mk-item mk-s${m.stufe}">
       <div class="kp-meta small"><span class="mk-st s${m.stufe}">${Markieren.STERNE(m.stufe)} ${esc(Markieren.STUFEN[m.stufe])}</span><span class="muted">${esc(m.geaendert || m.erstellt || '')}</span></div>
-      <div class="muted small">${esc(Markieren.ARTEN[m.art] || '')} · ${esc(mkModulName(m.modul))}</div>
+      <div class="muted small">${esc(Markieren.ARTEN[m.art] || '')} · ${mkFeld(m) ? esc(`${mkFeld(m).icon} ${mkFeld(m).name}`) : esc(mkModulName(m.modul))}</div>
       <div>${m.art === 'textstelle' ? `„${esc(Markieren.kurz(m.text, 220))}“ <span class="muted small">in ${esc(m.titel)}</span>` : `<b>${esc(Markieren.kurz(m.titel, 160))}</b>`}</div>
       ${m.notiz ? `<div class="mk-notiz">${esc(m.notiz)}</div>` : ''}
       <div class="mk-tags small">${(m.sammlungen || []).map(x => `<span class="badge">${esc(x)}</span>`).join('')}${Object.entries(m.ziele || {}).filter(([, v]) => v).map(([k]) => `<span class="badge mk-zb">${esc(Markieren.ZIELE[k])}</span>`).join('')}</div>
@@ -773,7 +849,7 @@ async function viewMarkiert(tab = 'liste', modus) {
   h(nav + `<div class="card"><h3>Wie oft in der Runde?</h3>
       <p class="muted small">Anteil Markiertes in jeder Runde: <b id="mk-ant">${anteil} %</b> (${Math.round(SESSION_SIZE * anteil / 100)} von ${SESSION_SIZE}). Dazu kommt Markiertes nach einer richtigen Antwort früher wieder: ★ nach 70 %, ★★ nach 50 %, ★★★ nach 35 % der üblichen Zeit.</p>
       <input type="range" id="mk-regler" min="0" max="60" step="10" value="${anteil}" class="mk-regler"></div>` + filter +
-    `<h2>${liste.length} von ${alle.length} Markierungen</h2>` + (liste.length ? liste.map(zeile).join('') : alle.length ? '<p class="muted">Nichts passt zum Filter.</p>' : leer));
+    `<h2>${liste.length} von ${alle.length} Markierungen</h2>` + (liste.length ? liste.map(zeile).join('') + erklaerKnopf(liste.length) : alle.length ? '<p class="muted">Nichts passt zum Filter.</p>' : leer));
   wireFilter();
   const r = document.getElementById('mk-regler');
   r.oninput = () => { document.getElementById('mk-ant').textContent = `${r.value} %`; };
@@ -801,7 +877,7 @@ async function route() {
     else if (parts[0] === 'hilfreich' && typeof Hilfreich !== 'undefined') Hilfreich.ansicht($view, setHeader);
     else if (parts[0] === 'markiert') await viewMarkiert(parts[1], parts[2]);
     else if (parts[0] === 'woche' && typeof Wochenplan !== 'undefined') await Wochenplan.ansicht($view, setHeader, parts[1]);
-    else if (parts[0] === 'glossar' && typeof Glossar !== 'undefined') Glossar.ansicht($view, setHeader, parts[1]);
+    else if (parts[0] === 'glossar' && typeof Glossar !== 'undefined') Glossar.ansicht($view, setHeader, parts[1], parts[2]);
     else if (parts[0] === 'labor' && typeof Labor !== 'undefined') {
       await Labor.ansicht($view, setHeader, parts[1], parts[2]);
       if (parts[1] && !parts[2] && typeof Quest !== 'undefined') await Quest.einstieg($view, parts[1]);
