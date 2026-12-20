@@ -2,9 +2,9 @@
  * Gerüst (HTML, JS, CSS, Icons): zuerst aus dem Speicher, im Hintergrund nach Neuem schauen.
  * Module (content/*.json): zuerst online holen, damit neue Module sofort erscheinen; offline aus dem Speicher.
  * Bei Änderungen am Gerüst CACHE hochzählen, dazu ?v= in index.html und APP_STAND in app.js. */
-const CACHE = 'robolernen-v30';
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'kommentare.js', 'markieren.js', 'hilfreich.js', 'formeln.js', 'gesetze.js', 'formelsatz.js', 'glossar.js', 'lexikon.js', 'wochenplan.js', 'dgl.js', 'labor.js', 'quest.js', 'anschauung.js', 'baum.js', 'term.js', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'content/topics.json', 'content/terminal/szenarien.json', 'content/formeln.json', 'content/gesetze.json', 'content/begriffe.json', 'content/begriffe-daten.json', 'content/wochenplan.json', 'content/labor.json', 'content/quest.json'];
+const CACHE = 'robolernen-v31';
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'kommentare.js', 'markieren.js', 'hilfreich.js', 'formeln.js', 'gesetze.js', 'formelsatz.js', 'glossar.js', 'lexikon.js', 'wochenplan.js', 'dgl.js', 'labor.js', 'quest.js', 'hardware-raum.js', 'anschauung.js', 'baum.js', 'term.js', 'manifest.webmanifest',
+  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'content/topics.json', 'content/terminal/szenarien.json', 'content/formeln.json', 'content/gesetze.json', 'content/begriffe.json', 'content/begriffe-daten.json', 'content/wochenplan.json', 'content/labor.json', 'content/quest.json', 'content/rechner.json'];
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

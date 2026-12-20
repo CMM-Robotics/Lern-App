@@ -1,0 +1,3399 @@
+{
+ "hinweis": "Hardware-Raum (hardware-raum.js). teile: Bauteile und Konzepte mit Fachblatt. schema.kinder legt die Box-Lage im Raster fest (x, y, w, h). ansicht pyramide/vergleich für Speicherhierarchie und CPU-Varianten. links: braucht, fuehrt-zu, siehe (Gegenrichtung ergänzt die Engine). module: ids aus topics.json.",
+ "entwurf": true,
+ "stand": "2026-12-20",
+ "start": "rechner",
+ "intro": "Rechneraufbau Schicht für Schicht: Tippe ein Bauteil an, um sein Fachblatt zu öffnen. ⤵ heißt, du kannst hineingehen, vom Rechner über die CPU und den Kern bis zum Transistor.",
+ "arten": {
+  "system": {
+   "name": "Ganzes System",
+   "farbe": "#94a3b8"
+  },
+  "rechnen": {
+   "name": "Rechnen",
+   "farbe": "#f472b6"
+  },
+  "steuern": {
+   "name": "Steuern",
+   "farbe": "#c084fc"
+  },
+  "speicher": {
+   "name": "Speichern",
+   "farbe": "#4ade80"
+  },
+  "verbindung": {
+   "name": "Verbinden",
+   "farbe": "#fb923c"
+  },
+  "grundlage": {
+   "name": "Digitaltechnik",
+   "farbe": "#fbbf24"
+  },
+  "konzept": {
+   "name": "Konzept und Software",
+   "farbe": "#38bdf8"
+  }
+ },
+ "quer": [
+  "speicherhierarchie",
+  "cpu-varianten",
+  "thread",
+  "befehlszyklus",
+  "isa",
+  "von-neumann",
+  "cisc-risc"
+ ],
+ "wege": [
+  {
+   "id": "klein-gross",
+   "titel": "Vom Transistor zum ROS-2-Knoten",
+   "icon": "🪜",
+   "text": "Jede Stufe baut auf der vorigen auf. Von oben nach unten gelesen siehst du, wie aus Schaltern ein Roboterprogramm wird.",
+   "schritte": [
+    {
+     "id": "transistor",
+     "weiter": "Wenige Transistoren zusammen ergeben ein Gatter."
+    },
+    {
+     "id": "gatter",
+     "weiter": "Gatter, geschickt verbunden, addieren Bits."
+    },
+    {
+     "id": "addierer",
+     "weiter": "Addierer, Logik und Schieber nebeneinander bilden die ALU."
+    },
+    {
+     "id": "alu",
+     "weiter": "Die ALU rechnet nur mit Werten aus Registern."
+    },
+    {
+     "id": "register",
+     "weiter": "Register, ALU, Steuerwerk und Caches ergeben einen Kern."
+    },
+    {
+     "id": "kern",
+     "weiter": "Mehrere Kerne mit gemeinsamem L3 und Speichercontroller ergeben die CPU."
+    },
+    {
+     "id": "cpu",
+     "weiter": "CPU, GPU, Speicher und Schnittstellen auf einer Platine ergeben den Rechner."
+    },
+    {
+     "id": "rechner",
+     "weiter": "Firmware lädt das Betriebssystem, es verwaltet die ganze Hardware."
+    },
+    {
+     "id": "betriebssystem",
+     "weiter": "Der Scheduler verteilt Threads auf die Kerne."
+    },
+    {
+     "id": "thread",
+     "weiter": "Ein Executor führt die Callbacks deines Knotens in Threads aus."
+    },
+    {
+     "id": "ros-knoten"
+    }
+   ]
+  },
+  {
+   "id": "code-weg",
+   "titel": "Eine Zeile Python auf ihrem Weg",
+   "icon": "🐍",
+   "text": "Was passiert, wenn `x = a + b` ausgeführt wird? Von deinem Code bis zum Rechenwerk und zurück.",
+   "knoepfe": [
+    "⬇ Vom Code zur Hardware",
+    "⬆ Von der Hardware zum Code"
+   ],
+   "schritte": [
+    {
+     "id": "interpreter",
+     "weiter": "Der Interpreter ist selbst Maschinencode in der Sprache der CPU."
+    },
+    {
+     "id": "isa",
+     "weiter": "Programm und Daten liegen im Arbeitsspeicher."
+    },
+    {
+     "id": "ram",
+     "weiter": "Gebrauchtes wandert in Cache-Zeilen nach oben."
+    },
+    {
+     "id": "l1",
+     "weiter": "Das Steuerwerk holt den Befehl aus L1i und entschlüsselt ihn."
+    },
+    {
+     "id": "steuerwerk",
+     "weiter": "Die Werte von a und b werden in Register geladen."
+    },
+    {
+     "id": "register",
+     "weiter": "Die ALU addiert die beiden Register."
+    },
+    {
+     "id": "alu",
+     "weiter": "Ihr Addierer rechnet Bit für Bit mit Übertrag."
+    },
+    {
+     "id": "addierer"
+    }
+   ]
+  }
+ ],
+ "teile": [
+  {
+   "id": "rechner",
+   "titel": "Roboter-Rechner",
+   "icon": "🖥️",
+   "art": "system",
+   "unter": "z. B. Raspberry Pi 5",
+   "kurz": "Der Rechner auf dem Roboter, als Ganzes. Tippe ein Bauteil an, um sein Fachblatt zu sehen, oder geh mit ⤵ eine Schicht tiefer.",
+   "was": "Ein Rechner ist eine Maschine, die **Befehle** aus dem Speicher holt und damit **Daten** verarbeitet. Auf einem Roboter ist das meist ein Einplatinenrechner wie der **Raspberry Pi 5** oder ein **Jetson** von NVIDIA. Fast alles Wichtige sitzt dort auf einem einzigen Chip, dem **SoC** (System on Chip): CPU, GPU, Speichercontroller und Teile der Ein- und Ausgabe.\n\nUm diesen Chip herum liegen auf der Platine: Arbeitsspeicher, Massenspeicher (SD-Karte oder SSD), ein Chip für die Anschlüsse, Stromversorgung und Taktgeber.",
+   "warum": "Jedes Teil löst genau ein Problem:\n- **Rechnen** muss schnell sein → CPU (vielseitig) und GPU (viel parallel).\n- **Merken** muss billig und groß sein → Arbeitsspeicher und Massenspeicher.\n- **Reden mit der Außenwelt** braucht feste Regeln → Busse, Controller, Schnittstellen.\n- Alles muss im **Gleichschritt** laufen → Takt.\n\nDass alles auf einem SoC sitzt, spart Platz, Strom und Wege. Genau das braucht ein Roboter mit Akku.",
+   "wie": "1. Strom an: Die Firmware startet und lädt das Betriebssystem vom Massenspeicher in den Arbeitsspeicher.\n2. Die CPU holt Befehle aus dem Arbeitsspeicher, rechnet und schreibt Ergebnisse zurück.\n3. Über die Busse kommen Sensordaten herein (Kamera, Lidar, IMU) und gehen Befehle hinaus (an den Mikrocontroller für die Motoren).\n4. Die GPU übernimmt große, gleichförmige Rechenarbeit wie Bildverarbeitung.",
+   "kennzahlen": [
+    [
+     "Beispiel",
+     "Raspberry Pi 5, SoC Broadcom BCM2712"
+    ],
+    [
+     "CPU",
+     "4 Kerne ARM Cortex-A76, bis 2,4 GHz"
+    ],
+    [
+     "GPU",
+     "VideoCore VII"
+    ],
+    [
+     "RAM",
+     "2 bis 16 GB LPDDR4X"
+    ],
+    [
+     "Strom",
+     "5 V, bis 5 A über USB-C"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "SoC",
+     "steht": "System on Chip",
+     "text": "CPU, GPU und Controller auf einem Chip. Gegenstück: PC mit getrennten Chips auf dem Mainboard."
+    },
+    {
+     "wort": "SBC",
+     "steht": "Single Board Computer",
+     "text": "Einplatinenrechner: ein ganzer Rechner auf einer Platine, z. B. Raspberry Pi."
+    },
+    {
+     "wort": "Hardware / Software",
+     "text": "Hardware ist das, was man anfassen kann. Software sind die Befehle und Daten, die darauf laufen. Die **Befehlssatzarchitektur** ist der Vertrag dazwischen."
+    }
+   ],
+   "software": "Auf dem Rechner laufen Linux, deine Python-Skripte und ROS 2. Mit `lscpu` siehst du die CPU, mit `free -h` den Arbeitsspeicher, mit `lsblk` die Massenspeicher, mit `htop` die Last je Kern.",
+   "robotik": "🤖 Der Rechner ist das **Gehirn** des Roboters: Er plant, navigiert und erkennt Bilder. Die harte Echtzeit (Motorregelung im Millisekundentakt) gibt er meist an einen **Mikrocontroller** ab.",
+   "links": {
+    "siehe": [
+     "soc",
+     "cpu-varianten",
+     "speicherhierarchie"
+    ]
+   },
+   "module": [
+    "hardware",
+    "raspberrypi",
+    "linux"
+   ],
+   "schema": {
+    "spalten": 4,
+    "rahmen": "Platine mit SoC (z. B. Raspberry Pi 5)",
+    "text": "Jede Farbe ist eine Aufgabe: rechnen, steuern, speichern, verbinden. ⤵ heißt: Hier geht es tiefer hinein.",
+    "kinder": [
+     {
+      "id": "cpu",
+      "x": 1,
+      "y": 1,
+      "w": 2,
+      "h": 2
+     },
+     {
+      "id": "gpu",
+      "x": 3,
+      "y": 1
+     },
+     {
+      "id": "ram",
+      "x": 4,
+      "y": 1
+     },
+     {
+      "id": "takt",
+      "x": 3,
+      "y": 2
+     },
+     {
+      "id": "massenspeicher",
+      "x": 4,
+      "y": 2
+     },
+     {
+      "id": "bus",
+      "x": 1,
+      "y": 3,
+      "w": 4
+     },
+     {
+      "id": "io-controller",
+      "x": 1,
+      "y": 4,
+      "w": 2
+     },
+     {
+      "id": "schnittstellen",
+      "x": 3,
+      "y": 4,
+      "w": 2
+     },
+     {
+      "id": "strom",
+      "x": 1,
+      "y": 5,
+      "w": 2
+     },
+     {
+      "id": "firmware",
+      "x": 3,
+      "y": 5,
+      "w": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "soc",
+   "titel": "SoC",
+   "icon": "🔲",
+   "art": "system",
+   "unter": "System on Chip",
+   "kurz": "Ein Chip, auf dem CPU, GPU, Speichercontroller und Teile der Ein- und Ausgabe zusammen sitzen.",
+   "was": "Früher waren CPU, Grafik und Controller getrennte Chips auf dem Mainboard. Im **SoC** sind sie Bereiche auf **einem** Stück Silizium. Handys, Raspberry Pi, Jetson und Apple-Rechner arbeiten so.",
+   "warum": "Kurze Wege auf dem Chip sind schneller und brauchen weniger Strom als Leitungen über die Platine. Für Akku-Geräte wie Roboter ist das entscheidend. Nachteil: Man kann einzelne Teile nicht tauschen.",
+   "vorstellen": "Ein Bürogebäude statt mehrerer Häuser: Alle Abteilungen sind unter einem Dach, die Flure sind kurz.",
+   "kennzahlen": [
+    [
+     "Raspberry Pi 5",
+     "BCM2712: 4 × Cortex-A76, VideoCore VII"
+    ],
+    [
+     "Jetson Orin Nano",
+     "6 × Cortex-A78AE, Ampere-GPU mit 1024 CUDA-Kernen"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "Die",
+     "text": "Das einzelne Stück Silizium im Gehäuse eines Chips."
+    },
+    {
+     "wort": "IP-Block",
+     "text": "Fertig entworfener Baustein (z. B. ein ARM-Kern), den der Chiphersteller einkauft und auf seinen SoC setzt."
+    }
+   ],
+   "robotik": "🤖 Ob ein Roboter Bilder mit KI auswerten kann, hängt oft daran, was im SoC steckt: Ein Jetson hat eine starke GPU dafür, ein Raspberry Pi nicht.",
+   "links": {
+    "siehe": [
+     "rechner",
+     "cpu",
+     "gpu"
+    ]
+   }
+  },
+  {
+   "id": "cpu",
+   "titel": "CPU",
+   "icon": "🧠",
+   "art": "rechnen",
+   "unter": "Hauptprozessor",
+   "kurz": "Die **CPU** führt die Befehle deiner Programme aus, einen nach dem anderen, aber sehr schnell und auf mehreren Kernen gleichzeitig.",
+   "was": "**CPU** steht für Central Processing Unit. Sie besteht heute aus mehreren **Kernen**. Jeder Kern ist ein vollständiger Prozessor: Er holt Befehle, entschlüsselt sie und rechnet. Dazu kommen gemeinsame Teile: ein großer **L3-Cache**, ein Verbindungsnetz zwischen den Kernen und der **Speichercontroller** zum Arbeitsspeicher.",
+   "warum": "Ein einzelner Kern lässt sich kaum noch schneller takten, weil er sonst zu heiß wird. Darum baut man **mehrere Kerne** nebeneinander. Programme müssen dafür ihre Arbeit auf **Threads** aufteilen, sonst nutzen sie nur einen Kern.\n\nDie **Caches** gibt es, weil der Arbeitsspeicher viel langsamer ist als die Kerne. Ohne sie würde die CPU die meiste Zeit warten.",
+   "wie": "Jeder Kern wiederholt den **Befehlszyklus**: holen, entschlüsseln, ausführen, zurückschreiben. Moderne Kerne tun das überlappend (Pipeline) und für mehrere Befehle zugleich. Das Betriebssystem verteilt die Threads aller Programme auf die Kerne.",
+   "vorstellen": "Eine Küche mit vier Köchen (Kerne). Jeder hat ein kleines Brett mit Zutaten direkt vor sich (L1-Cache), eine Ablage neben sich (L2), alle teilen sich einen großen Kühlschrank in der Küche (L3). Das Lager im Keller ist der Arbeitsspeicher.",
+   "kennzahlen": [
+    [
+     "Kerne (Pi 5)",
+     "4"
+    ],
+    [
+     "Takt",
+     "bis 2,4 GHz = 2,4 Milliarden Takte pro Sekunde"
+    ],
+    [
+     "L3-Cache",
+     "2 MB, gemeinsam"
+    ],
+    [
+     "Befehlssatz",
+     "ARMv8.2-A (AArch64)"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "CPU",
+     "steht": "Central Processing Unit",
+     "text": "Zentrale Recheneinheit, Hauptprozessor."
+    },
+    {
+     "wort": "Kern",
+     "steht": "engl. core",
+     "text": "Ein vollständiger Prozessor innerhalb der CPU."
+    },
+    {
+     "wort": "GHz",
+     "steht": "Gigahertz",
+     "text": "Milliarden Takte pro Sekunde. Mehr Takt heißt nicht automatisch schneller: Es zählt auch, wie viele Befehle pro Takt fertig werden (IPC)."
+    },
+    {
+     "wort": "IPC",
+     "steht": "Instructions per Cycle",
+     "text": "Befehle pro Takt. Moderne Kerne schaffen mehrere."
+    },
+    {
+     "wort": "lscpu",
+     "text": "Linux-Befehl, der Kerne, Caches und Befehlssatz der CPU anzeigt."
+    }
+   ],
+   "software": "Jeder Thread, den du in Python startest (`threading.Thread`), und jeder ROS-2-Knoten läuft am Ende auf einem Kern dieser CPU. `htop` zeigt dir je Kern einen Balken.",
+   "robotik": "🤖 Auf dem Roboter rechnet die CPU Navigation (Nav2), Lokalisierung, Pfadplanung und die ROS-2-Kommunikation. Ist sie voll ausgelastet, kommen Nachrichten zu spät, und der Roboter reagiert träge.",
+   "links": {
+    "fuehrt-zu": [
+     "thread"
+    ],
+    "siehe": [
+     "cpu-varianten",
+     "speicherhierarchie",
+     "gpu"
+    ]
+   },
+   "module": [
+    "hardware",
+    "raspberrypi"
+   ],
+   "schema": {
+    "spalten": 4,
+    "rahmen": "CPU mit 4 Kernen (z. B. Cortex-A76)",
+    "text": "Ein Kern ist im Detail aufgeklappt, die anderen drei sind gleich gebaut.",
+    "kinder": [
+     {
+      "id": "kern",
+      "x": 1,
+      "y": 1,
+      "w": 2,
+      "h": 2
+     },
+     {
+      "id": "kern-weitere",
+      "x": 3,
+      "y": 1,
+      "w": 2,
+      "h": 2
+     },
+     {
+      "id": "l3",
+      "x": 1,
+      "y": 3,
+      "w": 4
+     },
+     {
+      "id": "interconnect",
+      "x": 1,
+      "y": 4,
+      "w": 2
+     },
+     {
+      "id": "speichercontroller",
+      "x": 3,
+      "y": 4,
+      "w": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "gpu",
+   "titel": "GPU",
+   "icon": "🎮",
+   "art": "rechnen",
+   "unter": "Grafikprozessor",
+   "kurz": "Tausende einfache Rechenwerke, die alle **dasselbe** mit vielen Daten gleichzeitig tun: Pixel, Matrizen, neuronale Netze.",
+   "was": "**GPU** steht für Graphics Processing Unit. Sie wurde für Grafik gebaut: Jeder Pixel wird gleich berechnet, nur mit anderen Daten. Statt weniger kluger Kerne hat sie **sehr viele einfache** Kerne, die im Gleichschritt arbeiten.",
+   "warum": "Bilder und neuronale Netze bestehen aus riesigen Mengen gleichförmiger Rechnungen (Matrix mal Vektor). Eine CPU würde sie nacheinander abarbeiten, eine GPU erledigt Tausende auf einmal. Dafür ist die GPU schlecht bei verzweigtem Code mit vielen `if`.",
+   "wie": "Die CPU schickt der GPU ein kleines Programm (**Kernel**) und die Daten. Die GPU startet es in vielen Threads gleichzeitig, jeder rechnet ein Stück, z. B. einen Pixel. Bei NVIDIA laufen immer 32 Threads im Gleichschritt (**Warp**).",
+   "vorstellen": "CPU = vier Sterneköche, die jedes Gericht können. GPU = tausend Helfer, die alle gleichzeitig Kartoffeln schälen.",
+   "kennzahlen": [
+    [
+     "Raspberry Pi 5",
+     "VideoCore VII: vor allem Grafik und Video"
+    ],
+    [
+     "Jetson Orin Nano",
+     "1024 CUDA-Kerne, 32 Tensor-Kerne"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "GPU",
+     "steht": "Graphics Processing Unit",
+     "text": "Grafikprozessor, heute auch für KI genutzt."
+    },
+    {
+     "wort": "CUDA",
+     "steht": "Compute Unified Device Architecture",
+     "text": "NVIDIAs Werkzeug, um eigene Rechnungen auf der GPU laufen zu lassen. Auf dem Jetson Standard."
+    },
+    {
+     "wort": "SIMT",
+     "steht": "Single Instruction, Multiple Threads",
+     "text": "Ein Befehl, viele Threads mit eigenen Daten."
+    },
+    {
+     "wort": "Tensor-Kern",
+     "text": "Spezielles Rechenwerk für Matrix-Multiplikation, das Herz von neuronalen Netzen."
+    },
+    {
+     "wort": "VRAM",
+     "steht": "Video RAM",
+     "text": "Eigener Speicher der GPU. Beim SoC teilen sich CPU und GPU oft denselben Arbeitsspeicher."
+    }
+   ],
+   "software": "PyTorch mit `model.to('cuda')` schiebt ein Netz auf die GPU. OpenCV kann Bildfilter auf der GPU rechnen. Auf dem Raspberry Pi gibt es dafür kaum Unterstützung.",
+   "robotik": "🤖 Objekterkennung mit Kamera (z. B. YOLO), Tiefenschätzung oder Punktwolken vom Lidar: Das ist GPU-Arbeit. Darum nimmt man für KI-Roboter einen Jetson.",
+   "links": {
+    "siehe": [
+     "cpu",
+     "cpu-varianten",
+     "soc"
+    ]
+   },
+   "module": [
+    "ml"
+   ],
+   "werte": {
+    "isa": "eigene, je Hersteller (z. B. NVIDIA PTX)",
+    "kerne": "Hunderte bis Tausende einfache",
+    "besonders": "Warps, Tensor-Kerne, viel Speicherbandbreite",
+    "robotik": "Jetson: Kamera-KI, Punktwolken"
+   }
+  },
+  {
+   "id": "ram",
+   "titel": "Arbeitsspeicher",
+   "icon": "🟩",
+   "art": "speicher",
+   "unter": "RAM, DRAM",
+   "kurz": "Hier liegen alle laufenden Programme und ihre Daten. Schnell, aber **flüchtig**: Strom weg, alles weg.",
+   "was": "**RAM** steht für Random Access Memory: Jede Adresse ist gleich schnell erreichbar. Gebaut ist er als **DRAM**: Jedes Bit ist ein winziger Kondensator mit einem Transistor als Schalter. Geladen = 1, leer = 0.",
+   "warum": "DRAM ist **dicht und billig**: nur ein Transistor und ein Kondensator je Bit. So passen viele Gigabyte auf einen Chip. Der Preis: Die Kondensatoren verlieren ihre Ladung und müssen alle paar Millisekunden **aufgefrischt** werden (Refresh), und ein Zugriff dauert rund 100 Nanosekunden, für die CPU eine Ewigkeit.",
+   "wie": "Der **Speichercontroller** in der CPU wählt Bank, Zeile und Spalte und holt immer gleich einen ganzen Block (eine **Cache-Zeile**, 64 Byte). Darum ist es schnell, Daten der Reihe nach zu lesen, und langsam, kreuz und quer zu springen.",
+   "vorstellen": "Ein großes Lager im Keller. Alles passt hinein, aber jeder Gang dorthin dauert.",
+   "kennzahlen": [
+    [
+     "Größe (Pi 5)",
+     "2, 4, 8 oder 16 GB"
+    ],
+    [
+     "Typ",
+     "LPDDR4X (LP = Low Power)"
+    ],
+    [
+     "Zugriffszeit",
+     "≈ 100 ns"
+    ],
+    [
+     "Flüchtig",
+     "ja"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "RAM",
+     "steht": "Random Access Memory",
+     "text": "Speicher mit wahlfreiem Zugriff."
+    },
+    {
+     "wort": "DRAM",
+     "steht": "Dynamic RAM",
+     "text": "Dynamisch, weil er ständig aufgefrischt werden muss. Gegenstück SRAM (statisch) im Cache."
+    },
+    {
+     "wort": "DDR",
+     "steht": "Double Data Rate",
+     "text": "Überträgt bei steigender und fallender Taktflanke, also doppelt pro Takt."
+    },
+    {
+     "wort": "free -h",
+     "text": "Zeigt belegten und freien Arbeitsspeicher, -h = für Menschen lesbar (human)."
+    },
+    {
+     "wort": "OOM-Killer",
+     "steht": "Out Of Memory",
+     "text": "Wenn der RAM voll ist, beendet Linux ein Programm. Dein ROS-Knoten verschwindet dann ohne Fehlermeldung im Code."
+    }
+   ],
+   "software": "Jede Python-Liste, jedes numpy-Array, jedes Kamerabild liegt im RAM. Ein `MemoryError` heißt: Python bekommt keinen Platz mehr. Die Adressen, die dein Programm sieht, sind **virtuell**, die MMU übersetzt sie.",
+   "robotik": "🤖 Karten (Occupancy Grid), Punktwolken und Kamerabilder fressen RAM. Ein 8-GB-Pi ist für ROS 2 mit Nav2 und Kamera deutlich entspannter als 2 GB.",
+   "links": {
+    "braucht": [
+     "speichercontroller",
+     "transistor"
+    ],
+    "siehe": [
+     "speicherhierarchie",
+     "mmu",
+     "l3"
+    ]
+   },
+   "module": [
+    "hardware",
+    "raspberrypi"
+   ],
+   "pyr": {
+    "groesse": "Gigabyte",
+    "zeit": "≈ 100 ns",
+    "gefuehl": "4 Minuten"
+   }
+  },
+  {
+   "id": "massenspeicher",
+   "titel": "Massenspeicher",
+   "icon": "💾",
+   "art": "speicher",
+   "unter": "SD-Karte, SSD",
+   "kurz": "Behält Daten **ohne Strom**: Betriebssystem, Programme, Karten, Aufzeichnungen.",
+   "was": "Auf dem Raspberry Pi ist das eine **microSD-Karte** oder eine **NVMe-SSD** über PCIe. Beide speichern in **Flash**: Elektronen werden in einer isolierten Zelle eingesperrt und bleiben dort jahrelang.",
+   "warum": "Der Arbeitsspeicher vergisst alles beim Ausschalten. Irgendwo müssen Programme dauerhaft liegen. Flash ist dafür billig und robust (keine beweglichen Teile, wichtig bei Erschütterungen am Roboter).",
+   "wie": "Flash liest seitenweise (einige KB) und löscht nur ganze Blöcke. Jede Zelle hält nur eine begrenzte Zahl von Schreibvorgängen aus. Ein Controller in der SSD oder SD-Karte verteilt die Schreibvorgänge (**Wear Leveling**).",
+   "vorstellen": "Das Archiv im Nachbargebäude: Alles bleibt dort, aber wer etwas braucht, muss es erst in den Keller (RAM) holen lassen.",
+   "kennzahlen": [
+    [
+     "microSD",
+     "≈ 50 bis 100 MB/s, Zugriff ≈ 1 ms"
+    ],
+    [
+     "NVMe-SSD am Pi 5",
+     "≈ 400 bis 800 MB/s"
+    ],
+    [
+     "Flüchtig",
+     "nein"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "SSD",
+     "steht": "Solid State Drive",
+     "text": "Laufwerk ohne bewegliche Teile, mit Flash."
+    },
+    {
+     "wort": "NVMe",
+     "steht": "Non-Volatile Memory Express",
+     "text": "Protokoll, mit dem SSDs direkt über PCIe angebunden werden."
+    },
+    {
+     "wort": "lsblk",
+     "text": "Listet Laufwerke und Partitionen (list block devices)."
+    },
+    {
+     "wort": "df -h",
+     "text": "Zeigt, wie voll die Dateisysteme sind (disk free)."
+    }
+   ],
+   "software": "`open('log.txt','w')` schreibt am Ende hierher. Linux puffert Schreibvorgänge erst im RAM. Strom weg ohne Herunterfahren kann darum Dateien zerstören.",
+   "robotik": "🤖 `ros2 bag record` schreibt Sensordaten mit vielen MB pro Sekunde. Auf einer langsamen SD-Karte gehen dann Nachrichten verloren. Mit SSD ist man auf der sicheren Seite. Einen Roboter nie einfach ausstecken.",
+   "links": {
+    "siehe": [
+     "speicherhierarchie",
+     "ram",
+     "bus"
+    ]
+   },
+   "module": [
+    "raspberrypi",
+    "linux"
+   ],
+   "pyr": {
+    "groesse": "32 GB bis 2 TB",
+    "zeit": "≈ 0,1 bis 1 ms",
+    "gefuehl": "1 bis 30 Tage"
+   }
+  },
+  {
+   "id": "takt",
+   "titel": "Takt",
+   "icon": "⏱️",
+   "art": "steuern",
+   "unter": "Taktgeber, GHz",
+   "kurz": "Der Herzschlag des Chips: Bei jedem Takt machen alle Schaltungen einen Schritt.",
+   "was": "Ein **Quarz** schwingt sehr genau (z. B. 54 MHz am Pi 5). Eine **PLL** im Chip vervielfacht das auf die Taktfrequenz der CPU, z. B. 2,4 GHz. Bei jeder steigenden Flanke übernehmen alle Register ihren neuen Wert.",
+   "warum": "Digitale Schaltungen brauchen einen gemeinsamen Zeitpunkt, an dem Werte gültig sind. Sonst würde ein Teil Daten lesen, bevor ein anderer fertig gerechnet hat. Höherer Takt heißt mehr Schritte pro Sekunde, aber auch **mehr Wärme**.",
+   "wie": "Das Betriebssystem senkt den Takt bei wenig Last (spart Strom) und hebt ihn bei viel Last (**DVFS**). Wird der Chip zu heiß (Pi 5: ab etwa 80 bis 85 °C), drosselt er sich selbst (**Throttling**).",
+   "vorstellen": "Der Taktschlag beim Rudern: Alle ziehen gleichzeitig. Schneller schlagen geht nur, solange die Ruderer nicht überhitzen.",
+   "kennzahlen": [
+    [
+     "Pi 5 CPU",
+     "bis 2,4 GHz, eine Periode ≈ 0,42 ns"
+    ],
+    [
+     "Arduino Uno",
+     "16 MHz, eine Periode = 62,5 ns"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "Hz",
+     "steht": "Hertz",
+     "text": "Schwingungen pro Sekunde."
+    },
+    {
+     "wort": "PLL",
+     "steht": "Phase-Locked Loop",
+     "text": "Schaltung, die aus einem langsamen Quarztakt einen schnellen, stabilen Takt macht."
+    },
+    {
+     "wort": "DVFS",
+     "steht": "Dynamic Voltage and Frequency Scaling",
+     "text": "Spannung und Takt je nach Last anpassen."
+    },
+    {
+     "wort": "Throttling",
+     "text": "Selbstschutz: Takt runter, wenn zu heiß oder Spannung zu niedrig."
+    },
+    {
+     "wort": "vcgencmd measure_temp",
+     "text": "Zeigt am Pi die Chiptemperatur. `vcgencmd get_throttled` zeigt, ob gedrosselt wurde (0x0 = alles gut)."
+    }
+   ],
+   "software": "Die Zeitmessung in Python (`time.perf_counter()`) und die Uhr von ROS 2 hängen letztlich an Taktgebern im Chip.",
+   "robotik": "🤖 Ein Pi ohne Kühlkörper drosselt unter Dauerlast, und dein Regelkreis wird plötzlich langsamer. Auf dem Roboter immer einen aktiven Kühler einplanen.",
+   "links": {
+    "siehe": [
+     "befehlszyklus",
+     "strom",
+     "pipeline"
+    ]
+   },
+   "module": [
+    "raspberrypi",
+    "elektrotechnik"
+   ]
+  },
+  {
+   "id": "bus",
+   "titel": "Busse und Verbindungen",
+   "icon": "🛣️",
+   "art": "verbindung",
+   "unter": "PCIe, interner Bus",
+   "kurz": "Die Straßen, über die Daten zwischen CPU, Speicher und Geräten fahren.",
+   "was": "Ein **Bus** ist eine gemeinsame Leitung mit festen Regeln, wer wann senden darf. Im SoC verbindet ein schnelles Netz Kerne, GPU und Speichercontroller. Nach außen geht es über **PCIe** (Pi 5: zum Anschluss-Chip RP1 und zur SSD) und **USB**.",
+   "warum": "Nicht jedes Gerät kann eine eigene Leitung zu jedem anderen haben. Ein Bus teilt Leitungen und regelt den Verkehr. Je nach Bedarf gibt es breite, schnelle Busse (PCIe, Speicherbus) und schmale, einfache (I2C für Sensoren).",
+   "wie": "Moderne Busse sind **seriell** mit Punkt-zu-Punkt-Leitungen: PCIe schickt Pakete über **Lanes** (je ein Paar Hin und ein Paar Zurück). Mehr Lanes = mehr Durchsatz (x1, x4, x16).",
+   "vorstellen": "Autobahn (PCIe), Landstraße (USB) und Feldweg (I2C). Alle führen zum Ziel, aber unterschiedlich schnell.",
+   "kennzahlen": [
+    [
+     "PCIe 2.0",
+     "≈ 500 MB/s je Lane"
+    ],
+    [
+     "Pi 5",
+     "RP1 über PCIe 2.0 x4, externer Anschluss PCIe 2.0 x1"
+    ],
+    [
+     "USB 3.0",
+     "5 Gbit/s"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "PCIe",
+     "steht": "Peripheral Component Interconnect Express",
+     "text": "Schneller serieller Bus für SSD, Grafikkarten, Netzwerkkarten."
+    },
+    {
+     "wort": "Lane",
+     "text": "Eine Spur aus zwei Leitungspaaren. x4 = vier Spuren."
+    },
+    {
+     "wort": "Bandbreite",
+     "text": "Wie viele Daten pro Sekunde durchpassen (MB/s)."
+    },
+    {
+     "wort": "Latenz",
+     "text": "Wie lange es dauert, bis das erste Bit ankommt."
+    },
+    {
+     "wort": "lspci",
+     "text": "Listet Geräte am PCIe-Bus."
+    }
+   ],
+   "robotik": "🤖 Eine USB-Kamera und ein USB-Lidar an demselben USB-Anschluss teilen sich die Bandbreite. Ruckelt das Bild, ist oft der Bus voll.",
+   "links": {
+    "siehe": [
+     "interconnect",
+     "io-controller",
+     "schnittstellen"
+    ]
+   },
+   "module": [
+    "hardware",
+    "protokolle"
+   ]
+  },
+  {
+   "id": "io-controller",
+   "titel": "Peripherie-Controller",
+   "icon": "🎛️",
+   "art": "verbindung",
+   "unter": "Pi 5: Chip RP1",
+   "kurz": "Ein eigener Chip, der GPIO, USB, Ethernet und Kamera-Anschlüsse bedient und über PCIe mit dem SoC redet.",
+   "was": "Ein **Controller** ist eine Schaltung, die ein Gerät oder eine Schnittstelle selbstständig bedient, damit die CPU es nicht Bit für Bit tun muss. Beim Pi 5 sitzen fast alle Anschlüsse auf dem selbst entwickelten Chip **RP1**.",
+   "warum": "Die CPU soll rechnen, nicht auf langsame Geräte warten. Der Controller erledigt das Timing der Schnittstelle, sammelt Daten in Puffern und meldet sich nur, wenn etwas fertig ist (**Interrupt**). Mit **DMA** schreibt er Daten sogar direkt in den RAM.",
+   "wie": "1. Die CPU schreibt einen Auftrag in Register des Controllers (z. B. „sende diese Bytes per UART“).\n2. Der Controller erledigt den Auftrag im Takt der Schnittstelle.\n3. Fertig: Er löst einen **Interrupt** aus, die CPU unterbricht kurz ihre Arbeit und holt das Ergebnis ab.",
+   "vorstellen": "Ein Sekretariat: Der Chef (CPU) gibt einen Auftrag ab und wird erst wieder gestört, wenn es etwas zu entscheiden gibt.",
+   "begriffe": [
+    {
+     "wort": "Controller",
+     "text": "Steuerschaltung für ein Gerät oder eine Schnittstelle."
+    },
+    {
+     "wort": "Interrupt",
+     "steht": "Unterbrechung",
+     "text": "Signal an die CPU: Hier ist etwas passiert. Gegenstück: **Polling**, ständiges Nachfragen."
+    },
+    {
+     "wort": "DMA",
+     "steht": "Direct Memory Access",
+     "text": "Daten direkt zwischen Gerät und RAM kopieren, ohne CPU."
+    },
+    {
+     "wort": "Treiber",
+     "text": "Software im Betriebssystem, die weiß, wie man einen Controller bedient."
+    },
+    {
+     "wort": "MMIO",
+     "steht": "Memory-Mapped I/O",
+     "text": "Register eines Geräts erscheinen als Adressen im Speicher. Die CPU schreibt dorthin wie in den RAM."
+    }
+   ],
+   "software": "Beim Mikrocontroller schreibst du solche Register selbst, z. B. `PORTB |= (1 << 5)`. Unter Linux erledigt das ein Treiber, du siehst nur `/dev/ttyUSB0` oder `/dev/i2c-1`.",
+   "robotik": "🤖 Interrupts sind beim Roboter überall: Ein Encoder meldet jeden Strich per Interrupt, ein Not-Aus-Taster muss sofort ankommen.",
+   "links": {
+    "siehe": [
+     "schnittstellen",
+     "bus",
+     "betriebssystem"
+    ]
+   },
+   "module": [
+    "arduino",
+    "raspberrypi"
+   ]
+  },
+  {
+   "id": "schnittstellen",
+   "titel": "Schnittstellen",
+   "icon": "🔌",
+   "art": "verbindung",
+   "unter": "GPIO, I2C, SPI, UART, USB",
+   "kurz": "Die Stecker und Pins, über die Sensoren, Mikrocontroller und Motortreiber angeschlossen werden.",
+   "was": "Der Pi 5 hat 40 **GPIO**-Pins und dazu USB, Ethernet und Kamera-Anschlüsse. Viele GPIO-Pins können auch Bussysteme sprechen: **I2C**, **SPI**, **UART**, **PWM**.",
+   "warum": "Jedes Protokoll ist ein anderer Kompromiss: I2C braucht nur zwei Leitungen für viele Sensoren, ist aber langsam. SPI ist schnell, braucht aber mehr Leitungen. UART ist einfach und gut für eine Verbindung zum Mikrocontroller.",
+   "wie": "- **GPIO**: ein Pin, an oder aus (3,3 V oder 0 V).\n- **I2C**: SDA (Daten) und SCL (Takt), jeder Sensor hat eine Adresse, z. B. `0x68` für eine IMU.\n- **SPI**: SCLK, MOSI, MISO und je Gerät eine CS-Leitung.\n- **UART**: TX und RX über Kreuz, gleiche Baudrate auf beiden Seiten, z. B. 115200.",
+   "kennzahlen": [
+    [
+     "Logikpegel Pi",
+     "3,3 V, nicht 5-V-fest!"
+    ],
+    [
+     "I2C",
+     "100 kHz oder 400 kHz"
+    ],
+    [
+     "SPI",
+     "einige MHz bis über 50 MHz"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "GPIO",
+     "steht": "General Purpose Input/Output",
+     "text": "Pin für allgemeine Ein- und Ausgabe."
+    },
+    {
+     "wort": "I2C",
+     "steht": "Inter-Integrated Circuit",
+     "text": "Zweidraht-Bus mit Adressen. `i2cdetect -y 1` zeigt angeschlossene Geräte."
+    },
+    {
+     "wort": "SPI",
+     "steht": "Serial Peripheral Interface",
+     "text": "Schneller Bus mit Takt, zwei Datenleitungen und Chip-Select."
+    },
+    {
+     "wort": "UART",
+     "steht": "Universal Asynchronous Receiver Transmitter",
+     "text": "Serielle Schnittstelle ohne Taktleitung, beide Seiten kennen die Baudrate."
+    },
+    {
+     "wort": "0x68",
+     "text": "Hexadezimale Zahl (0x = hex), hier eine I2C-Adresse. 0x68 = 104 dezimal."
+    }
+   ],
+   "software": "In Python: `smbus2` für I2C, `spidev` für SPI, `pyserial` für UART (`serial.Serial('/dev/ttyAMA0', 115200)`).",
+   "robotik": "🤖 Typischer Aufbau: IMU per I2C, Lidar per USB oder UART, Mikrocontroller für die Motoren per UART oder USB. Immer **gemeinsame Masse** verbinden.",
+   "links": {
+    "siehe": [
+     "io-controller",
+     "bus",
+     "strom"
+    ]
+   },
+   "module": [
+    "protokolle",
+    "raspberrypi",
+    "arduino",
+    "elektronik"
+   ]
+  },
+  {
+   "id": "strom",
+   "titel": "Stromversorgung",
+   "icon": "🔋",
+   "art": "system",
+   "unter": "5 V, PMIC",
+   "kurz": "Liefert jedem Teil die richtige Spannung. Zu wenig Strom ist die häufigste Ursache für rätselhafte Abstürze.",
+   "was": "Der Pi 5 bekommt 5 V über USB-C. Ein **PMIC** (Power Management IC) auf der Platine macht daraus die vielen kleinen Spannungen, die der SoC braucht (z. B. unter 1 V für die Kerne).",
+   "warum": "Mit niedriger Spannung bleiben die winzigen Transistoren kühl und sparsam. Darum laufen Kerne mit sehr kleinen Spannungen, Schnittstellen aber mit 3,3 V. Jede Spannung braucht einen eigenen Wandler.",
+   "wie": "Bricht die Spannung ein (z. B. wenn Motoren anlaufen), merkt das der Chip: Er drosselt (**Throttling**) oder stürzt ab. Der Pi meldet dann „Undervoltage detected“.",
+   "kennzahlen": [
+    [
+     "Pi 5 Netzteil",
+     "5 V, 5 A (27 W, USB-C PD)"
+    ],
+    [
+     "Kernspannung",
+     "unter 1 V"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "PMIC",
+     "steht": "Power Management Integrated Circuit",
+     "text": "Chip, der Spannungen erzeugt und überwacht."
+    },
+    {
+     "wort": "Undervoltage",
+     "text": "Unterspannung. Prüfen mit `vcgencmd get_throttled`."
+    },
+    {
+     "wort": "PD",
+     "steht": "Power Delivery",
+     "text": "USB-C-Verfahren, mit dem Netzteil und Gerät höhere Ströme aushandeln."
+    }
+   ],
+   "robotik": "🤖 Motoren nie aus derselben Leitung wie den Pi versorgen. Eigener Spannungswandler für den Rechner, gemeinsame Masse, Sicherung und Not-Aus.",
+   "links": {
+    "siehe": [
+     "takt",
+     "schnittstellen"
+    ]
+   },
+   "module": [
+    "elektrotechnik",
+    "elektronik",
+    "hardware"
+   ]
+  },
+  {
+   "id": "firmware",
+   "titel": "Firmware und Bootvorgang",
+   "icon": "🚀",
+   "art": "steuern",
+   "unter": "Boot-ROM, Bootloader, BIOS/UEFI",
+   "kurz": "Das allererste Programm nach dem Einschalten. Es weckt die Hardware und lädt das Betriebssystem.",
+   "was": "Direkt im Chip steckt ein winziges, unveränderliches Programm (**Boot-ROM**). Es lädt einen **Bootloader** (Pi 5: aus einem EEPROM auf der Platine), der den RAM einrichtet und dann den **Linux-Kernel** von SD-Karte oder SSD lädt. Beim PC übernimmt das **BIOS** oder **UEFI**.",
+   "warum": "Beim Einschalten ist der RAM leer und die CPU weiß nichts. Irgendein fester Code muss an einer bekannten Adresse liegen, damit der erste Befehl überhaupt geholt werden kann.",
+   "wie": "Kette: Boot-ROM → Bootloader (EEPROM) → Linux-Kernel → `systemd` startet Dienste → dein ROS-2-Launch per Dienst oder Hand.",
+   "begriffe": [
+    {
+     "wort": "Firmware",
+     "text": "Fest eingebaute Software, die nah an der Hardware arbeitet."
+    },
+    {
+     "wort": "EEPROM",
+     "steht": "Electrically Erasable Programmable Read-Only Memory",
+     "text": "Kleiner, elektrisch löschbarer Festspeicher für Einstellungen und Bootloader."
+    },
+    {
+     "wort": "UEFI",
+     "steht": "Unified Extensible Firmware Interface",
+     "text": "Moderner Nachfolger des BIOS am PC."
+    },
+    {
+     "wort": "rpi-eeprom-update",
+     "text": "Prüft und aktualisiert den Bootloader des Pi."
+    }
+   ],
+   "robotik": "🤖 Soll der Roboter nach dem Einschalten von selbst losfahren, hängst du deinen Launch als `systemd`-Dienst an das Ende dieser Kette.",
+   "links": {
+    "fuehrt-zu": [
+     "betriebssystem"
+    ],
+    "siehe": [
+     "massenspeicher"
+    ]
+   },
+   "module": [
+    "linux",
+    "raspberrypi"
+   ]
+  },
+  {
+   "id": "kern",
+   "titel": "Kern",
+   "icon": "⚙️",
+   "art": "rechnen",
+   "unter": "Kern 0, z. B. Cortex-A76",
+   "kurz": "Ein vollständiger Prozessor: holt Befehle, entschlüsselt sie, rechnet und merkt sich Zwischenergebnisse in Registern.",
+   "was": "Ein **Kern** enthält alles, um ein Programm allein auszuführen: **Steuerwerk** (holt und entschlüsselt Befehle), **Rechenwerk** (ALU, FPU), **Register** (Arbeitsplatz für Zahlen), eigene **Caches** (L1, L2) und die **MMU** (übersetzt Adressen). Ein Kern führt zu jedem Zeitpunkt die Befehle **eines** Threads aus, bei SMT von zweien.",
+   "warum": "Der Kern ist die kleinste Einheit, die selbstständig Programme abarbeitet. Mehrere Kerne bedeuten echte Gleichzeitigkeit. Innen ist er so gebaut, dass er möglichst nie wartet: Pipeline, Sprungvorhersage und Caches halten ihn beschäftigt.",
+   "wie": "Der Kern arbeitet den **Befehlszyklus** ab. Der Cortex-A76 ist ein **Out-of-Order**-Kern: Er schaut auf die nächsten Befehle voraus und zieht die vor, deren Daten schon da sind. Nach außen sieht es trotzdem so aus, als liefe alles der Reihe nach.",
+   "vorstellen": "Ein Koch mit eigenem Arbeitsbrett (Register), Rezeptleser (Steuerwerk), Messer und Herd (ALU, FPU) und einer kleinen Ablage (L1, L2).",
+   "kennzahlen": [
+    [
+     "L1-Cache",
+     "64 KB Befehle + 64 KB Daten"
+    ],
+    [
+     "L2-Cache",
+     "512 KB"
+    ],
+    [
+     "Register",
+     "31 × 64 Bit + 32 × 128 Bit (SIMD)"
+    ],
+    [
+     "Pipeline",
+     "etwa 13 Stufen, Out-of-Order"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "Out-of-Order",
+     "text": "Befehle werden in anderer Reihenfolge ausgeführt, als sie im Programm stehen, wenn das Ergebnis gleich bleibt."
+    },
+    {
+     "wort": "In-Order",
+     "text": "Strikt der Reihe nach. Einfacher und sparsamer, z. B. Cortex-A55 oder Mikrocontroller."
+    },
+    {
+     "wort": "Sprungvorhersage",
+     "steht": "engl. branch prediction",
+     "text": "Der Kern rät bei `if`, welcher Zweig kommt, und arbeitet schon los. Falsch geraten kostet etwa 11 bis 15 Takte."
+    },
+    {
+     "wort": "Logischer Prozessor",
+     "text": "Was das Betriebssystem als CPU zählt: Kerne mal Hardware-Threads je Kern. `nproc` gibt die Zahl aus."
+    }
+   ],
+   "software": "Ein Python-Thread läuft immer auf einem Kern. Welcher, entscheidet der Scheduler. Mit `taskset -c 2 python3 node.py` legst du ein Programm fest auf Kern 2.",
+   "robotik": "🤖 Für Regelkreise kann man einen Kern für einen Knoten reservieren (`isolcpus`, `taskset`), damit ihn nichts anderes stört.",
+   "links": {
+    "fuehrt-zu": [
+     "thread"
+    ],
+    "braucht": [
+     "register",
+     "alu",
+     "steuerwerk"
+    ],
+    "siehe": [
+     "befehlszyklus",
+     "hw-thread"
+    ]
+   },
+   "module": [
+    "hardware"
+   ],
+   "schema": {
+    "spalten": 4,
+    "rahmen": "Ein Kern von innen",
+    "text": "Oben die Speicher des Kerns, in der Mitte Befehle holen und verteilen, unten das Rechnen.",
+    "kinder": [
+     {
+      "id": "l1",
+      "x": 1,
+      "y": 1,
+      "w": 2
+     },
+     {
+      "id": "l2",
+      "x": 3,
+      "y": 1,
+      "w": 2
+     },
+     {
+      "id": "steuerwerk",
+      "x": 1,
+      "y": 2,
+      "w": 2
+     },
+     {
+      "id": "pipeline",
+      "x": 3,
+      "y": 2,
+      "w": 2
+     },
+     {
+      "id": "register",
+      "x": 1,
+      "y": 3,
+      "w": 4
+     },
+     {
+      "id": "alu",
+      "x": 1,
+      "y": 4,
+      "w": 2
+     },
+     {
+      "id": "fpu",
+      "x": 3,
+      "y": 4,
+      "w": 2
+     },
+     {
+      "id": "mmu",
+      "x": 1,
+      "y": 5,
+      "w": 2
+     },
+     {
+      "id": "hw-thread",
+      "x": 3,
+      "y": 5,
+      "w": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "kern-weitere",
+   "titel": "Kern 1 bis 3",
+   "icon": "⚙️",
+   "art": "rechnen",
+   "unter": "gleich gebaut",
+   "kurz": "Drei weitere Kerne, genau wie Kern 0. Sie arbeiten unabhängig und gleichzeitig.",
+   "was": "Alle vier Kerne des Pi 5 sind gleich (**symmetrisch**, SMP). Jeder hat eigene Register, L1 und L2. Gemeinsam nutzen sie L3 und RAM. Manche Chips mischen große schnelle und kleine sparsame Kerne (ARM **big.LITTLE**, Intel P- und E-Kerne).",
+   "warum": "Vier Kerne können vier Threads **wirklich gleichzeitig** ausführen. Das ist der einzige Weg, um bei begrenzter Wärme mehr Rechenleistung zu bekommen.",
+   "wie": "Damit alle Kerne dieselben Daten sehen, halten die Caches sich gegenseitig aktuell (**Cache-Kohärenz**). Schreibt Kern 0 eine Variable, wird die Kopie in Kern 1 ungültig.",
+   "begriffe": [
+    {
+     "wort": "SMP",
+     "steht": "Symmetric Multiprocessing",
+     "text": "Mehrere gleichberechtigte Kerne mit gemeinsamem Speicher."
+    },
+    {
+     "wort": "big.LITTLE",
+     "text": "ARM-Konzept: schnelle und sparsame Kerne gemischt."
+    },
+    {
+     "wort": "Cache-Kohärenz",
+     "text": "Alle Kerne sehen denselben Wert einer Adresse. Kostet Zeit, wenn zwei Kerne ständig dieselbe Cache-Zeile beschreiben (**False Sharing**)."
+    },
+    {
+     "wort": "nproc",
+     "text": "Gibt die Zahl der logischen Prozessoren aus. Pi 5: 4."
+    }
+   ],
+   "software": "Zwei Threads, die gleichzeitig dieselbe Variable ändern, ohne `threading.Lock`, können sich überschreiben (**Race Condition**). Das passiert, weil sie wirklich auf zwei Kernen gleichzeitig laufen können.",
+   "robotik": "🤖 Mit dem `MultiThreadedExecutor` von ROS 2 laufen Callbacks auf mehreren Kernen. Dann brauchst du Callback-Gruppen oder Locks für gemeinsame Daten.",
+   "links": {
+    "siehe": [
+     "kern",
+     "thread",
+     "l3"
+    ]
+   }
+  },
+  {
+   "id": "l3",
+   "titel": "L3-Cache",
+   "icon": "🗄️",
+   "art": "speicher",
+   "unter": "gemeinsam für alle Kerne",
+   "kurz": "Der große gemeinsame Zwischenspeicher aller Kerne. Fängt ab, was nicht mehr in L1 und L2 passt, bevor es zum langsamen RAM geht.",
+   "was": "Ein **Cache** ist ein kleiner schneller Speicher, der Kopien von Daten aus dem RAM hält. **L3** (Level 3) ist die letzte Stufe vor dem RAM und wird von allen Kernen geteilt. Er ist aus **SRAM** gebaut: sechs Transistoren je Bit, kein Auffrischen nötig, sehr schnell, aber teuer in der Fläche.",
+   "warum": "Wenn zwei Kerne an denselben Daten arbeiten, finden sie sie hier, ohne zum RAM zu gehen. Und alles, was aus L2 verdrängt wird, bekommt hier eine zweite Chance.",
+   "wie": "Daten wandern immer in **Cache-Zeilen** zu 64 Byte. Wird etwas gesucht, prüft der Kern L1, dann L2, dann L3. Ein Treffer ist ein **Hit**, ein Fehlschlag ein **Miss**, dann geht die Anfrage weiter zum Speichercontroller.",
+   "kennzahlen": [
+    [
+     "Größe (Pi 5)",
+     "2 MB"
+    ],
+    [
+     "Zugriff",
+     "≈ 30 bis 40 Takte, ≈ 15 ns"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "Cache",
+     "text": "Französisch „Versteck“. Kleiner schneller Speicher für Kopien."
+    },
+    {
+     "wort": "SRAM",
+     "steht": "Static RAM",
+     "text": "Speicherzelle aus sechs Transistoren, hält den Wert ohne Auffrischen, solange Strom da ist."
+    },
+    {
+     "wort": "Hit / Miss",
+     "text": "Gefunden / nicht gefunden im Cache."
+    },
+    {
+     "wort": "Cache-Zeile",
+     "steht": "engl. cache line",
+     "text": "Einheit, in der Daten zwischen Cache-Stufen wandern, meist 64 Byte."
+    },
+    {
+     "wort": "Lokalität",
+     "text": "Programme greifen oft auf dasselbe (zeitlich) oder Benachbartes (räumlich) zu. Darauf beruht, dass Caches funktionieren."
+    }
+   ],
+   "software": "Ein numpy-Array liegt am Stück im Speicher, darum rauscht es durch die Caches. Eine Python-Liste von Objekten ist über den RAM verstreut, darum ist dieselbe Rechnung in Python-Schleifen oft 50-mal langsamer.",
+   "robotik": "🤖 Bildverarbeitung Zeile für Zeile statt Spalte für Spalte durchlaufen: Das passt zur Lage im Speicher und kann ein Vielfaches schneller sein.",
+   "links": {
+    "braucht": [
+     "transistor"
+    ],
+    "siehe": [
+     "l1",
+     "l2",
+     "ram",
+     "speicherhierarchie"
+    ]
+   },
+   "pyr": {
+    "groesse": "einige MB",
+    "zeit": "≈ 15 ns",
+    "gefuehl": "40 Sekunden"
+   }
+  },
+  {
+   "id": "interconnect",
+   "titel": "Verbindungsnetz",
+   "icon": "🕸️",
+   "art": "verbindung",
+   "unter": "Interconnect, DSU",
+   "kurz": "Das Straßennetz im Chip zwischen Kernen, L3, GPU und Speichercontroller.",
+   "was": "Bei ARM-Kernen wie dem Cortex-A76 bündelt eine **DSU** (DynamIQ Shared Unit) die Kerne, den L3-Cache und die Verbindung zum Rest des SoC. Über ein Netz auf dem Chip (Bus oder **Network on Chip**) laufen Anfragen zum Speichercontroller und zu den Geräten.",
+   "warum": "Alle Kerne wollen gleichzeitig an den Speicher. Das Netz verteilt die Anfragen, sorgt für Cache-Kohärenz und verhindert Staus.",
+   "begriffe": [
+    {
+     "wort": "DSU",
+     "steht": "DynamIQ Shared Unit",
+     "text": "ARM-Baustein mit L3, Snoop-Filter und Anbindung der Kerne."
+    },
+    {
+     "wort": "NoC",
+     "steht": "Network on Chip",
+     "text": "Paketnetz im Chip, ähnlich wie ein kleines Netzwerk."
+    },
+    {
+     "wort": "Snooping",
+     "text": "Caches „lauschen“ auf Schreibzugriffe anderer Kerne, um Kopien ungültig zu machen."
+    }
+   ],
+   "robotik": "🤖 Merkbar wird das Netz, wenn GPU und CPU gleichzeitig große Datenmengen bewegen (Kamerabild plus Karte): Dann teilen sie sich die Speicherbandbreite.",
+   "links": {
+    "siehe": [
+     "bus",
+     "l3",
+     "speichercontroller",
+     "kern-weitere"
+    ]
+   }
+  },
+  {
+   "id": "speichercontroller",
+   "titel": "Speichercontroller",
+   "icon": "🚦",
+   "art": "steuern",
+   "unter": "Memory Controller",
+   "kurz": "Übersetzt die Wünsche der Kerne („gib mir Adresse X“) in die Befehle, die DRAM-Chips verstehen.",
+   "was": "Der **Speichercontroller** sitzt im SoC und spricht direkt mit den RAM-Chips. Er öffnet Zeilen, liest Spalten, sortiert Anfragen um und kümmert sich ums **Auffrischen** des DRAM.",
+   "warum": "DRAM ist kompliziert: Bänke, Zeilen, Spalten, Wartezeiten, Refresh. Die Kerne sollen davon nichts wissen müssen. Früher saß er als eigener Chip auf dem Mainboard (Northbridge), heute im Prozessor, weil das schneller ist.",
+   "wie": "Eine Anfrage kommt als Cache-Zeile (64 Byte). Der Controller öffnet die passende Zeile im DRAM (das dauert), liest die Spalte und schickt die Daten zurück. Anfragen an eine schon offene Zeile sind schneller, darum sortiert er sie geschickt.",
+   "begriffe": [
+    {
+     "wort": "Refresh",
+     "text": "DRAM-Zellen verlieren Ladung, jede Zeile muss alle 64 ms neu beschrieben werden."
+    },
+    {
+     "wort": "Bank, Zeile, Spalte",
+     "text": "Adressierung im DRAM-Chip, wie Regal, Brett, Fach."
+    },
+    {
+     "wort": "Bandbreite",
+     "text": "Pi 5 mit LPDDR4X: grob 17 GB/s theoretisch."
+    }
+   ],
+   "links": {
+    "siehe": [
+     "ram",
+     "l3",
+     "interconnect"
+    ]
+   }
+  },
+  {
+   "id": "l1",
+   "titel": "L1-Cache",
+   "icon": "📋",
+   "art": "speicher",
+   "unter": "getrennt: Befehle und Daten",
+   "kurz": "Der kleinste und schnellste Cache, direkt am Rechenwerk. Getrennt für Befehle (L1i) und Daten (L1d).",
+   "was": "**L1** liegt so nah am Kern, dass ein Zugriff nur wenige Takte dauert. Er ist zweigeteilt: **L1i** für Befehle, **L1d** für Daten. So kann der Kern im selben Takt einen Befehl holen und Daten lesen.",
+   "warum": "Größer würde langsamer: Je größer ein Speicher, desto länger die Leitungen. L1 ist darum klein und dafür blitzschnell. Die Trennung in Befehle und Daten ist ein Stück **Harvard-Architektur** mitten in einem Von-Neumann-Rechner.",
+   "kennzahlen": [
+    [
+     "Größe (A76)",
+     "64 KB + 64 KB"
+    ],
+    [
+     "Zugriff",
+     "≈ 4 Takte, ≈ 2 ns"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "L1i / L1d",
+     "steht": "instruction / data",
+     "text": "Befehls- und Daten-Cache."
+    },
+    {
+     "wort": "Latenz in Takten",
+     "text": "Wie viele Takte zwischen Anfrage und Ergebnis vergehen."
+    }
+   ],
+   "software": "Kleine, enge Schleifen passen komplett in L1i und laufen darum sehr schnell. Darum ist kompakter Code in heißen Schleifen wichtig.",
+   "links": {
+    "siehe": [
+     "l2",
+     "l3",
+     "von-neumann",
+     "speicherhierarchie"
+    ]
+   },
+   "pyr": {
+    "groesse": "64 KB je Kern",
+    "zeit": "≈ 4 Takte, 2 ns",
+    "gefuehl": "4 Sekunden"
+   }
+  },
+  {
+   "id": "l2",
+   "titel": "L2-Cache",
+   "icon": "📚",
+   "art": "speicher",
+   "unter": "pro Kern",
+   "kurz": "Die zweite Stufe: größer als L1, etwas langsamer, gehört bei vielen ARM-Chips einem Kern allein.",
+   "was": "**L2** hält, was aus L1 herausfällt, und Daten, die bald gebraucht werden. Ein **Prefetcher** erkennt Muster (z. B. Array der Reihe nach) und lädt schon vorher nach.",
+   "warum": "Zwischen 4 Takten (L1) und über 200 Takten (RAM) klafft eine riesige Lücke. L2 und L3 füllen sie in Stufen.",
+   "kennzahlen": [
+    [
+     "Größe (A76 am Pi 5)",
+     "512 KB"
+    ],
+    [
+     "Zugriff",
+     "≈ 10 Takte, ≈ 4 ns"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "Prefetcher",
+     "text": "Schaltung, die künftige Zugriffe errät und Daten vorab holt."
+    }
+   ],
+   "links": {
+    "siehe": [
+     "l1",
+     "l3",
+     "speicherhierarchie"
+    ]
+   },
+   "pyr": {
+    "groesse": "512 KB je Kern",
+    "zeit": "≈ 10 Takte, 4 ns",
+    "gefuehl": "10 Sekunden"
+   }
+  },
+  {
+   "id": "steuerwerk",
+   "titel": "Steuerwerk",
+   "icon": "🧭",
+   "art": "steuern",
+   "unter": "Holen und Entschlüsseln",
+   "kurz": "Holt den nächsten Befehl, entschlüsselt ihn und sagt allen anderen Teilen, was sie tun sollen.",
+   "was": "Das **Steuerwerk** (Control Unit) besteht aus dem **Befehlszähler** (wo steht der nächste Befehl?), der **Holeinheit** (Fetch), dem **Decoder** (was bedeutet dieses Bitmuster?) und der **Sprungvorhersage**.",
+   "warum": "Ein Befehl ist nur eine Zahl, z. B. `0x8B020020`. Jemand muss daraus Steuersignale machen: Lies Register x1 und x2, schick sie in die ALU, sag ihr „addieren“, schreib das Ergebnis nach x0.",
+   "wie": "1. Befehlszähler (**PC**) zeigt auf die Adresse.\n2. Befehl aus L1i holen, PC weiterzählen (+4 Byte bei ARM).\n3. Decoder zerlegt die Bits in Opcode und Operanden.\n4. Steuersignale an Register, ALU, Speicher.\nBei einem Sprung (`if`, Schleife) wird der PC auf eine andere Adresse gesetzt.",
+   "begriffe": [
+    {
+     "wort": "PC",
+     "steht": "Program Counter",
+     "text": "Befehlszähler. Bei x86 heißt er RIP (Instruction Pointer)."
+    },
+    {
+     "wort": "Decoder",
+     "text": "Übersetzt das Bitmuster eines Befehls in Steuersignale. Bei x86 zerlegt er komplexe Befehle in einfache **µops**."
+    },
+    {
+     "wort": "Opcode",
+     "text": "Der Teil des Befehls, der sagt, **was** getan wird (addieren, laden, springen)."
+    },
+    {
+     "wort": "Operand",
+     "text": "Womit es getan wird: Register, Zahl oder Adresse."
+    }
+   ],
+   "software": "Jedes `if`, jede Schleife und jeder Funktionsaufruf in deinem Code wird am Ende zu einem Sprung, der den PC umsetzt. Ein Traceback ist im Grunde eine Liste von Rücksprungadressen.",
+   "links": {
+    "braucht": [
+     "isa"
+    ],
+    "siehe": [
+     "befehlszyklus",
+     "pipeline",
+     "register"
+    ]
+   }
+  },
+  {
+   "id": "pipeline",
+   "titel": "Pipeline",
+   "icon": "🏭",
+   "art": "steuern",
+   "unter": "Fließband für Befehle",
+   "kurz": "Der Kern arbeitet wie ein Fließband: Während ein Befehl rechnet, wird der nächste schon entschlüsselt und der übernächste geholt.",
+   "was": "Der Befehlszyklus ist in **Stufen** zerlegt. Jede Stufe ist in einem Takt fertig und reicht ihr Ergebnis weiter. So wird im Idealfall in **jedem Takt ein Befehl fertig**, obwohl jeder einzelne mehrere Takte braucht.",
+   "warum": "Ohne Pipeline wären die meisten Teile des Kerns die meiste Zeit untätig. Das Fließband nutzt alles gleichzeitig.",
+   "wie": "Probleme (**Hazards**): Braucht ein Befehl das Ergebnis des vorigen, muss er warten. Bei einem falsch vorhergesagten Sprung muss das Band geleert werden (**Pipeline-Flush**), alle angefangenen Befehle sind verloren.",
+   "bilder": [
+    {
+     "typ": "zeitachse",
+     "titel": "Fünf Stufen, vier Befehle",
+     "ende": 8,
+     "spuren": [
+      {
+       "name": "Befehl 1",
+       "bloecke": [
+        [
+         0,
+         1,
+         "Hol",
+         "#38bdf8"
+        ],
+        [
+         1,
+         2,
+         "Dek",
+         "#c084fc"
+        ],
+        [
+         2,
+         3,
+         "Aus",
+         "#f472b6"
+        ],
+        [
+         3,
+         4,
+         "Mem",
+         "#4ade80"
+        ],
+        [
+         4,
+         5,
+         "Zur",
+         "#fbbf24"
+        ]
+       ]
+      },
+      {
+       "name": "Befehl 2",
+       "bloecke": [
+        [
+         1,
+         2,
+         "Hol",
+         "#38bdf8"
+        ],
+        [
+         2,
+         3,
+         "Dek",
+         "#c084fc"
+        ],
+        [
+         3,
+         4,
+         "Aus",
+         "#f472b6"
+        ],
+        [
+         4,
+         5,
+         "Mem",
+         "#4ade80"
+        ],
+        [
+         5,
+         6,
+         "Zur",
+         "#fbbf24"
+        ]
+       ]
+      },
+      {
+       "name": "Befehl 3",
+       "bloecke": [
+        [
+         2,
+         3,
+         "Hol",
+         "#38bdf8"
+        ],
+        [
+         3,
+         4,
+         "Dek",
+         "#c084fc"
+        ],
+        [
+         4,
+         5,
+         "Aus",
+         "#f472b6"
+        ],
+        [
+         5,
+         6,
+         "Mem",
+         "#4ade80"
+        ],
+        [
+         6,
+         7,
+         "Zur",
+         "#fbbf24"
+        ]
+       ]
+      },
+      {
+       "name": "Befehl 4",
+       "bloecke": [
+        [
+         3,
+         4,
+         "Hol",
+         "#38bdf8"
+        ],
+        [
+         4,
+         5,
+         "Dek",
+         "#c084fc"
+        ],
+        [
+         5,
+         6,
+         "Aus",
+         "#f472b6"
+        ],
+        [
+         6,
+         7,
+         "Mem",
+         "#4ade80"
+        ],
+        [
+         7,
+         8,
+         "Zur",
+         "#fbbf24"
+        ]
+       ]
+      }
+     ],
+     "text": "Ab Takt 5 wird in jedem Takt ein Befehl fertig. Hol = holen, Dek = dekodieren, Aus = ausführen, Mem = Speicherzugriff, Zur = zurückschreiben."
+    }
+   ],
+   "vorstellen": "Eine Waschstraße: Ein Auto wird eingeseift, das nächste gespült, das dritte getrocknet, alle gleichzeitig.",
+   "begriffe": [
+    {
+     "wort": "IF ID EX MEM WB",
+     "text": "Klassische fünf Stufen: Instruction Fetch, Instruction Decode, Execute, Memory, Write Back."
+    },
+    {
+     "wort": "Hazard",
+     "text": "Konflikt, der das Fließband aufhält."
+    },
+    {
+     "wort": "Stall",
+     "text": "Die Pipeline wartet einen oder mehrere Takte."
+    },
+    {
+     "wort": "Superskalar",
+     "text": "Mehrere Fließbänder nebeneinander: mehrere Befehle pro Takt."
+    }
+   ],
+   "software": "Schwer vorhersagbare `if` in engen Schleifen bremsen. Darum sind Rechnungen auf ganzen Arrays (numpy) oft schneller als Schleifen mit vielen Verzweigungen.",
+   "links": {
+    "braucht": [
+     "befehlszyklus",
+     "takt"
+    ],
+    "siehe": [
+     "steuerwerk",
+     "alu"
+    ]
+   }
+  },
+  {
+   "id": "register",
+   "titel": "Register",
+   "icon": "🗃️",
+   "art": "speicher",
+   "unter": "x0 bis x30, PC, SP",
+   "kurz": "Die schnellsten Speicherplätze überhaupt: wenige Zahlen direkt am Rechenwerk. Hier rechnet der Kern wirklich.",
+   "was": "Ein **Register** ist ein Speicherplatz für **eine** Zahl, z. B. 64 Bit. Die ALU rechnet nur mit Registern: Werte aus dem Speicher werden erst in ein Register **geladen** (`ldr`), dann verrechnet, dann zurück **gespeichert** (`str`).\n\nNeben den allgemeinen Registern gibt es besondere: **PC** (nächster Befehl), **SP** (Stapelzeiger) und das **Statusregister** mit den Flags.",
+   "warum": "Register sind aus Flip-Flops gebaut und sitzen direkt am Rechenwerk: ein Takt Zugriff. Mehr als ein paar Dutzend geht nicht, sonst würden die Leitungen zu lang und der Befehl müsste zu viele Bits für die Registernummer haben.",
+   "wie": "`add x0, x1, x2` heißt: nimm den Inhalt von x1 und x2, addiere, lege das Ergebnis in x0. Ruft eine Funktion eine andere auf, werden Register auf den **Stack** im RAM gesichert und danach zurückgeholt.",
+   "vorstellen": "Die Hände des Kochs: Nur was er in der Hand hat, kann er schneiden.",
+   "kennzahlen": [
+    [
+     "AArch64 (ARM)",
+     "31 allgemeine 64-Bit-Register x0 bis x30, dazu SP und PC"
+    ],
+    [
+     "SIMD/FP",
+     "32 Register v0 bis v31 mit je 128 Bit"
+    ],
+    [
+     "x86-64",
+     "16 allgemeine Register: rax, rbx, … r15"
+    ],
+    [
+     "AVR (Arduino Uno)",
+     "32 Register r0 bis r31 mit je 8 Bit"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "x0 … x30",
+     "text": "64-Bit-Register bei ARM. `w0` ist die untere 32-Bit-Hälfte von x0."
+    },
+    {
+     "wort": "SP",
+     "steht": "Stack Pointer",
+     "text": "Zeigt auf die Spitze des Stapels im RAM, auf dem Funktionen ihre lokalen Variablen ablegen."
+    },
+    {
+     "wort": "PC",
+     "steht": "Program Counter",
+     "text": "Adresse des nächsten Befehls."
+    },
+    {
+     "wort": "Registersatz",
+     "text": "Alle Register zusammen = der **Kontext** eines Threads. Wer ihn sichert und lädt, kann Threads wechseln."
+    },
+    {
+     "wort": "Flip-Flop",
+     "text": "Schaltung aus Gattern, die ein Bit speichert und beim Takt einen neuen Wert übernimmt."
+    }
+   ],
+   "software": "Ein `RecursionError` in Python heißt: Der Stapel ist zu tief geworden. In C gibt es dann einen echten **Stack Overflow**. Dass jeder Thread seinen eigenen Registersatz und Stack hat, macht Threads überhaupt möglich.",
+   "robotik": "🤖 Beim Mikrocontroller schreibst du **Peripherie-Register** direkt: `PORTB |= (1 << 5);` setzt Bit 5 im Register PORTB, die LED an Pin 13 des Arduino Uno geht an.",
+   "links": {
+    "braucht": [
+     "flipflop"
+    ],
+    "fuehrt-zu": [
+     "kern",
+     "thread"
+    ],
+    "siehe": [
+     "alu",
+     "isa",
+     "speicherhierarchie"
+    ]
+   },
+   "pyr": {
+    "groesse": "≈ 250 Byte + 512 Byte SIMD",
+    "zeit": "1 Takt, < 0,5 ns",
+    "gefuehl": "1 Sekunde"
+   }
+  },
+  {
+   "id": "alu",
+   "titel": "ALU",
+   "icon": "➕",
+   "art": "rechnen",
+   "unter": "Rechenwerk für ganze Zahlen",
+   "kurz": "Die **ALU** rechnet mit ganzen Zahlen: addieren, subtrahieren, vergleichen, Bits verknüpfen und schieben.",
+   "was": "**ALU** steht für Arithmetic Logic Unit. Sie bekommt zwei Zahlen aus Registern und ein Steuersignal („addieren“, „UND“, „schieben“) und liefert ein Ergebnis und **Flags** (war es null? negativ? Übertrag?). Moderne Kerne haben mehrere ALUs.",
+   "warum": "Fast alles lässt sich auf wenige Grundoperationen zurückführen. Ein Vergleich `a < b` ist eine Subtraktion, bei der man nur auf die Flags schaut. Multiplikation ist (vereinfacht) Schieben und Addieren.",
+   "wie": "Innen liegen nebeneinander ein **Addierer**, eine **Logikeinheit** (UND, ODER, XOR) und ein **Schieber**. Alle rechnen gleichzeitig, ein Multiplexer wählt am Ende das gewünschte Ergebnis aus.",
+   "vorstellen": "Ein Taschenrechner mit wenigen Tasten, der in einem Takt fertig ist.",
+   "begriffe": [
+    {
+     "wort": "ALU",
+     "steht": "Arithmetic Logic Unit",
+     "text": "Arithmetisch-logische Einheit."
+    },
+    {
+     "wort": "Multiplexer",
+     "text": "Weiche: wählt eines von mehreren Signalen aus."
+    },
+    {
+     "wort": "Integer",
+     "text": "Ganze Zahl. Mit Kommazahlen rechnet die **FPU**."
+    }
+   ],
+   "software": "`a + b` mit zwei `int` in C wird zu genau einem `add`. In Python steckt hinter `+` viel mehr (Typ prüfen, Objekt anlegen), am Ende rechnet aber auch hier die ALU.",
+   "robotik": "🤖 Encoder-Zählen, Bitmasken für Sensorregister, Ringpuffer-Indizes: alles ALU-Arbeit, auch auf dem Mikrocontroller.",
+   "links": {
+    "braucht": [
+     "addierer"
+    ],
+    "fuehrt-zu": [
+     "register"
+    ],
+    "siehe": [
+     "fpu",
+     "flags"
+    ]
+   },
+   "module": [
+    "python"
+   ],
+   "schema": {
+    "spalten": 2,
+    "rahmen": "ALU von innen",
+    "text": "Alle Teile rechnen gleichzeitig, am Ende wird das gewünschte Ergebnis ausgewählt.",
+    "kinder": [
+     {
+      "id": "addierer",
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "logik",
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "schieber",
+      "x": 1,
+      "y": 2
+     },
+     {
+      "id": "flags",
+      "x": 2,
+      "y": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "fpu",
+   "titel": "FPU und SIMD",
+   "icon": "🌊",
+   "art": "rechnen",
+   "unter": "Kommazahlen, NEON",
+   "kurz": "Rechnet mit Kommazahlen (float) und mit mehreren Zahlen gleichzeitig (SIMD).",
+   "was": "Die **FPU** (Floating Point Unit) rechnet mit **Gleitkommazahlen** nach IEEE 754: Vorzeichen, Exponent, Mantisse. **SIMD**-Einheiten (bei ARM **NEON**) rechnen einen Befehl auf mehreren Zahlen zugleich, z. B. vier float32 in einem 128-Bit-Register.",
+   "warum": "Sensorwerte, Winkel, Geschwindigkeiten sind Kommazahlen. In Software nachgebildet wäre das 100-mal langsamer. SIMD gibt es, weil Bilder, Audio und Matrizen immer dieselbe Rechnung auf viele Werte anwenden.",
+   "wie": "`0.1 + 0.2` ergibt `0.30000000000000004`, weil 0,1 im Binärsystem nicht genau darstellbar ist. Darum vergleicht man Kommazahlen mit Toleranz (`math.isclose`).",
+   "begriffe": [
+    {
+     "wort": "FPU",
+     "steht": "Floating Point Unit",
+     "text": "Gleitkomma-Rechenwerk."
+    },
+    {
+     "wort": "IEEE 754",
+     "text": "Norm für Gleitkommazahlen. float32: 1 Bit Vorzeichen, 8 Bit Exponent, 23 Bit Mantisse."
+    },
+    {
+     "wort": "SIMD",
+     "steht": "Single Instruction, Multiple Data",
+     "text": "Ein Befehl, mehrere Daten."
+    },
+    {
+     "wort": "NEON",
+     "text": "SIMD-Erweiterung von ARM. Bei x86: SSE, AVX."
+    },
+    {
+     "wort": "FLOPS",
+     "steht": "Floating Point Operations per Second",
+     "text": "Gleitkomma-Rechnungen pro Sekunde, Maß für Rechenleistung."
+    }
+   ],
+   "software": "numpy, OpenCV und PyTorch auf der CPU nutzen NEON automatisch. Darum ist `a * b` mit numpy-Arrays so viel schneller als eine Python-Schleife.",
+   "robotik": "🤖 Odometrie, Kalman-Filter, tf2-Transformationen: alles Gleitkomma. Kleine Mikrocontroller ohne FPU (Arduino Uno) rechnen float sehr langsam.",
+   "links": {
+    "siehe": [
+     "alu",
+     "gpu",
+     "register"
+    ]
+   },
+   "module": [
+    "mathe",
+    "python"
+   ]
+  },
+  {
+   "id": "mmu",
+   "titel": "MMU",
+   "icon": "🗺️",
+   "art": "steuern",
+   "unter": "virtuelle Adressen",
+   "kurz": "Übersetzt die Adressen, die ein Programm sieht (virtuell), in echte Adressen im RAM (physisch), und schützt Programme voreinander.",
+   "was": "**MMU** steht für Memory Management Unit. Jedes Programm glaubt, es habe den ganzen Speicher für sich. Die MMU übersetzt jede Adresse über **Seitentabellen**, die das Betriebssystem pflegt. Ein kleiner Cache dafür heißt **TLB**.",
+   "warum": "Ohne MMU könnte jedes Programm den Speicher jedes anderen überschreiben. Mit ihr sind Prozesse sauber getrennt, und das Betriebssystem kann Speicher flexibel verteilen und auslagern.",
+   "wie": "Der Speicher ist in **Seiten** geteilt (meist 4 KB, der Pi 5 nutzt 16 KB). Greift ein Programm auf eine Seite zu, die ihm nicht gehört, meldet die MMU einen Fehler, und Linux beendet das Programm mit **Segmentation fault**.",
+   "begriffe": [
+    {
+     "wort": "MMU",
+     "steht": "Memory Management Unit",
+     "text": "Speicherverwaltungseinheit."
+    },
+    {
+     "wort": "TLB",
+     "steht": "Translation Lookaside Buffer",
+     "text": "Cache für die zuletzt übersetzten Adressen."
+    },
+    {
+     "wort": "Segmentation fault",
+     "text": "Zugriff auf verbotenen Speicher. In Python selten, aber möglich, wenn eine C-Bibliothek abstürzt."
+    },
+    {
+     "wort": "MPU",
+     "steht": "Memory Protection Unit",
+     "text": "Einfacher Schutz ohne Übersetzung, z. B. bei Cortex-M. Darum läuft dort kein normales Linux."
+    }
+   ],
+   "software": "`id(x)` in Python liefert in CPython die (virtuelle) Adresse des Objekts. Zwei Prozesse können dieselbe virtuelle Adresse haben, die auf ganz verschiedene Stellen im RAM zeigt. Threads eines Prozesses teilen sich dagegen dieselben Seitentabellen, darum sehen sie dieselben Variablen.",
+   "links": {
+    "fuehrt-zu": [
+     "betriebssystem"
+    ],
+    "siehe": [
+     "ram",
+     "thread"
+    ]
+   },
+   "module": [
+    "linux"
+   ]
+  },
+  {
+   "id": "hw-thread",
+   "titel": "Hardware-Threads",
+   "icon": "🧵",
+   "art": "steuern",
+   "unter": "SMT, Hyper-Threading",
+   "kurz": "Hier finden Threads im Kern statt: Ein Kern hält den Registersatz von einem (oder bei SMT zwei) Threads und führt deren Befehle aus.",
+   "was": "Ein **Hardware-Thread** ist ein Platz im Kern für einen laufenden Ablauf: ein eigener Registersatz mit PC und SP. Ein Kern ohne SMT (wie der Cortex-A76) hat **einen** solchen Platz. Mit **SMT** (Intel: Hyper-Threading) hat er zwei Registersätze, die sich ALU, FPU und Caches teilen.",
+   "warum": "Wartet ein Thread auf den RAM, stehen ALUs still. Mit SMT kann der zweite Thread in der Lücke rechnen. Das bringt grob 10 bis 30 % mehr Durchsatz, aber keine doppelte Leistung.",
+   "wie": "Das Betriebssystem sieht jeden Hardware-Thread als eigene CPU. Sein **Scheduler** legt Software-Threads darauf. Wechselt er den Thread, sichert er den Registersatz in den RAM und lädt einen anderen (**Kontextwechsel**).",
+   "bilder": [
+    {
+     "typ": "zeitachse",
+     "titel": "Ohne und mit SMT",
+     "ende": 10,
+     "spuren": [
+      {
+       "name": "Kern ohne SMT",
+       "bloecke": [
+        [
+         0,
+         2,
+         "A",
+         "#38bdf8"
+        ],
+        [
+         2,
+         4,
+         "wartet",
+         "#334155"
+        ],
+        [
+         4,
+         6,
+         "A",
+         "#38bdf8"
+        ],
+        [
+         6,
+         8,
+         "wartet",
+         "#334155"
+        ],
+        [
+         8,
+         10,
+         "A",
+         "#38bdf8"
+        ]
+       ]
+      },
+      {
+       "name": "SMT: Thread A",
+       "bloecke": [
+        [
+         0,
+         2,
+         "A",
+         "#38bdf8"
+        ],
+        [
+         4,
+         6,
+         "A",
+         "#38bdf8"
+        ],
+        [
+         8,
+         10,
+         "A",
+         "#38bdf8"
+        ]
+       ]
+      },
+      {
+       "name": "SMT: Thread B",
+       "bloecke": [
+        [
+         2,
+         4,
+         "B",
+         "#f472b6"
+        ],
+        [
+         6,
+         8,
+         "B",
+         "#f472b6"
+        ]
+       ]
+      }
+     ],
+     "text": "Mit SMT füllt Thread B die Wartezeiten von Thread A. Die Rechenwerke sind dieselben."
+    }
+   ],
+   "kennzahlen": [
+    [
+     "Pi 5 (A76)",
+     "kein SMT: 4 Kerne = 4 Hardware-Threads"
+    ],
+    [
+     "Typischer Intel-Laptop",
+     "viele Kerne mit Hyper-Threading: 2 Threads je P-Kern"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "SMT",
+     "steht": "Simultaneous Multithreading",
+     "text": "Mehrere Threads teilen sich die Rechenwerke eines Kerns."
+    },
+    {
+     "wort": "Hyper-Threading",
+     "text": "Intels Name für SMT."
+    },
+    {
+     "wort": "lscpu: Thread(s) per core",
+     "text": "Zeigt, ob SMT aktiv ist (2) oder nicht (1)."
+    }
+   ],
+   "software": "Dein Laptop zeigt in `htop` vielleicht 16 CPUs bei 8 Kernen: SMT. Auf dem Pi 5 sind es 4. Das erklärt, warum derselbe Code auf beiden unterschiedlich skaliert.",
+   "robotik": "🤖 Für harte Regelkreise schaltet man SMT manchmal ab, weil der Nachbar-Thread die Laufzeit schwer vorhersagbar macht.",
+   "links": {
+    "fuehrt-zu": [
+     "thread"
+    ],
+    "siehe": [
+     "register",
+     "kern",
+     "kern-weitere"
+    ]
+   }
+  },
+  {
+   "id": "addierer",
+   "titel": "Addierer",
+   "icon": "➕",
+   "art": "grundlage",
+   "unter": "aus Halb- und Volladdierern",
+   "kurz": "Addiert zwei Binärzahlen Bit für Bit, mit Übertrag, genau wie schriftliches Addieren in der Schule.",
+   "was": "Ein 64-Bit-Addierer besteht aus 64 **Volladdierern**. Jeder addiert zwei Bits und den Übertrag von rechts und gibt Summe und neuen Übertrag weiter. Subtraktion ist Addition mit dem **Zweierkomplement**.",
+   "warum": "Addieren ist die häufigste Operation überhaupt: Rechnen, Adressen berechnen, Schleifenzähler. Schnelle Addierer warten nicht, bis der Übertrag durch alle 64 Bits gelaufen ist, sondern berechnen ihn vorab (**Carry-Lookahead**).",
+   "wie": "```\n   0101   (5)\n + 0011   (3)\n ------\n   1000   (8)\n```\nVon rechts: 1+1 = 0, Übertrag 1. 0+1+1 = 0, Übertrag 1. 1+0+1 = 0, Übertrag 1. 0+0+1 = 1.",
+   "begriffe": [
+    {
+     "wort": "Übertrag",
+     "steht": "engl. carry",
+     "text": "Das „1 im Sinn“ beim Addieren."
+    },
+    {
+     "wort": "Zweierkomplement",
+     "text": "So werden negative Zahlen gespeichert: alle Bits umdrehen, 1 addieren. Dann ist a − b einfach a + (−b)."
+    },
+    {
+     "wort": "Overflow",
+     "text": "Ergebnis passt nicht mehr in die Bits. Ein int8 mit 127 + 1 wird −128."
+    }
+   ],
+   "software": "Python-`int` sind beliebig groß, es gibt keinen Overflow. numpy-Arrays mit `int8` oder `uint16` laufen dagegen über, wie echte Register.",
+   "robotik": "🤖 Ein 16-Bit-Encoder-Zähler auf dem Mikrocontroller springt nach 65535 auf 0. Die Odometrie muss das Überlaufen erkennen.",
+   "links": {
+    "fuehrt-zu": [
+     "alu"
+    ],
+    "siehe": [
+     "flags"
+    ]
+   },
+   "schema": {
+    "spalten": 2,
+    "rahmen": "Addierer von innen",
+    "text": "Ein Halbaddierer addiert zwei Bits. Zwei davon plus ein ODER ergeben einen Volladdierer. Alle bestehen aus Gattern.",
+    "kinder": [
+     {
+      "id": "halbaddierer",
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "volladdierer",
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "gatter",
+      "x": 1,
+      "y": 2,
+      "w": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "logik",
+   "titel": "Logikeinheit",
+   "icon": "🔀",
+   "art": "grundlage",
+   "unter": "UND, ODER, XOR, NICHT",
+   "kurz": "Verknüpft zwei Zahlen Bit für Bit: UND, ODER, exklusives ODER, NICHT.",
+   "was": "Für jedes der 64 Bits sitzt ein Gatter. `0b1100 & 0b1010` ergibt `0b1000`: nur wo beide 1 sind.",
+   "warum": "Bitoperationen sind das Werkzeug, um einzelne Bits zu setzen, zu löschen und zu prüfen. Das braucht man für Hardware-Register, Flags und Masken.",
+   "begriffe": [
+    {
+     "wort": "&",
+     "steht": "UND (AND)",
+     "text": "Bit ist 1, wenn beide 1 sind. Zum **Prüfen** und **Löschen** von Bits."
+    },
+    {
+     "wort": "|",
+     "steht": "ODER (OR)",
+     "text": "Bit ist 1, wenn mindestens eins 1 ist. Zum **Setzen** von Bits."
+    },
+    {
+     "wort": "^",
+     "steht": "Exklusiv-ODER (XOR)",
+     "text": "Bit ist 1, wenn genau eins 1 ist. Zum **Umschalten** von Bits."
+    },
+    {
+     "wort": "~",
+     "steht": "NICHT (NOT)",
+     "text": "Alle Bits umdrehen."
+    },
+    {
+     "wort": "0b",
+     "text": "Vorsilbe für Binärzahlen in Python und C, z. B. `0b1010` = 10."
+    }
+   ],
+   "software": "Python: `flags & 0b0100` prüft Bit 2. C auf dem Arduino: `PORTB &= ~(1 << 5)` löscht Bit 5, die LED geht aus.",
+   "robotik": "🤖 Statusbytes von Sensoren (z. B. „Daten bereit“ in Bit 0 einer IMU) liest man mit `&` aus.",
+   "links": {
+    "braucht": [
+     "gatter"
+    ],
+    "fuehrt-zu": [
+     "alu"
+    ],
+    "siehe": [
+     "schieber"
+    ]
+   },
+   "module": [
+    "arduino",
+    "python"
+   ]
+  },
+  {
+   "id": "schieber",
+   "titel": "Schieber",
+   "icon": "↔️",
+   "art": "grundlage",
+   "unter": "Shift, << und >>",
+   "kurz": "Verschiebt alle Bits nach links oder rechts. Eins nach links = mal 2.",
+   "was": "Ein **Barrel Shifter** verschiebt eine Zahl in einem Takt um beliebig viele Stellen. `5 << 1` = `10`, `5 << 3` = `40`, `40 >> 2` = `10`.",
+   "warum": "Schieben ist viel billiger als Multiplizieren. Compiler ersetzen `x * 8` darum oft durch `x << 3`. Und `1 << n` ist die einfachste Art, eine Maske für Bit n zu bauen.",
+   "begriffe": [
+    {
+     "wort": "<<",
+     "steht": "nach links schieben",
+     "text": "Mal 2 hoch n."
+    },
+    {
+     "wort": ">>",
+     "steht": "nach rechts schieben",
+     "text": "Ganzzahlig durch 2 hoch n."
+    },
+    {
+     "wort": "1 << 5",
+     "text": "Eine 1 an Stelle 5: `0b100000` = 32. Maske für Bit 5."
+    }
+   ],
+   "software": "Beim Zusammensetzen von Sensordaten: `wert = (hoch << 8) | tief` baut aus zwei Bytes eine 16-Bit-Zahl.",
+   "links": {
+    "fuehrt-zu": [
+     "alu"
+    ],
+    "siehe": [
+     "logik"
+    ]
+   }
+  },
+  {
+   "id": "flags",
+   "titel": "Flags",
+   "icon": "🚩",
+   "art": "grundlage",
+   "unter": "N Z C V",
+   "kurz": "Vier Bits, in denen die ALU sich merkt, wie die letzte Rechnung ausging: negativ, null, Übertrag, Überlauf.",
+   "was": "Bei ARM heißen sie **N** (Negative), **Z** (Zero), **C** (Carry), **V** (oVerflow). Bei x86: SF, ZF, CF, OF im Register EFLAGS.",
+   "warum": "So werden aus Rechnungen Entscheidungen. `if a == b` wird zu: `cmp` (rechnet a − b, merkt nur die Flags), dann `b.eq` (springe, wenn Z = 1).",
+   "wie": "```\ncmp  x0, x1      // a - b, nur Flags setzen\nb.eq gleich      // springe, wenn Z = 1\n```",
+   "begriffe": [
+    {
+     "wort": "cmp",
+     "steht": "compare",
+     "text": "Vergleichen = subtrahieren ohne Ergebnis zu speichern."
+    },
+    {
+     "wort": "b.eq / b.ne / b.lt",
+     "steht": "branch if equal / not equal / less than",
+     "text": "Bedingte Sprünge bei ARM."
+    }
+   ],
+   "software": "Jedes `if`, `while` und `for` in deinem Code wird am Ende zu `cmp` und einem bedingten Sprung.",
+   "links": {
+    "fuehrt-zu": [
+     "steuerwerk"
+    ],
+    "siehe": [
+     "alu",
+     "addierer"
+    ]
+   }
+  },
+  {
+   "id": "halbaddierer",
+   "titel": "Halbaddierer",
+   "icon": "½",
+   "art": "grundlage",
+   "unter": "XOR + AND",
+   "kurz": "Addiert zwei einzelne Bits: Summe = A XOR B, Übertrag = A UND B.",
+   "was": "Zwei Eingänge, zwei Ausgänge. 0+0 = 0, 0+1 = 1, 1+1 = 10 (Summe 0, Übertrag 1).",
+   "wie": "```\nA B | Summe Übertrag\n0 0 |   0     0\n0 1 |   1     0\n1 0 |   1     0\n1 1 |   0     1\n```",
+   "warum": "„Halb“, weil er keinen Übertrag von rechts annehmen kann. Dafür braucht es den Volladdierer.",
+   "links": {
+    "braucht": [
+     "gatter"
+    ],
+    "fuehrt-zu": [
+     "volladdierer"
+    ]
+   }
+  },
+  {
+   "id": "volladdierer",
+   "titel": "Volladdierer",
+   "icon": "➕",
+   "art": "grundlage",
+   "unter": "3 Eingänge",
+   "kurz": "Addiert zwei Bits **und** den Übertrag von rechts. 64 davon hintereinander ergeben einen 64-Bit-Addierer.",
+   "was": "Aufgebaut aus zwei Halbaddierern und einem ODER-Gatter. Eingänge A, B, Übertrag rein. Ausgänge Summe, Übertrag raus.",
+   "warum": "Erst mit dem Übertrag von rechts kann man mehrstellige Zahlen addieren. Reiht man sie hintereinander, wandert der Übertrag durch (**Ripple Carry**).",
+   "links": {
+    "braucht": [
+     "halbaddierer",
+     "gatter"
+    ],
+    "fuehrt-zu": [
+     "addierer"
+    ]
+   }
+  },
+  {
+   "id": "gatter",
+   "titel": "Logikgatter",
+   "icon": "🔣",
+   "art": "grundlage",
+   "unter": "NAND, NOT, AND, OR, XOR",
+   "kurz": "Die kleinsten Rechenbausteine: wenige Transistoren, die aus Eingangsbits ein Ausgangsbit machen.",
+   "was": "Ein **Gatter** setzt eine logische Verknüpfung in Schaltung um. In **CMOS**-Technik besteht ein NICHT-Gatter aus 2 Transistoren, ein NAND aus 4. Aus NAND allein lässt sich **jede** andere Schaltung bauen.",
+   "warum": "Mit nur 0 und 1 und wenigen Verknüpfungen kann man alles berechnen (Boolesche Algebra). Und Transistoren sind ideale Schalter für 0 und 1: Entweder leitet der Kanal oder nicht. Rauschen stört kaum, weil nur zwei Zustände unterschieden werden.",
+   "wie": "Aus Gattern werden Addierer (rechnen), Multiplexer (auswählen) und Flip-Flops (speichern). Aus diesen ALU, Register und Steuerwerk.",
+   "begriffe": [
+    {
+     "wort": "NAND",
+     "steht": "NOT AND",
+     "text": "Ausgang 0 nur, wenn beide Eingänge 1 sind. Universalgatter."
+    },
+    {
+     "wort": "CMOS",
+     "steht": "Complementary Metal-Oxide-Semiconductor",
+     "text": "Technik mit Paaren aus n- und p-Transistoren. Verbraucht fast nur beim Umschalten Strom."
+    },
+    {
+     "wort": "Wahrheitstabelle",
+     "text": "Liste aller Eingänge mit dem Ausgang."
+    },
+    {
+     "wort": "Boolesche Algebra",
+     "text": "Rechnen mit wahr/falsch. In Python: `and`, `or`, `not` (logisch) und `&`, `|`, `~` (bitweise)."
+    }
+   ],
+   "software": "`if sensor_ok and not notaus:` ist dieselbe Logik, nur in Software. Auf dem Chip wäre es ein UND-Gatter mit einem NICHT davor.",
+   "robotik": "🤖 Not-Aus-Ketten werden oft bewusst in Hardware-Logik gebaut statt in Software, weil Gatter nicht abstürzen.",
+   "links": {
+    "braucht": [
+     "transistor"
+    ],
+    "fuehrt-zu": [
+     "addierer",
+     "logik",
+     "flipflop"
+    ]
+   },
+   "module": [
+    "elektronik"
+   ],
+   "schema": {
+    "spalten": 2,
+    "rahmen": "Gatter von innen",
+    "text": "Jedes Gatter ist ein kleines Netz aus Transistoren.",
+    "kinder": [
+     {
+      "id": "nand",
+      "x": 1,
+      "y": 1
+     },
+     {
+      "id": "flipflop",
+      "x": 2,
+      "y": 1
+     },
+     {
+      "id": "transistor",
+      "x": 1,
+      "y": 2,
+      "w": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "nand",
+   "titel": "NAND-Gatter",
+   "icon": "⊼",
+   "art": "grundlage",
+   "unter": "4 Transistoren",
+   "kurz": "Das Universalgatter: Aus NAND allein lässt sich jede digitale Schaltung bauen.",
+   "wie": "```\nA B | NAND\n0 0 |  1\n0 1 |  1\n1 0 |  1\n1 1 |  0\n```\nNICHT = NAND mit beiden Eingängen verbunden. UND = NAND + NICHT.",
+   "warum": "In CMOS ist NAND besonders klein und schnell. Auch **NAND-Flash** in SSDs heißt so, weil die Zellen ähnlich in Reihe geschaltet sind.",
+   "links": {
+    "braucht": [
+     "transistor"
+    ],
+    "fuehrt-zu": [
+     "halbaddierer"
+    ],
+    "siehe": [
+     "massenspeicher"
+    ]
+   }
+  },
+  {
+   "id": "flipflop",
+   "titel": "Flip-Flop",
+   "icon": "🔁",
+   "art": "grundlage",
+   "unter": "speichert 1 Bit",
+   "kurz": "Zwei rückgekoppelte Gatter, die sich gegenseitig festhalten: So merkt sich eine Schaltung ein Bit.",
+   "was": "Ein **Flip-Flop** übernimmt bei der Taktflanke den Wert am Eingang und hält ihn bis zur nächsten Flanke. 64 Flip-Flops nebeneinander sind ein 64-Bit-**Register**.",
+   "warum": "Rechnen allein reicht nicht, man muss Zwischenergebnisse halten. Die Rückkopplung macht aus einer Rechenschaltung eine Speicherschaltung. Der Takt sorgt dafür, dass alle gleichzeitig übernehmen.",
+   "begriffe": [
+    {
+     "wort": "D-Flip-Flop",
+     "steht": "Data",
+     "text": "Die häufigste Form: übernimmt D bei der steigenden Flanke."
+    },
+    {
+     "wort": "Latch",
+     "text": "Verwandt, übernimmt aber, solange der Takt aktiv ist, nicht nur an der Flanke."
+    }
+   ],
+   "links": {
+    "braucht": [
+     "gatter",
+     "takt"
+    ],
+    "fuehrt-zu": [
+     "register"
+    ]
+   }
+  },
+  {
+   "id": "transistor",
+   "titel": "Transistor",
+   "icon": "🔘",
+   "art": "grundlage",
+   "unter": "MOSFET, der Schalter",
+   "kurz": "Der kleinste Baustein: ein elektrischer Schalter ohne bewegliche Teile. Milliarden davon ergeben einen Prozessor.",
+   "was": "Ein **MOSFET** hat drei Anschlüsse: **Source**, **Drain** und **Gate**. Liegt am Gate eine Spannung an, bildet sich ein leitender Kanal zwischen Source und Drain: Schalter zu, 1. Ohne Spannung: Schalter offen, 0.",
+   "warum": "Ein Transistor schaltet in Pikosekunden, braucht kaum Strom und lässt sich in Nanometer-Größe fertigen. Darum passen Milliarden auf einen Chip, und darum ist Rechnen so billig geworden.",
+   "wie": "Silizium wird so verunreinigt (**dotiert**), dass es Elektronen (n) oder Löcher (p) leitet. Das Gate ist durch eine hauchdünne Isolierschicht getrennt. Sein elektrisches Feld zieht Ladungsträger an und öffnet den Kanal.",
+   "vorstellen": "Ein Wasserhahn, der nicht mit der Hand, sondern mit Wasserdruck an einem dritten Rohr geöffnet wird. Kein Druck, kein Fluss.",
+   "kennzahlen": [
+    [
+     "Schaltzeit",
+     "Pikosekunden"
+    ],
+    [
+     "Anzahl",
+     "moderne SoCs: viele Milliarden"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "MOSFET",
+     "steht": "Metal-Oxide-Semiconductor Field-Effect Transistor",
+     "text": "Feldeffekttransistor: Das Feld am Gate steuert den Strom."
+    },
+    {
+     "wort": "Gate, Source, Drain",
+     "text": "Steuer-Anschluss, Quelle, Abfluss."
+    },
+    {
+     "wort": "nm-Prozess",
+     "text": "Name der Fertigungsgeneration, z. B. 16 nm beim BCM2712. Heute eher ein Markenname als ein echtes Maß."
+    },
+    {
+     "wort": "Halbleiter",
+     "text": "Material zwischen Leiter und Isolator, dessen Leitfähigkeit man steuern kann (Silizium)."
+    }
+   ],
+   "software": "Jedes Bit deiner Variablen ist am Ende ein Transistor, der leitet oder nicht.",
+   "robotik": "🤖 Derselbe MOSFET, nur groß, schaltet im **Motortreiber** die Motorströme. Im Prozessor ist er winzig und schaltet Bits.",
+   "links": {
+    "fuehrt-zu": [
+     "gatter"
+    ],
+    "siehe": [
+     "ram",
+     "l3"
+    ]
+   },
+   "module": [
+    "elektronik",
+    "elektrotechnik"
+   ]
+  },
+  {
+   "id": "speicherhierarchie",
+   "titel": "Speicherhierarchie",
+   "icon": "🔺",
+   "art": "speicher",
+   "unter": "vom Register bis zur Cloud",
+   "kurz": "Alle Speicherarten in einer Pyramide: oben winzig und blitzschnell, unten riesig und langsam. Tippe eine Stufe an.",
+   "ansicht": "pyramide",
+   "stufen": [
+    "register",
+    "l1",
+    "l2",
+    "l3",
+    "ram",
+    "massenspeicher",
+    "festplatte",
+    "netz"
+   ],
+   "schema_text": "Gelb steht, wie lange ein Zugriff dauern würde, wenn ein Takt der CPU eine Sekunde wäre.",
+   "pyr_legende": "Werte für einen Raspberry Pi 5 bei 2,4 GHz, gerundet. Entscheidend ist nicht die genaue Zahl, sondern der Sprung um Faktor 10 bis 1000 von Stufe zu Stufe.",
+   "was": "Kein Speicher ist gleichzeitig **schnell, groß, billig und dauerhaft**. Darum stapelt man Stufen: Jede hält eine Kopie des gerade Wichtigen aus der Stufe darunter.\n\nDie übergeordnete Einteilung ist immer gleich, egal welcher Rechner:\n- **Register**: im Kern, ein Takt.\n- **Caches** (SRAM): L1, L2, L3, Nanosekunden.\n- **Arbeitsspeicher** (DRAM): Gigabyte, ≈ 100 ns, flüchtig.\n- **Massenspeicher** (Flash, Festplatte): dauerhaft, Mikro- bis Millisekunden.\n- **Netz** (Server, Cloud): beliebig groß, Millisekunden.",
+   "warum": "Schnelle Speicherzellen (SRAM, 6 Transistoren je Bit) brauchen viel Fläche und Strom. Dichte Zellen (DRAM, Flash) sind langsamer. Weil Programme meist auf **wenige, nahe beieinander liegende** Daten zugreifen (Lokalität), reicht es, das Wichtigste oben zu halten.",
+   "wie": "Der Kern fragt immer oben an. Fehlt etwas (Miss), geht die Anfrage eine Stufe tiefer, und die Daten wandern auf dem Rückweg in alle Stufen darüber. Register und Caches verwaltet die Hardware, RAM und Massenspeicher das Betriebssystem, das Netz dein Programm.",
+   "kennzahlen": [
+    [
+     "Technik oben",
+     "Flip-Flops (Register), SRAM (Caches)"
+    ],
+    [
+     "Technik Mitte",
+     "DRAM (Arbeitsspeicher)"
+    ],
+    [
+     "Technik unten",
+     "NAND-Flash (SSD, SD), Magnetscheiben (HDD)"
+    ],
+    [
+     "Flüchtig",
+     "alles bis einschließlich RAM"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "flüchtig",
+     "steht": "engl. volatile",
+     "text": "Inhalt geht ohne Strom verloren."
+    },
+    {
+     "wort": "Lokalität",
+     "text": "Zeitlich: Was gerade gebraucht wurde, wird bald wieder gebraucht. Räumlich: Was daneben liegt, auch."
+    },
+    {
+     "wort": "Swap",
+     "text": "Wenn der RAM voll ist, lagert Linux Seiten auf den Massenspeicher aus. Dann wird alles extrem langsam."
+    }
+   ],
+   "software": "Du merkst die Hierarchie überall: numpy schlägt Python-Listen (Cache), `functools.lru_cache` hält Ergebnisse im RAM statt neu zu rechnen, eine Datei einmal einzulesen ist besser als in jeder Schleife.",
+   "robotik": "🤖 Eine Karte, die der Roboter ständig braucht, gehört in den RAM, nicht in jede Abfrage von der SD-Karte. Und Daten vom Server (Netz) sind für einen Regelkreis immer zu langsam.",
+   "links": {
+    "siehe": [
+     "ram",
+     "l1",
+     "l3",
+     "register",
+     "massenspeicher"
+    ]
+   },
+   "module": [
+    "hardware"
+   ]
+  },
+  {
+   "id": "festplatte",
+   "titel": "Festplatte (HDD)",
+   "icon": "💿",
+   "art": "speicher",
+   "unter": "Magnetscheiben",
+   "kurz": "Drehende Magnetscheiben mit einem Lesekopf. Riesig und billig, aber langsam und stoßempfindlich.",
+   "was": "Daten liegen als Magnetisierung auf Scheiben, die sich mit z. B. 7200 Umdrehungen pro Minute drehen. Ein Kopf fährt zur richtigen Spur und wartet, bis die Stelle vorbeikommt.",
+   "warum": "Pro Terabyte am billigsten. Darum noch in Servern und Archiven. Auf Robotern nie: Erschütterungen können den Kopf auf die Scheibe schlagen lassen.",
+   "kennzahlen": [
+    [
+     "Zugriff",
+     "≈ 5 bis 10 ms"
+    ],
+    [
+     "Größe",
+     "mehrere TB"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "HDD",
+     "steht": "Hard Disk Drive",
+     "text": "Festplattenlaufwerk."
+    },
+    {
+     "wort": "Seek Time",
+     "text": "Zeit, bis der Kopf auf der richtigen Spur ist."
+    }
+   ],
+   "links": {
+    "siehe": [
+     "massenspeicher",
+     "speicherhierarchie"
+    ]
+   },
+   "pyr": {
+    "groesse": "Terabyte",
+    "zeit": "≈ 5 ms",
+    "gefuehl": "5 Monate"
+   }
+  },
+  {
+   "id": "netz",
+   "titel": "Netz und Cloud",
+   "icon": "☁️",
+   "art": "verbindung",
+   "unter": "anderer Rechner",
+   "kurz": "Speicher auf einem anderen Rechner: unbegrenzt groß, aber jeder Zugriff geht durchs Netzwerk.",
+   "was": "Ein Server im WLAN oder im Internet. Daten kommen per TCP/IP, z. B. über HTTP, SSH oder bei ROS 2 über DDS.",
+   "warum": "Was nicht auf den Roboter passt (große Karten, KI-Modelle, Auswertung), lagert man aus. Dafür muss man mit Verzögerung und Ausfällen rechnen.",
+   "kennzahlen": [
+    [
+     "WLAN im Raum",
+     "≈ 1 bis 5 ms"
+    ],
+    [
+     "Internet",
+     "≈ 20 bis 100 ms"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "Latenz",
+     "text": "Verzögerung bis zur Antwort. `ping` misst sie."
+    },
+    {
+     "wort": "Durchsatz",
+     "text": "Datenmenge pro Sekunde."
+    }
+   ],
+   "robotik": "🤖 Regelkreise und Not-Aus nie über das Netz. Visualisierung (RViz auf dem Laptop) und Logging dagegen gern.",
+   "links": {
+    "siehe": [
+     "speicherhierarchie",
+     "bus"
+    ]
+   },
+   "module": [
+    "netzwerk",
+    "protokolle"
+   ],
+   "pyr": {
+    "groesse": "unbegrenzt",
+    "zeit": "≈ 1 bis 100 ms",
+    "gefuehl": "1 Monat bis 8 Jahre"
+   }
+  },
+  {
+   "id": "cpu-varianten",
+   "titel": "CPU-Varianten",
+   "icon": "🧬",
+   "art": "rechnen",
+   "unter": "x86, ARM, RISC-V, Mikrocontroller",
+   "kurz": "Warum es verschiedene Prozessorfamilien gibt und welche Bauteile jede mitbringt. Tippe eine Variante an.",
+   "ansicht": "vergleich",
+   "varianten": [
+    "x86",
+    "arm-a",
+    "arm-m",
+    "risc-v",
+    "avr",
+    "xtensa",
+    "gpu"
+   ],
+   "spalten": [
+    [
+     "isa",
+     "Befehlssatz"
+    ],
+    [
+     "kerne",
+     "Kerne"
+    ],
+    [
+     "besonders",
+     "Besondere Bauteile"
+    ],
+    [
+     "fehlt",
+     "Fehlt meist"
+    ],
+    [
+     "robotik",
+     "Auf dem Roboter"
+    ]
+   ],
+   "achse": [
+    "◀ groß, schnell, viel Strom",
+    "klein, sparsam, Echtzeit ▶"
+   ],
+   "schema_text": "Die Grundbausteine sind überall gleich: Steuerwerk, ALU, Register, Speicher. Was sich unterscheidet: der **Befehlssatz** (die Sprache) und was zusätzlich verbaut ist, je nach Zweck.",
+   "was": "Eine **CPU-Variante** ist vor allem durch zwei Dinge bestimmt:\n- den **Befehlssatz** (ISA), also welche Befehle sie versteht: x86-64, ARM, RISC-V, AVR …\n- die **Mikroarchitektur**, also wie ein Hersteller diesen Befehlssatz in Hardware baut: Cortex-A76, Cortex-M4, Intel Core …\n\nDazu kommt der **Zweck**: Anwendungsprozessor (mit MMU, für Linux) oder Mikrocontroller (mit Flash, Timern und Pins auf dem Chip, für Echtzeit).",
+   "warum": "Jede Variante ist ein Kompromiss zwischen Leistung, Stromverbrauch, Preis und Vorhersagbarkeit. Ein Laptop will Leistung, ein Akku-Sensor will Mikrowatt, eine Motorregelung will auf die Mikrosekunde pünktlich sein.",
+   "begriffe": [
+    {
+     "wort": "ISA",
+     "steht": "Instruction Set Architecture",
+     "text": "Befehlssatzarchitektur, die „Sprache“ der CPU."
+    },
+    {
+     "wort": "Mikroarchitektur",
+     "text": "Die konkrete Bauweise, z. B. Cortex-A76. Dieselbe ISA kann sehr verschieden gebaut sein."
+    },
+    {
+     "wort": "MCU",
+     "steht": "Microcontroller Unit",
+     "text": "Mikrocontroller: CPU, Flash, RAM und Peripherie auf einem Chip."
+    },
+    {
+     "wort": "MPU / Anwendungsprozessor",
+     "text": "Prozessor für ein volles Betriebssystem, mit MMU und externem RAM."
+    }
+   ],
+   "links": {
+    "siehe": [
+     "cisc-risc",
+     "isa",
+     "von-neumann"
+    ]
+   },
+   "module": [
+    "hardware",
+    "arduino",
+    "raspberrypi"
+   ]
+  },
+  {
+   "id": "x86",
+   "titel": "x86-64",
+   "icon": "💻",
+   "art": "rechnen",
+   "unter": "Intel, AMD",
+   "kurz": "Die Familie der PCs und Laptops. CISC-Befehlssatz, sehr hohe Leistung pro Kern, viel Strom.",
+   "was": "**x86** stammt von Intel (8086, 1978), die 64-Bit-Erweiterung **x86-64** (auch AMD64) von AMD. Befehle sind unterschiedlich lang (1 bis 15 Byte) und können auch direkt mit dem Speicher rechnen (**CISC**).",
+   "warum": "Abwärtskompatibilität über Jahrzehnte: Alte Programme laufen noch. Der Preis ist ein aufwendiger Decoder, der die komplexen Befehle intern in einfache **µops** zerlegt, die dann RISC-artig ausgeführt werden.",
+   "begriffe": [
+    {
+     "wort": "CISC",
+     "steht": "Complex Instruction Set Computer",
+     "text": "Viele, mächtige, unterschiedlich lange Befehle."
+    },
+    {
+     "wort": "µops",
+     "steht": "Micro-Operations",
+     "text": "Interne Teilbefehle, in die x86-Befehle zerlegt werden."
+    },
+    {
+     "wort": "48 01 D8",
+     "text": "Maschinencode für `add rax, rbx`: 3 Byte. 48 = REX-Präfix für 64 Bit, 01 = add, D8 = welche Register."
+    },
+    {
+     "wort": "AVX",
+     "steht": "Advanced Vector Extensions",
+     "text": "SIMD-Erweiterung von x86, das Gegenstück zu NEON."
+    }
+   ],
+   "robotik": "🤖 Dein Laptop mit Gazebo und RViz. Auch Industrie-PCs in großen Robotern. Für kleine Akku-Roboter meist zu stromhungrig.",
+   "links": {
+    "siehe": [
+     "cisc-risc",
+     "arm-a",
+     "isa"
+    ]
+   },
+   "werte": {
+    "isa": "x86-64, CISC, 1 bis 15 Byte je Befehl",
+    "kerne": "4 bis 24, oft mit SMT",
+    "besonders": "µop-Decoder, große Caches, AVX, Hyper-Threading",
+    "fehlt": "–",
+    "robotik": "Laptop, Simulation, Industrie-PC"
+   }
+  },
+  {
+   "id": "arm-a",
+   "titel": "ARM Cortex-A",
+   "icon": "📱",
+   "art": "rechnen",
+   "unter": "Raspberry Pi, Jetson, Handy",
+   "kurz": "Anwendungsprozessoren mit ARM-Befehlssatz: genug Leistung für Linux und ROS 2, bei wenig Strom.",
+   "was": "ARM entwirft Kerne und verkauft die Baupläne. Chiphersteller (Broadcom, NVIDIA, Qualcomm, Apple) bauen daraus SoCs. **Cortex-A** ist die Reihe für „Application“: mit **MMU**, Caches, oft Out-of-Order, für Linux und Android.",
+   "warum": "**RISC**-Befehlssatz mit festen 32-Bit-Befehlen macht den Decoder einfach und sparsam. Darum stecken ARM-Kerne in fast jedem Handy und in Einplatinenrechnern.",
+   "begriffe": [
+    {
+     "wort": "AArch64",
+     "text": "64-Bit-Modus der ARM-Architektur (ARMv8 und neuer). `uname -m` zeigt am Pi `aarch64`."
+    },
+    {
+     "wort": "8B020020",
+     "text": "Maschinencode für `add x0, x1, x2`: immer genau 4 Byte."
+    },
+    {
+     "wort": "Cortex-A76 / A78AE",
+     "text": "Kerne im Pi 5 / im Jetson Orin. AE = Automotive Enhanced, für sicherheitskritische Anwendungen."
+    }
+   ],
+   "robotik": "🤖 Das Gehirn der meisten kleinen Roboter: Raspberry Pi 5 (A76), Jetson Orin (A78AE). Pakete müssen für `arm64` gebaut sein, darum gibt es bei Docker-Images manchmal „exec format error“.",
+   "links": {
+    "siehe": [
+     "cisc-risc",
+     "arm-m",
+     "isa",
+     "kern"
+    ]
+   },
+   "module": [
+    "raspberrypi",
+    "docker"
+   ],
+   "werte": {
+    "isa": "ARMv8/v9 (AArch64), RISC, 4 Byte je Befehl",
+    "kerne": "4 bis 12",
+    "besonders": "MMU, NEON, big.LITTLE",
+    "fehlt": "meist kein SMT",
+    "robotik": "Raspberry Pi 5, Jetson: ROS 2, Nav2"
+   }
+  },
+  {
+   "id": "arm-m",
+   "titel": "ARM Cortex-M",
+   "icon": "🎛️",
+   "art": "rechnen",
+   "unter": "STM32, Teensy, Pico",
+   "kurz": "Mikrocontroller-Kerne: kein Linux, keine MMU, aber pünktlich auf die Mikrosekunde.",
+   "was": "**Cortex-M** (Microcontroller) ist ARMs Reihe für Mikrocontroller: M0 (winzig) bis M7 (schnell, mit FPU und Cache). Der Chip hat **Flash** für das Programm, **SRAM** für Daten und viel **Peripherie**: Timer, PWM, ADC, UART, I2C, SPI, CAN.",
+   "warum": "Für Motorregelung zählt **Vorhersagbarkeit**: Ein Interrupt muss in wenigen Takten bedient werden, jedes Mal gleich schnell. Ohne Betriebssystem, ohne MMU, ohne Out-of-Order gibt es keine Überraschungen.",
+   "begriffe": [
+    {
+     "wort": "NVIC",
+     "steht": "Nested Vectored Interrupt Controller",
+     "text": "Interrupt-Controller der Cortex-M mit Prioritäten."
+    },
+    {
+     "wort": "Thumb-2",
+     "text": "Befehlssatz der Cortex-M mit 16- und 32-Bit-Befehlen, kompakt für kleinen Flash."
+    },
+    {
+     "wort": "RTOS",
+     "steht": "Real-Time Operating System",
+     "text": "Kleines Echtzeit-Betriebssystem, z. B. FreeRTOS, Zephyr. micro-ROS läuft darauf."
+    },
+    {
+     "wort": "RP2040",
+     "text": "Chip des Raspberry Pi Pico mit zwei Cortex-M0+. Der Nachfolger RP2350 hat Cortex-M33 und RISC-V-Kerne."
+    }
+   ],
+   "robotik": "🤖 Motorregler, Encoder lesen, IMU abfragen, PWM erzeugen. Über **micro-ROS** kann ein STM32 direkt im ROS-2-Netz mitreden.",
+   "links": {
+    "siehe": [
+     "arm-a",
+     "avr",
+     "isa"
+    ]
+   },
+   "module": [
+    "arduino",
+    "platformio",
+    "elektronik"
+   ],
+   "werte": {
+    "isa": "ARMv6-M bis v8-M, Thumb-2",
+    "kerne": "1 bis 2",
+    "besonders": "Flash, SRAM, Timer, PWM, ADC, NVIC",
+    "fehlt": "MMU, großer Cache, Linux",
+    "robotik": "Motorregler, Sensor-Knoten, micro-ROS"
+   }
+  },
+  {
+   "id": "risc-v",
+   "titel": "RISC-V",
+   "icon": "🆓",
+   "art": "rechnen",
+   "unter": "offener Befehlssatz",
+   "kurz": "Ein freier, offener Befehlssatz: Jeder darf ihn ohne Lizenz nutzen und eigene Kerne bauen.",
+   "was": "**RISC-V** (sprich „Risk Five“) entstand an der Uni Berkeley. Es gibt einen kleinen Grundbefehlssatz (RV32I oder RV64I) und **Erweiterungen**, die man je nach Bedarf dazunimmt: M (Multiplikation), A (atomar), F/D (Gleitkomma), C (kurze Befehle), V (Vektoren).",
+   "warum": "Keine Lizenzgebühren, keine Abhängigkeit von einer Firma, und man kann genau so viel einbauen, wie man braucht. Darum wächst RISC-V schnell, vom Mikrocontroller bis zum Server.",
+   "begriffe": [
+    {
+     "wort": "RV32IMAC",
+     "text": "Name einer Konfiguration: 32 Bit, Grundsatz I, dazu M, A und C."
+    },
+    {
+     "wort": "x0",
+     "text": "Bei RISC-V ist Register x0 immer 0. Praktischer Trick für viele Befehle."
+    }
+   ],
+   "robotik": "🤖 Steckt im ESP32-C3 und C6 und im RP2350 (Raspberry Pi Pico 2) als Zweitkern. Für dich wichtig: Code in C oder MicroPython läuft gleich, nur der Compiler ist ein anderer.",
+   "links": {
+    "siehe": [
+     "cisc-risc",
+     "arm-m",
+     "isa"
+    ]
+   },
+   "werte": {
+    "isa": "RV32/RV64 + Erweiterungen, offen",
+    "kerne": "1 bis viele",
+    "besonders": "Baukasten aus Erweiterungen",
+    "fehlt": "je nach Ausbau",
+    "robotik": "ESP32-C3/C6, Pico 2"
+   }
+  },
+  {
+   "id": "avr",
+   "titel": "AVR",
+   "icon": "🟦",
+   "art": "rechnen",
+   "unter": "Arduino Uno: ATmega328P",
+   "kurz": "Der klassische 8-Bit-Mikrocontroller des Arduino Uno. Einfach, robust, aber klein.",
+   "was": "Der **ATmega328P** rechnet mit 8 Bit, läuft mit 16 MHz und hat 32 KB Flash, 2 KB SRAM und 1 KB EEPROM. Er folgt der **Harvard-Architektur**: Programm (Flash) und Daten (SRAM) liegen getrennt.",
+   "warum": "Jeder Befehl braucht meist genau einen Takt, alles ist durchschaubar. Ideal zum Lernen und für einfache Aufgaben. Für Gleitkomma und große Datenmengen fehlt aber die Kraft.",
+   "begriffe": [
+    {
+     "wort": "8 Bit",
+     "text": "Die ALU rechnet mit Zahlen von 0 bis 255 in einem Schritt. Ein `int` hat auf dem Uno 16 Bit."
+    },
+    {
+     "wort": "EEPROM",
+     "text": "Kleiner dauerhafter Speicher für Einstellungen, z. B. Kalibrierwerte."
+    },
+    {
+     "wort": "PORTB, DDRB",
+     "text": "Register für Ausgang und Richtung der Pins an Port B."
+    }
+   ],
+   "robotik": "🤖 Gut für erste Motor- und Sensorversuche. Für Odometrie mit float und schneller Regelung greift man eher zu einem Cortex-M oder ESP32.",
+   "links": {
+    "siehe": [
+     "arm-m",
+     "von-neumann",
+     "register"
+    ]
+   },
+   "module": [
+    "arduino",
+    "elektronik"
+   ],
+   "werte": {
+    "isa": "AVR, 8 Bit, RISC",
+    "kerne": "1",
+    "besonders": "Harvard, 32 Register, EEPROM",
+    "fehlt": "FPU, Cache, MMU",
+    "robotik": "Arduino Uno: erste Motoren und Sensoren"
+   }
+  },
+  {
+   "id": "xtensa",
+   "titel": "ESP32",
+   "icon": "📶",
+   "art": "rechnen",
+   "unter": "Xtensa oder RISC-V, mit WLAN",
+   "kurz": "Mikrocontroller mit WLAN und Bluetooth auf dem Chip. Der ursprüngliche ESP32 hat zwei Xtensa-Kerne.",
+   "was": "Der **ESP32** von Espressif hat zwei Kerne (Xtensa LX6, bis 240 MHz), rund 520 KB SRAM und Funk für WLAN und Bluetooth. Neuere Varianten: ESP32-S3 (Xtensa LX7, mit Vektorbefehlen für KI), ESP32-C3/C6 (RISC-V).",
+   "warum": "Funk direkt im Chip macht ihn ideal für vernetzte Sensoren und kleine Roboter, die mit dem Laptop oder einem ROS-2-Netz reden sollen.",
+   "begriffe": [
+    {
+     "wort": "Xtensa",
+     "text": "Anpassbarer Prozessorkern der Firma Cadence, genutzt von Espressif."
+    },
+    {
+     "wort": "FreeRTOS",
+     "text": "Echtzeit-Betriebssystem, das im ESP-IDF schon eingebaut ist. Ein Kern funkt, der andere regelt."
+    }
+   ],
+   "robotik": "🤖 Fernsteuerung per WLAN, micro-ROS über WLAN, Sensorknoten. Mit PlatformIO programmierbar.",
+   "links": {
+    "siehe": [
+     "risc-v",
+     "arm-m"
+    ]
+   },
+   "module": [
+    "platformio",
+    "arduino",
+    "netzwerk"
+   ],
+   "werte": {
+    "isa": "Xtensa LX6/LX7 oder RISC-V",
+    "kerne": "1 bis 2",
+    "besonders": "WLAN, Bluetooth, FreeRTOS",
+    "fehlt": "MMU, Linux",
+    "robotik": "Funk-Sensoren, micro-ROS"
+   }
+  },
+  {
+   "id": "cisc-risc",
+   "titel": "CISC und RISC",
+   "icon": "⚖️",
+   "art": "konzept",
+   "unter": "zwei Denkschulen",
+   "kurz": "Zwei Ideen, wie ein Befehlssatz aussehen soll: wenige einfache Befehle (RISC) oder viele mächtige (CISC).",
+   "was": "- **RISC** (Reduced Instruction Set Computer): wenige, einfache, gleich lange Befehle. Rechnen nur mit Registern, Speicherzugriff nur mit `load` und `store`. Beispiele: ARM, RISC-V, AVR.\n- **CISC** (Complex Instruction Set Computer): viele Befehle, unterschiedlich lang, auch direkt mit dem Speicher. Beispiel: x86.",
+   "warum": "CISC stammt aus einer Zeit, in der Speicher teuer und Compiler schwach waren: Ein Befehl sollte viel tun. RISC setzt darauf, dass einfache Befehle sich leichter in eine schnelle Pipeline bringen lassen. Heute ist der Unterschied im Inneren klein: x86 zerlegt intern in RISC-artige µops.",
+   "wie": "Dieselbe Aufgabe „Speicherwert um 1 erhöhen“:\n```\nx86 (CISC):   add qword ptr [rdi], 1\nARM (RISC):   ldr x1, [x0]\n              add x1, x1, #1\n              str x1, [x0]\n```",
+   "begriffe": [
+    {
+     "wort": "Load-Store-Architektur",
+     "text": "Nur `ldr`/`str` greifen auf den Speicher zu, alles andere arbeitet mit Registern. Typisch für RISC."
+    }
+   ],
+   "links": {
+    "siehe": [
+     "x86",
+     "arm-a",
+     "risc-v",
+     "isa"
+    ]
+   }
+  },
+  {
+   "id": "isa",
+   "titel": "Befehlssatz und Maschinencode",
+   "icon": "📜",
+   "art": "konzept",
+   "unter": "ISA, Assembler, Hex",
+   "kurz": "Die Sprache, die eine CPU versteht: Jeder Befehl ist eine Zahl. Assembler schreibt diese Zahlen als lesbare Kürzel.",
+   "was": "Die **ISA** (Instruction Set Architecture) legt fest, welche Befehle es gibt, welche Register, wie Befehle als Bits aussehen und wie Speicher adressiert wird. Sie ist der **Vertrag zwischen Software und Hardware**: Alles darüber (Compiler, Betriebssystem) verlässt sich darauf, alles darunter (Mikroarchitektur) muss ihn erfüllen.",
+   "warum": "So kann ein Programm auf verschiedenen Chips derselben Familie laufen, egal wie sie innen gebaut sind. Und darum läuft ein Programm für x86 nicht auf ARM: andere Sprache.",
+   "wie": "Vom Code zum Bitmuster:\n```\nC:          x = a + b;\nAssembler:  add x0, x1, x2\nMaschinen-  0x8B020020\ncode (hex)  = 1000 1011 0000 0010 0000 0000 0010 0000\n```\nIm Bitmuster stecken: Opcode (`add`, 64 Bit) und die drei Registernummern 2, 1 und 0.",
+   "begriffe": [
+    {
+     "wort": "Assembler",
+     "text": "Lesbare Schreibweise für Maschinenbefehle, und das Programm, das sie übersetzt."
+    },
+    {
+     "wort": "Mnemonic",
+     "text": "Kürzel für einen Befehl: `add`, `ldr`, `str`, `b`, `cmp`, `mov`."
+    },
+    {
+     "wort": "0x",
+     "text": "Vorsilbe für Hexadezimalzahlen. Eine Hex-Ziffer = 4 Bit, zwei = 1 Byte. `0xFF` = 255."
+    },
+    {
+     "wort": "#1",
+     "text": "In ARM-Assembler eine Konstante (Immediate)."
+    },
+    {
+     "wort": "[x0]",
+     "text": "Eckige Klammern = der Speicher an der Adresse, die in x0 steht (wie ein Zeiger)."
+    },
+    {
+     "wort": "Little Endian",
+     "text": "Das niedrigste Byte liegt zuerst im Speicher: 0x8B020020 steht als 20 00 02 8B. ARM und x86 arbeiten so."
+    },
+    {
+     "wort": "objdump -d",
+     "text": "Zeigt den Maschinencode eines Programms als Assembler."
+    }
+   ],
+   "software": "Python wird nicht direkt in Maschinencode übersetzt, sondern in **Bytecode** für eine gedachte Maschine. Der Interpreter (selbst Maschinencode) führt ihn aus. `import dis; dis.dis(f)` zeigt dir diesen Bytecode.",
+   "robotik": "🤖 „exec format error“ beim Start eines Programms oder Docker-Images heißt: Es ist für eine andere ISA gebaut (amd64 statt arm64).",
+   "links": {
+    "fuehrt-zu": [
+     "steuerwerk"
+    ],
+    "siehe": [
+     "cisc-risc",
+     "cpu-varianten",
+     "interpreter"
+    ]
+   },
+   "module": [
+    "docker",
+    "python"
+   ]
+  },
+  {
+   "id": "befehlszyklus",
+   "titel": "Befehlszyklus",
+   "icon": "🔄",
+   "art": "konzept",
+   "unter": "Holen, Entschlüsseln, Ausführen",
+   "kurz": "Die Schleife, die jeder Prozessor endlos wiederholt: Befehl holen, entschlüsseln, ausführen, Ergebnis zurückschreiben.",
+   "was": "1. **Holen** (Fetch): Befehl von der Adresse im PC aus dem Speicher holen.\n2. **Entschlüsseln** (Decode): Was soll getan werden, mit welchen Registern?\n3. **Ausführen** (Execute): Die ALU rechnet.\n4. **Speicherzugriff** (Memory): bei `ldr`/`str` Daten lesen oder schreiben.\n5. **Zurückschreiben** (Write Back): Ergebnis ins Register.\nDann PC weiter, von vorn.",
+   "warum": "Das ist die Idee des **speicherprogrammierten Rechners**: Das Programm ist selbst nur Daten im Speicher. Die Hardware braucht nur diese eine Schleife, um jedes Programm auszuführen.",
+   "bilder": [
+    {
+     "typ": "zeitachse",
+     "titel": "Ohne Pipeline: ein Befehl nach dem anderen",
+     "ende": 10,
+     "spuren": [
+      {
+       "name": "Befehl 1",
+       "bloecke": [
+        [
+         0,
+         1,
+         "Hol",
+         "#38bdf8"
+        ],
+        [
+         1,
+         2,
+         "Dek",
+         "#c084fc"
+        ],
+        [
+         2,
+         3,
+         "Aus",
+         "#f472b6"
+        ],
+        [
+         3,
+         4,
+         "Mem",
+         "#4ade80"
+        ],
+        [
+         4,
+         5,
+         "Zur",
+         "#fbbf24"
+        ]
+       ]
+      },
+      {
+       "name": "Befehl 2",
+       "bloecke": [
+        [
+         5,
+         6,
+         "Hol",
+         "#38bdf8"
+        ],
+        [
+         6,
+         7,
+         "Dek",
+         "#c084fc"
+        ],
+        [
+         7,
+         8,
+         "Aus",
+         "#f472b6"
+        ],
+        [
+         8,
+         9,
+         "Mem",
+         "#4ade80"
+        ],
+        [
+         9,
+         10,
+         "Zur",
+         "#fbbf24"
+        ]
+       ]
+      }
+     ],
+     "text": "Zehn Takte für zwei Befehle. Mit Pipeline wären es sechs. Schau dir dazu das Fachblatt **Pipeline** an."
+    }
+   ],
+   "begriffe": [
+    {
+     "wort": "Fetch-Decode-Execute",
+     "text": "Englischer Name des Zyklus."
+    }
+   ],
+   "software": "Der Python-Interpreter macht dasselbe eine Ebene höher: Bytecode-Befehl holen, entschlüsseln, ausführen, in einer großen Schleife in C.",
+   "links": {
+    "fuehrt-zu": [
+     "pipeline"
+    ],
+    "braucht": [
+     "steuerwerk",
+     "alu",
+     "register"
+    ],
+    "siehe": [
+     "von-neumann",
+     "takt"
+    ]
+   }
+  },
+  {
+   "id": "von-neumann",
+   "titel": "Von-Neumann und Harvard",
+   "icon": "🏛️",
+   "art": "konzept",
+   "unter": "zwei Grundbaupläne",
+   "kurz": "Liegen Programm und Daten im selben Speicher (Von-Neumann) oder getrennt (Harvard)?",
+   "was": "- **Von-Neumann** (1945): Ein Speicher für Befehle und Daten, ein Weg dorthin. Einfach und flexibel. PCs, Raspberry Pi.\n- **Harvard**: getrennte Speicher und Wege für Befehle und Daten. Beide gleichzeitig erreichbar. Arduino Uno (Flash und SRAM).\n- **Modifizierte Harvard**: Heutige CPUs trennen nur im L1-Cache (L1i, L1d) und haben dahinter einen gemeinsamen RAM.",
+   "warum": "Bei Von-Neumann müssen Befehle und Daten sich einen Weg teilen, der **Von-Neumann-Flaschenhals**. Harvard umgeht das, ist aber unflexibler. Die Mischform nimmt das Beste aus beiden.",
+   "begriffe": [
+    {
+     "wort": "Von-Neumann-Flaschenhals",
+     "text": "Der gemeinsame Weg zum Speicher begrenzt die Geschwindigkeit."
+    },
+    {
+     "wort": "PROGMEM",
+     "text": "Arduino-Schlüsselwort, um konstante Daten im Flash statt im knappen SRAM abzulegen. Gibt es, weil der AVR Harvard ist."
+    }
+   ],
+   "links": {
+    "siehe": [
+     "l1",
+     "avr",
+     "befehlszyklus",
+     "speicherhierarchie"
+    ]
+   }
+  },
+  {
+   "id": "thread",
+   "titel": "Thread",
+   "icon": "🧵",
+   "art": "konzept",
+   "unter": "Ablauffaden, wo er läuft",
+   "kurz": "Ein **Thread** ist ein Ablauf von Befehlen mit eigenem Registersatz und Stack. Er läuft auf einem Kern, der Scheduler entscheidet, wann und wo.",
+   "was": "Ein Programm, das läuft, ist ein **Prozess**: eigener Speicher, eigene Dateien. In einem Prozess laufen ein oder mehrere **Threads**. Alle Threads eines Prozesses teilen sich den Speicher (Variablen, Objekte), aber jeder hat seinen **eigenen Registersatz** (PC, SP, x0 …) und seinen **eigenen Stack**.\n\nSo hängt es zusammen:\n- **Software-Thread**: das, was du mit `threading.Thread` startest.\n- **Hardware-Thread**: der Platz im Kern, auf dem er gerade läuft.\n- **Scheduler**: der Teil von Linux, der Software-Threads auf Hardware-Threads verteilt.",
+   "warum": "Ein Roboter muss viele Dinge gleichzeitig tun: Sensoren lesen, planen, senden. Threads lassen das wie gleichzeitig wirken, auf mehreren Kernen ist es wirklich gleichzeitig. Weil Threads sich den Speicher teilen, ist der Austausch billig, aber gefährlich (**Race Conditions**).",
+   "wie": "Es gibt mehr Threads als Kerne. Darum bekommt jeder kurze **Zeitscheiben** (Millisekunden). Beim **Kontextwechsel** speichert Linux den Registersatz des alten Threads in den RAM und lädt den des neuen. Das kostet einige Mikrosekunden und leert gefühlt die Caches.\n\nWartet ein Thread (auf Netzwerk, Datei, Sensor), gibt er den Kern sofort ab. Darum helfen Threads besonders bei Wartearbeit (I/O).",
+   "bilder": [
+    {
+     "typ": "zeitachse",
+     "titel": "Drei Threads, zwei Kerne",
+     "ende": 12,
+     "spuren": [
+      {
+       "name": "Kern 0",
+       "bloecke": [
+        [
+         0,
+         3,
+         "A",
+         "#38bdf8"
+        ],
+        [
+         3,
+         4,
+         "⇄",
+         "#64748b"
+        ],
+        [
+         4,
+         7,
+         "C",
+         "#a3e635"
+        ],
+        [
+         7,
+         8,
+         "⇄",
+         "#64748b"
+        ],
+        [
+         8,
+         12,
+         "A",
+         "#38bdf8"
+        ]
+       ]
+      },
+      {
+       "name": "Kern 1",
+       "bloecke": [
+        [
+         0,
+         5,
+         "B",
+         "#f472b6"
+        ],
+        [
+         5,
+         6,
+         "⇄",
+         "#64748b"
+        ],
+        [
+         6,
+         9,
+         "A",
+         "#38bdf8"
+        ],
+        [
+         9,
+         10,
+         "⇄",
+         "#64748b"
+        ],
+        [
+         10,
+         12,
+         "B",
+         "#f472b6"
+        ]
+       ]
+      }
+     ],
+     "text": "⇄ = Kontextwechsel: Registersatz sichern und laden. Thread A läuft mal auf Kern 0, mal auf Kern 1. Er merkt davon nichts, weil sein Registersatz mitwandert."
+    },
+    {
+     "typ": "zeitachse",
+     "titel": "asyncio: ein Thread, Wechsel nur bei await",
+     "ende": 12,
+     "spuren": [
+      {
+       "name": "Ereignisschleife",
+       "bloecke": [
+        [
+         0,
+         2,
+         "lidar",
+         "#38bdf8"
+        ],
+        [
+         2,
+         4,
+         "imu",
+         "#f472b6"
+        ],
+        [
+         4,
+         5,
+         "plan",
+         "#a3e635"
+        ],
+        [
+         5,
+         7,
+         "lidar",
+         "#38bdf8"
+        ],
+        [
+         7,
+         9,
+         "imu",
+         "#f472b6"
+        ],
+        [
+         9,
+         12,
+         "plan",
+         "#a3e635"
+        ]
+       ]
+      }
+     ],
+     "text": "Bei asyncio gibt es keinen Kontextwechsel durch Linux. Jede Coroutine läuft, bis sie selbst `await` sagt. Ein langes Rechnen ohne `await` blockiert alle anderen."
+    }
+   ],
+   "vorstellen": "Ein Thread ist ein Lesezeichen in einem Rezeptbuch plus das, was der Koch gerade in den Händen hält. Der Küchenchef (Scheduler) kann jeden Koch an jedes Lesezeichen setzen. Wechselt er, legt der Koch alles in der Hand ab (Kontext sichern) und nimmt das andere auf.",
+   "kennzahlen": [
+    [
+     "Zeitscheibe",
+     "einige Millisekunden"
+    ],
+    [
+     "Kontextwechsel",
+     "einige Mikrosekunden"
+    ],
+    [
+     "Gleichzeitig wirklich",
+     "so viele wie Hardware-Threads (Pi 5: 4)"
+    ]
+   ],
+   "begriffe": [
+    {
+     "wort": "Prozess",
+     "text": "Laufendes Programm mit eigenem Speicher. Threads darin teilen sich diesen Speicher."
+    },
+    {
+     "wort": "Kontextwechsel",
+     "steht": "engl. context switch",
+     "text": "Registersatz des einen Threads sichern, den des anderen laden."
+    },
+    {
+     "wort": "Scheduler",
+     "text": "Teil des Betriebssystems, der entscheidet, welcher Thread wann auf welchem Kern läuft."
+    },
+    {
+     "wort": "Race Condition",
+     "text": "Ergebnis hängt davon ab, welcher Thread zuerst kommt. Abhilfe: `threading.Lock`."
+    },
+    {
+     "wort": "GIL",
+     "steht": "Global Interpreter Lock",
+     "text": "Im normalen CPython darf immer nur ein Thread gleichzeitig Python-Bytecode ausführen. Seit 3.13 gibt es eine optionale Variante ohne GIL (free-threaded)."
+    },
+    {
+     "wort": "I/O-gebunden / CPU-gebunden",
+     "text": "Wartet meistens (Netz, Datei, Sensor) / rechnet meistens. Threads und asyncio helfen bei I/O, für CPU-Arbeit in Python helfen Prozesse (`multiprocessing`)."
+    },
+    {
+     "wort": "Coroutine",
+     "text": "Funktion mit `async def`, die an `await` pausieren kann. Läuft bei asyncio im selben Thread."
+    }
+   ],
+   "software": "Hier treffen sich deine Python-Themen:\n- `threading.Thread`: echter Software-Thread, den Linux auf Kerne verteilt. Wegen des **GIL** rechnet in Python trotzdem nur einer gleichzeitig, aber Warten (Sensor, Netz) läuft parallel.\n- `multiprocessing`: mehrere Prozesse, jeder mit eigenem GIL, nutzt wirklich alle Kerne.\n- `asyncio`: **ein** Thread, eine Ereignisschleife. Gewechselt wird nur bei `await`, ohne Kontextwechsel durch Linux. Ein vergessenes `await` gibt die Warnung `coroutine ... was never awaited`.",
+   "robotik": "🤖 In ROS 2 bestimmt der **Executor**, in wie vielen Threads Callbacks laufen: `SingleThreadedExecutor` (einer nach dem anderen) oder `MultiThreadedExecutor` (mehrere Threads, mehrere Kerne). Callback-Gruppen (`MutuallyExclusiveCallbackGroup`, `ReentrantCallbackGroup`) regeln, was gleichzeitig laufen darf.",
+   "merke": "Thread = eigener Registersatz + eigener Stack, gemeinsamer Speicher. Er läuft dort, wo der Scheduler seinen Registersatz gerade in einen Kern lädt.",
+   "links": {
+    "braucht": [
+     "register",
+     "hw-thread",
+     "betriebssystem"
+    ],
+    "fuehrt-zu": [
+     "ros-knoten"
+    ],
+    "siehe": [
+     "kern-weitere",
+     "mmu",
+     "interpreter"
+    ]
+   },
+   "module": [
+    "python",
+    "ros2",
+    "linux"
+   ]
+  },
+  {
+   "id": "betriebssystem",
+   "titel": "Betriebssystem",
+   "icon": "🐧",
+   "art": "konzept",
+   "unter": "Linux-Kernel",
+   "kurz": "Die Software-Schicht direkt über der Hardware: verteilt Kerne, Speicher und Geräte auf alle Programme.",
+   "was": "Der **Kernel** (bei uns Linux) läuft mit besonderen Rechten. Er enthält den **Scheduler** (Threads auf Kerne), die **Speicherverwaltung** (Seitentabellen für die MMU), **Treiber** (für Controller und Schnittstellen) und **Dateisysteme**. Programme fragen ihn über **Systemaufrufe** um Hilfe.",
+   "warum": "Ohne Betriebssystem müsste jedes Programm selbst wissen, wie man die SSD, das WLAN und die Kerne bedient, und Programme würden sich gegenseitig stören. Der Kernel schützt und teilt.",
+   "wie": "`open()`, `read()`, `time.sleep()` in Python landen am Ende als Systemaufruf im Kernel. Die CPU schaltet dafür in einen privilegierten Modus und wieder zurück.",
+   "begriffe": [
+    {
+     "wort": "Kernel",
+     "text": "Kern des Betriebssystems."
+    },
+    {
+     "wort": "Systemaufruf",
+     "steht": "engl. system call",
+     "text": "Bitte eines Programms an den Kernel. `strace python3 x.py` zeigt sie alle."
+    },
+    {
+     "wort": "PREEMPT_RT",
+     "text": "Echtzeit-Erweiterung für Linux, seit Kernel 6.12 im Hauptzweig. Macht Antwortzeiten vorhersagbarer."
+    },
+    {
+     "wort": "Kernelmodus / Benutzermodus",
+     "text": "Kernel darf alles, Programme nur ihr eigenes Gebiet."
+    },
+    {
+     "wort": "ps, top, htop",
+     "text": "Zeigen Prozesse und ihre Threads (`htop`: Taste H schaltet Threads ein)."
+    }
+   ],
+   "robotik": "🤖 Für ROS 2 mit harten Zeitvorgaben (z. B. ros2_control mit 1 kHz) nimmt man einen Echtzeit-Kernel und hebt die Priorität des Regel-Threads an.",
+   "links": {
+    "braucht": [
+     "firmware",
+     "mmu",
+     "kern"
+    ],
+    "fuehrt-zu": [
+     "thread"
+    ],
+    "siehe": [
+     "io-controller"
+    ]
+   },
+   "module": [
+    "linux"
+   ]
+  },
+  {
+   "id": "ros-knoten",
+   "titel": "ROS-2-Knoten",
+   "icon": "🤖",
+   "art": "konzept",
+   "unter": "ganz oben angekommen",
+   "kurz": "Dein Programm auf dem Roboter: ein Prozess mit Threads, die Nachrichten senden und Callbacks ausführen.",
+   "was": "Ein **Knoten** ist eine Aufgabe im ROS-2-Netz (z. B. Lidar-Treiber, Planer). Meist ist er ein **Prozess**. Darin führt ein **Executor** in einem oder mehreren **Threads** die Callbacks aus: neue Nachricht da, Timer abgelaufen, Service-Anfrage.",
+   "warum": "Hier läuft alles zusammen: Die Nachricht vom Lidar kommt über USB (Bus, Controller), der Treiber (Betriebssystem) legt sie in den RAM, der Executor weckt einen Thread, der Scheduler legt ihn auf einen Kern, die ALU rechnet die Punktwolke durch, und das Ergebnis geht wieder hinaus.",
+   "begriffe": [
+    {
+     "wort": "Executor",
+     "text": "Verteilt Callbacks auf Threads."
+    },
+    {
+     "wort": "Callback",
+     "text": "Funktion, die aufgerufen wird, wenn etwas passiert."
+    },
+    {
+     "wort": "DDS",
+     "steht": "Data Distribution Service",
+     "text": "Middleware, über die ROS-2-Knoten Nachrichten austauschen."
+    },
+    {
+     "wort": "Komponente",
+     "text": "Mehrere Knoten in einem Prozess: spart Kopien im RAM (Intra-Process Communication)."
+    }
+   ],
+   "robotik": "🤖 Wenn ein Knoten zu langsam ist, kannst du jetzt jede Schicht prüfen: Ist ein Kern voll (`htop`)? Fehlt RAM (`free -h`)? Drosselt der Chip (`vcgencmd get_throttled`)? Blockiert ein Callback den einzigen Thread?",
+   "links": {
+    "braucht": [
+     "thread",
+     "betriebssystem"
+    ],
+    "siehe": [
+     "rechner",
+     "netz"
+    ]
+   },
+   "module": [
+    "ros2",
+    "nav2"
+   ]
+  },
+  {
+   "id": "interpreter",
+   "titel": "Python-Interpreter",
+   "icon": "🐍",
+   "art": "konzept",
+   "unter": "CPython, Bytecode",
+   "kurz": "Das Programm, das deinen Python-Code ausführt. Es ist selbst in C geschrieben und als Maschinencode übersetzt.",
+   "was": "**CPython** übersetzt deine `.py`-Datei zuerst in **Bytecode** (gespeichert in `__pycache__/*.pyc`). Dann läuft eine große Schleife in C, die Bytecode-Befehl für Bytecode-Befehl ausführt. Für `x = a + b` steht dort `BINARY_OP` mit `+`.",
+   "warum": "Bytecode ist unabhängig von der CPU: Dieselbe `.py` läuft auf x86 und ARM, nur der Interpreter selbst muss für die jeweilige ISA übersetzt sein. Der Preis: Jeder Python-Befehl kostet viele Maschinenbefehle.",
+   "wie": "```\n>>> import dis\n>>> dis.dis(lambda a, b: a + b)\n  LOAD_FAST   a\n  LOAD_FAST   b\n  BINARY_OP   0 (+)\n  RETURN_VALUE\n```",
+   "begriffe": [
+    {
+     "wort": "Bytecode",
+     "text": "Befehle für eine gedachte Maschine (die Python-VM)."
+    },
+    {
+     "wort": "dis",
+     "text": "Modul, das Bytecode anzeigt (disassemble)."
+    },
+    {
+     "wort": "JIT",
+     "steht": "Just-in-Time",
+     "text": "Übersetzt heißen Code zur Laufzeit in Maschinencode. PyPy macht das, CPython experimentiert seit 3.13 damit."
+    }
+   ],
+   "links": {
+    "fuehrt-zu": [
+     "isa"
+    ],
+    "siehe": [
+     "thread",
+     "befehlszyklus"
+    ]
+   },
+   "module": [
+    "python",
+    "python-fehler"
+   ]
+  }
+ ]
+}
