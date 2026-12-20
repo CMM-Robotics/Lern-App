@@ -1,0 +1,231 @@
+{
+  "id": "python-fehler",
+  "level": "beginner",
+  "title": "Python-Fehler verstehen",
+  "stand": "2026-12-20",
+  "intro": "Fehlermeldungen sind keine Strafe, sondern eine Wegbeschreibung zum Problem. Hier lernst du, einen Traceback zu lesen, die häufigsten Fehler zu erkennen und selbst auf Fehlersuche zu gehen. Alle Fehlernamen sind antippbar, im Glossar stehen 31 Einträge mit echtem Beispiel, Terminal-Ausgabe (Python 3.13), Korrektur und Suchschritten. Ältere Python-Versionen zeigen etwas kürzere Meldungen.",
+  "guide": [
+    {
+      "id": "lesen",
+      "title": "Einen Traceback lesen",
+      "body": "Stürzt ein Python-Programm ab, schreibt es einen `Traceback` ins Terminal. Das sieht erst nach Chaos aus, folgt aber immer demselben Aufbau. Der wichtigste Satz: **von unten nach oben lesen.**\n- **Ganz unten:** Fehlertyp und Meldung. Sie sagt, **was** passiert ist.\n- **Darüber:** Datei, Zeile und Funktion, in der es knallte, dazu die Zeile selbst. Die Zeichen `^` und `~` zeigen auf den schuldigen Teil.\n- **Noch weiter oben:** wer diese Funktion aufgerufen hat, Stufe für Stufe bis zum Programmstart.",
+      "figur": {
+        "typ": "traceback",
+        "text": "Regler nach rechts: Schritt für Schritt von unten nach oben lesen."
+      },
+      "mehr": "`most recent call last` heißt: Der jüngste Aufruf steht zuletzt. Oft liegt die eigentliche Ursache **eine Stufe über** dem Knall, hier in `fahre`, das die 0 mitgibt.",
+      "bezug": "In ROS 2 rauscht der Traceback zwischen vielen Log-Zeilen durch. Im Terminal nach `Traceback` suchen (Strg+Umschalt+F) und dann von unten lesen."
+    },
+    {
+      "id": "zeitpunkt",
+      "title": "Wann ist der Fehler passiert?",
+      "body": "Es gibt drei Zeitpunkte, und die Ausgabe verrät, welcher es war:\n- **Vor dem Start (Shell):** `command not found` oder `externally-managed-environment`. Python lief noch gar nicht, darum gibt es keinen Traceback. Das Problem liegt beim Befehl oder in der Umgebung.\n- **Beim Lesen (Syntax):** `SyntaxError`, `IndentationError`. Kein `Traceback (most recent call last)`-Kopf, sondern direkt `File …, line N`. Keine einzige Zeile wurde ausgeführt.\n- **Beim Laufen (Laufzeit):** alle anderen, z. B. `NameError`, `TypeError`, `KeyError`. Mit Kopf und Aufrufkette. Alles vor dem Fehler ist schon gelaufen, `print`-Ausgaben davor erscheinen also.\n\nDazu gibt es Warnungen (`Warning`), die das Programm nicht abbrechen.",
+      "bezug": "Bei `colcon build` fällt ein Tippfehler in Python-Dateien nicht auf, weil sie nur kopiert werden. Der `SyntaxError` kommt erst beim `ros2 run`."
+    },
+    {
+      "id": "familien",
+      "title": "Fehlerfamilien: Was will die Meldung sagen?",
+      "body": "Jeder Fehler ist ein Objekt einer Fehlerklasse (`Exception`). Der Name verrät schon die Richtung:\n- **Schreibfehler:** `SyntaxError`, `IndentationError`, `TabError`\n- **Python findet etwas nicht:** `NameError` (Variable), `AttributeError` (etwas hinter dem Punkt), `ModuleNotFoundError` (Paket), `FileNotFoundError` (Datei)\n- **Falsche Sorte oder falscher Inhalt:** `TypeError` (falscher Typ), `ValueError` (richtiger Typ, falscher Inhalt), `ZeroDivisionError`\n- **Position oder Schlüssel fehlt:** `IndexError` (Liste), `KeyError` (Dictionary)\n- **Ablauf:** `RecursionError`, `KeyboardInterrupt` (Strg+C), `AssertionError`\n\nJeden Namen kannst du antippen. Im Fenster stehen Ursachen, ein echtes Beispiel mit Terminal-Ausgabe, die Korrektur und wo du im Traceback suchen musst.",
+      "mehr": "Alle Fehler gesammelt: Glossar öffnen, Feld „Fehlermeldungen lesen“ und die sieben anderen Fehler-Felder."
+    },
+    {
+      "id": "vorgehen",
+      "title": "Fehlersuche in fünf Schritten",
+      "body": "1. **Letzte Zeile lesen:** Fehlertyp und Meldung. Den Typ im Glossar antippen, wenn er neu ist. Endet die Meldung mit `Did you mean …?`, ist das oft schon die Lösung.\n2. **Deine Zeile finden:** von unten nach oben die erste Zeile mit **deiner** Datei suchen. Zeilen aus `site-packages` oder `<frozen …>` sind fremder Code.\n3. **Werte ansehen:** direkt vor der Zeile `print(repr(x), type(x))` einfügen, oder `breakpoint()` setzen und mit `p x` nachfragen.\n4. **Eine Stufe höher denken:** Woher kommt der falsche Wert? Wer hat ihn übergeben?\n5. **Klein nachbauen:** den Fehler in drei Zeilen nachstellen. Wenn er dort auch kommt, hast du ihn verstanden.",
+      "mehr": "Zum Suchen im Internet: die **letzte Zeile ohne deine Namen** kopieren, z. B. `can only concatenate str (not \"float\") to str`. Mit deinen Variablennamen findet niemand etwas.",
+      "bezug": "Hängt ein Programm (etwa ein Knoten, der nichts mehr publiziert), einmal Strg+C drücken. Der `KeyboardInterrupt`-Traceback zeigt genau, wo es gerade hing."
+    },
+    {
+      "id": "abfangen",
+      "title": "Fehler abfangen, ohne sie zu verstecken",
+      "body": "Mit `try / except` reagiert dein Programm auf erwartete Fehler, statt abzustürzen.\n```\ntry:\n    abstand = float(zeile)\nexcept ValueError:\n    abstand = None      # halbe Zeile vom Sensor, ignorieren\n```\n- Nur den Fehler fangen, den du erwartest (`except ValueError:`), nie alles.\n- Nacktes `except:` oder `except Exception: pass` verschluckt auch Tippfehler. Dann siehst du nie wieder einen Traceback.\n- Mit `raise` meldest du selbst einen Fehler, sobald ein Wert nicht stimmt.",
+      "bezug": "Beim Lesen vom Arduino über die serielle Schnittstelle kommen ab und zu halbe Zeilen an. `try/except ValueError` um das `float()` hält den Knoten am Laufen."
+    }
+  ],
+  "cards": [
+    {
+      "id": "c1",
+      "front": "In welcher Richtung liest man einen Traceback?",
+      "back": "Von **unten nach oben**: letzte Zeile = was passiert ist, darüber = wo, noch weiter oben = wer gerufen hat.",
+      "mnemonic": "most recent call last: Das Neueste steht unten.",
+      "begriff": "traceback"
+    },
+    {
+      "id": "c2",
+      "front": "Woran erkennst du einen `SyntaxError` sofort, noch bevor du die letzte Zeile liest?",
+      "back": "Es fehlt der Kopf `Traceback (most recent call last):`. Python hat den Code nur gelesen, nicht ausgeführt.",
+      "begriff": "syntaxerror"
+    },
+    {
+      "id": "c3",
+      "front": "`TypeError` oder `ValueError`: Was ist der Unterschied?",
+      "back": "`TypeError`: falsche Sorte (Text statt Zahl). `ValueError`: richtige Sorte, aber unpassender Inhalt (`float(\"3,3\")`).",
+      "mnemonic": "Typ = Sorte, Value = Inhalt.",
+      "begriff": [
+        "typeerror",
+        "valueerror"
+      ]
+    },
+    {
+      "id": "c4",
+      "front": "`AttributeError: 'NoneType' object has no attribute …` Was ist fast immer die Ursache?",
+      "back": "Die Variable ist `None`, meist weil eine Funktion kein `return` hat oder eine Methode wie `liste.sort()` nichts zurückgibt.",
+      "begriff": "attributeerror"
+    },
+    {
+      "id": "c5",
+      "front": "`pip install` hat geklappt, trotzdem `ModuleNotFoundError`. Warum?",
+      "back": "Das Paket liegt in einem anderen Python (anderes venv). Prüfen mit `python -c \"import sys; print(sys.executable)\"`, installieren mit `python -m pip install …`.",
+      "begriff": "modulenotfounderror"
+    },
+    {
+      "id": "c6",
+      "front": "Was zeigen `^` und `~` unter einer Codezeile im Traceback?",
+      "back": "`^` zeigt auf den Teil, der gescheitert ist (Operator, Aufruf, Index), `~` auf die beteiligten Teile daneben. Gibt es ab Python 3.11.",
+      "begriff": "traceback"
+    },
+    {
+      "id": "c7",
+      "front": "Eine Liste hat 3 Elemente. Welcher ist der größte erlaubte Index?",
+      "back": "2. Gezählt wird ab 0. `liste[3]` ergibt `IndexError`, `liste[-1]` ist immer das letzte.",
+      "begriff": "indexerror"
+    },
+    {
+      "id": "c8",
+      "front": "Ein Programm meldet nur „exit code 1“. Wo steht der eigentliche Fehler?",
+      "back": "Weiter oben in der Ausgabe: hochscrollen bis zum `Traceback`. Der Exit-Code sagt nur gut (0) oder schlecht (nicht 0).",
+      "begriff": "exit-code"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "q1",
+      "q": "`NameError: name 'sensor' is not defined. Did you mean: 'sensoren'?` Was tust du zuerst?",
+      "options": [
+        "`sensor` im Code durch `sensoren` ersetzen",
+        "`import sensor` ergänzen",
+        "Python neu installieren",
+        "`try/except NameError` drumherum"
+      ],
+      "answer": 0,
+      "explain": "Python schlägt den ähnlichsten vorhandenen Namen vor. Ein Tippfehler ist die häufigste Ursache für `NameError`.",
+      "begriff": "nameerror"
+    },
+    {
+      "id": "q2",
+      "q": "`print(\"Wert: \" + 5)` ergibt welchen Fehler?",
+      "options": [
+        "`TypeError`",
+        "`ValueError`",
+        "`SyntaxError`",
+        "`NameError`"
+      ],
+      "answer": 0,
+      "explain": "Text und Zahl lassen sich nicht mit `+` verbinden: falscher Typ. Lösung: `f\"Wert: {5}\"`.",
+      "begriff": "typeerror"
+    },
+    {
+      "id": "q3",
+      "q": "`int(\"12.5\")` ergibt welchen Fehler?",
+      "options": [
+        "`ValueError`",
+        "`TypeError`",
+        "`IndexError`",
+        "Keinen, Ergebnis 12"
+      ],
+      "answer": 0,
+      "explain": "Der Typ (Text) ist erlaubt, aber der Inhalt ist keine ganze Zahl. Erst `float()`, dann `int()`.",
+      "begriff": "valueerror"
+    },
+    {
+      "id": "q4",
+      "q": "Im Traceback stehen fünf Stufen. Drei aus `site-packages`, zwei aus deiner `main.py`. Wo schaust du zuerst?",
+      "options": [
+        "Bei der untersten Zeile aus `main.py`",
+        "Bei der obersten Zeile",
+        "In `site-packages`",
+        "Nur bei der letzten Zeile"
+      ],
+      "answer": 0,
+      "explain": "Erst die letzte Zeile für das **Was**, dann von unten nach oben die erste Stelle in **deinem** Code. Fremde Bibliotheken sind fast nie schuld.",
+      "begriff": "traceback"
+    },
+    {
+      "id": "q5",
+      "q": "`open(\"daten.csv\")` meldet `FileNotFoundError`, obwohl die Datei neben dem Skript liegt. Wahrscheinlichste Ursache?",
+      "options": [
+        "Das Skript wurde aus einem anderen Ordner gestartet",
+        "Die Datei ist zu groß",
+        "`open` braucht immer einen absoluten Pfad",
+        "Python kann keine CSV lesen"
+      ],
+      "answer": 0,
+      "explain": "Relative Pfade gelten vom Arbeitsordner aus, nicht vom Ordner des Skripts. Lösung: `Path(__file__).parent / \"daten.csv\"`.",
+      "begriff": "filenotfounderror"
+    },
+    {
+      "id": "q6",
+      "q": "Welche Meldung kommt **nicht** von Python?",
+      "options": [
+        "`bash: python: command not found`",
+        "`KeyError: 'links'`",
+        "`IndentationError: unexpected indent`",
+        "`RecursionError`"
+      ],
+      "answer": 0,
+      "explain": "`command not found` kommt von der Shell: Python wurde gar nicht erst gefunden. Unter Linux `python3` probieren.",
+      "begriff": "befehl-nicht-gefunden"
+    }
+  ],
+  "cheats": [
+    {
+      "id": "h1",
+      "cmd": "python -m pdb main.py",
+      "what": "Startet das Skript im Debugger. Mit `c` laufen lassen, beim Absturz hält es an der Unglücksstelle.",
+      "name": "pdb = Python Debugger, -m = Modul starten",
+      "begriff": "pdb"
+    },
+    {
+      "id": "h2",
+      "cmd": "print(repr(x), type(x))",
+      "what": "Zeigt Wert und Typ, auch unsichtbare Zeichen wie `\\n` oder Leerzeichen.",
+      "name": "repr = representation",
+      "begriff": [
+        "typeerror",
+        "valueerror"
+      ]
+    },
+    {
+      "id": "h3",
+      "cmd": "python -c \"import sys; print(sys.executable)\"",
+      "what": "Zeigt, welches Python gerade läuft. Hilft bei `ModuleNotFoundError`.",
+      "name": "-c = command, führt den Text als Code aus",
+      "begriff": "modulenotfounderror"
+    },
+    {
+      "id": "h4",
+      "cmd": "python -m pip install paket",
+      "what": "Installiert in genau das Python, das `python` startet. Sicherer als nur `pip`.",
+      "begriff": "modulenotfounderror"
+    },
+    {
+      "id": "h5",
+      "cmd": "python -W error main.py",
+      "what": "Macht aus Warnungen echte Fehler mit Traceback und Zeilennummer.",
+      "name": "-W = Warnings",
+      "begriff": "warnung"
+    },
+    {
+      "id": "h6",
+      "cmd": "echo $?",
+      "what": "Exit-Code des letzten Befehls (Linux). 0 = gut. PowerShell: `echo $LASTEXITCODE`.",
+      "begriff": "exit-code"
+    },
+    {
+      "id": "h7",
+      "cmd": "import traceback; traceback.print_exc()",
+      "what": "Im `except`-Block: zeigt den Traceback, obwohl der Fehler abgefangen wurde.",
+      "begriff": "try-except"
+    }
+  ]
+}

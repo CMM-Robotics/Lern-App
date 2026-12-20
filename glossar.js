@@ -22,6 +22,7 @@ const Glossar = (() => {
     befehl: { name: 'Befehl', farbe: '#94a3b8' },
     datei: { name: 'Datei', farbe: '#f472b6' },
     begriff: { name: 'Fachbegriff', farbe: '#fbbf24' },
+    fehler: { name: 'Fehlermeldung', farbe: '#f87171' },
   };
   const VERWANDT = {
     'geschwister': { text: 'Ähnlich, aber anders', gegen: 'geschwister' },
@@ -73,10 +74,10 @@ const Glossar = (() => {
     }
   }
   async function laden(packs) {
-    let eingebaut = [];
-    try { const r = await fetch('content/begriffe.json'); if (r.ok) eingebaut = (await r.json()).begriffe || []; } catch { /* keine eingebauten Begriffe */ }
+    let eingebaut = [], eingebautFelder = [];
+    try { const r = await fetch('content/begriffe.json'); if (r.ok) { const j = await r.json(); eingebaut = j.begriffe || []; eingebautFelder = j.felder || []; } } catch { /* keine eingebauten Begriffe */ }
     const ausPaketen = Object.values(packs || {}).filter(p => Array.isArray(p.begriffe)).map(p => ({ begriffe: p.begriffe, felder: p.felder, quelle: p.topic && p.topic.title }));
-    setze([{ begriffe: eingebaut, quelle: '' }].concat(ausPaketen));
+    setze([{ begriffe: eingebaut, felder: eingebautFelder, quelle: '' }].concat(ausPaketen));
   }
 
   const get = id => alle.get(id);
@@ -157,6 +158,31 @@ const Glossar = (() => {
   }
   const abschnitt = (titel, inhalt) => inhalt ? `<section class="fx-sec"><h4>${titel}</h4>${inhalt}</section>` : '';
   const pre = (code, cls) => `<pre class="${cls || ''}"><code>${esc(code)}</code></pre>`;
+  /* Ausgabe mit Fehlermeldung: Teile des Tracebacks einfärben (Kopf, Ort, Zeiger, Fehler), damit man sieht, wohin man schauen muss. */
+  const TB = /Traceback|Error|Exception|Warning|Interrupt|command not found/;
+  function ausgabeHTML(text) {
+    if (!TB.test(text)) return pre(text, 'gx-out');
+    const zeilen = String(text).split('\n').map(z => {
+      if (/^\s*(\^C)?Traceback \(most recent call last\):/.test(z)) return `<span class="tb-kopf">${esc(z)}</span>`;
+      const ort = z.match(/^(\s*File ")(.*)(", line )(\d+)(.*)$/);
+      if (ort) return `<span class="tb-ort">${esc(ort[1])}<b>${esc(ort[2])}</b>${esc(ort[3])}<b>${esc(ort[4])}</b>${esc(ort[5])}</span>`;
+      const kurzOrt = z.match(/^(\S+\.py):(\d+): (.*)$/);
+      if (kurzOrt) return `<span class="tb-ort"><b>${esc(kurzOrt[1])}</b>:<b>${esc(kurzOrt[2])}</b>: </span><span class="tb-fehler">${esc(kurzOrt[3])}</span>`;
+      if (/^\s*[~^]+[~^ ]*$/.test(z) && z.includes('^')) return `<span class="tb-zeiger">${esc(z)}</span>`;
+      if (/^\s*\[Previous line repeated/.test(z) || /^\s*…$/.test(z)) return `<span class="tb-kopf">${esc(z)}</span>`;
+      const f = z.match(/^([A-Za-z_][\w.]*(?:Error|Exception|Warning|Interrupt|Exit))(:.*)?$/);
+      if (f) return `<span class="tb-fehler"><b>${esc(f[1])}</b>${esc(f[2] || '')}</span>`;
+      if (/command not found|nicht .*erkannt|^error: /.test(z)) return `<span class="tb-fehler">${esc(z)}</span>`;
+      return esc(z);
+    });
+    return `<pre class="gx-out gx-tb"><code>${zeilen.join('\n')}</code></pre>
+      <div class="tb-legende small"><span class="tb-fehler">■ Was</span> <span class="tb-ort">■ Wo (Datei, Zeile)</span> <span class="tb-zeiger">■ Welcher Teil</span> <span class="tb-kopf">■ Weg dorthin</span></div>`;
+  }
+  const codeBlock = (x, titel) => {
+    if (!x) return '';
+    if (typeof x === 'string') return mdx(x);
+    return (x.text ? mdx(x.text) : '') + (x.code ? pre(x.code) : '') + (x.ausgabe ? `<div class="label">${titel || 'Ausgabe'}</div>${ausgabeHTML(x.ausgabe)}` : '');
+  };
   function oeffne(id, weiter) {
     const b = alle.get(id);
     if (!b) return;
@@ -166,9 +192,11 @@ const Glossar = (() => {
     const art = ARTEN[b.art];
     const params = (b.parameter || []).length ? `<table class="fx-gr gx-par">${b.parameter.map(p => `<tr><td class="mono">${esc(p.name)}</td><td>${esc(p.text)}</td></tr>`).join('')}</table>` : '';
     const aufruf = (b.signatur ? pre(b.signatur, 'gx-sig') : '') + params + (b.rueckgabe ? `<p><b>Liefert:</b> ${esc(b.rueckgabe)}</p>` : '');
-    const bsp = b.beispiel || {};
-    const beispiel = (typeof bsp === 'string' ? mdx(bsp) : '') + (bsp.text ? mdx(bsp.text) : '') + (bsp.code ? pre(bsp.code) : '') +
-      (bsp.ausgabe ? `<div class="label">Ausgabe</div>${pre(bsp.ausgabe, 'gx-out')}` : '');
+    const istFehler = b.art === 'fehler' || /^fehler-/.test(b.feld);
+    const beispiel = codeBlock(b.beispiel, istFehler ? 'Das zeigt das Terminal' : 'Ausgabe');
+    const korrektur = codeBlock(b.korrektur, 'Ausgabe danach');
+    const suchen = (b.suchen || []).length ? `<ol class="gx-suchen">${b.suchen.map(f => `<li>${inline(f)}</li>`).join('')}</ol>` : '';
+    const varianten = (b.varianten || []).length ? `<div class="gx-var">${b.varianten.map(v => `<div class="gx-var-z"><code class="tb-fehler">${esc(v.meldung)}</code><div class="small">${inline(v.text)}</div></div>`).join('')}</div>` : '';
     const fallen = (b.fallstricke || []).length ? `<ul class="gx-fallen">${b.fallstricke.map(f => `<li>${inline(f)}</li>`).join('')}</ul>` : '';
     const gruppen = REIHE.map(a => {
       const ids = [...b._links].filter(([, x]) => x === a).map(([x]) => x);
@@ -186,8 +214,12 @@ const Glossar = (() => {
         ${b.kurz ? `<p class="fx-kurz">${inline(b.kurz)}</p>` : ''}
         ${abschnitt('So rufst du es auf', aufruf)}
         ${abschnitt('Wozu gibt es das?', b.warum ? mdx(b.warum) : '')}
+        ${abschnitt(b.art === 'fehler' ? 'Typische Ursachen' : 'Wozu gibt es das?', b.ursache ? mdx(b.ursache) : '')}
         ${abschnitt('Stell es dir so vor', b.vorstellen ? mdx(b.vorstellen) : '')}
-        ${abschnitt('Beispiel', beispiel)}
+        ${abschnitt(istFehler && b.korrektur ? 'So sieht es aus' : 'Beispiel', beispiel)}
+        ${abschnitt('So behebst du es', korrektur)}
+        ${abschnitt('🔎 So findest du die Stelle', suchen)}
+        ${abschnitt('Weitere Meldungen dieser Art', varianten)}
         ${abschnitt('Aufpassen', fallen)}
         ${b.robotik ? `<div class="bezug">${mdx(b.robotik)}</div>` : ''}
         ${b.merke ? `<div class="memo">${esc(b.merke)}</div>` : ''}

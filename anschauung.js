@@ -508,6 +508,51 @@ const Anschauung = (() => {
         const eta = Prad / Pges, std = 5 / Iakku;
         return { svg: svg(320, 198, s), info: `Am Rad: <b style="color:${C.g}">${n(Prad, 1)} W</b> (Kraft ${n(F, 1)} N mal ${n(st.v, 1)} m/s). Aus dem Akku: <b style="color:${C.w}">${n(Pges, 1)} W</b>, Strom ${n(Iakku, 2)} A, davon ${Pel} W für Elektronik. Gesamtwirkungsgrad <b>${n(100 * eta, 0)} %</b>, ein 5-Ah-Akku reicht etwa <b>${n(std, 1)} h</b>.<br><span class="muted">Mehr Last heißt mehr Strom, und der Kupferverlust in den Motoren wächst mit I². Darum sinkt der Wirkungsgrad bei schwerer Last und am Berg. Beispielwerte: 12 V, 2 Motoren, Getriebe 1:30, Räder 5 cm.</span>` };
       }
+    },
+    /* Traceback lesen: Schritt für Schritt von unten nach oben */
+    traceback: {
+      state: { s: 0 },
+      controls: [{ k: 's', label: 'Schritt', min: 0, max: 5, step: 1, fmt: v => ['Überblick', '1 Was?', '2 Wo?', '3 Welcher Teil?', '4 Wer hat gerufen?', '5 Wo ging es los?'][v] }],
+      draw(st) {
+        const Z = [
+          ['Traceback (most recent call last):', 'k'],
+          ['  File "roboter.py", line 8, in <module>', 'o'],
+          ['    fahre(2.0)', 'c'],
+          ['    ~~~~~^^^^^', 'z'],
+          ['  File "roboter.py", line 5, in fahre', 'o'],
+          ['    v = geschwindigkeit(strecke, 0)', 'c'],
+          ['  File "roboter.py", line 2, in geschwindigkeit', 'o'],
+          ['    return weg / zeit', 'c'],
+          ['           ~~~~^~~~~~', 'z'],
+          ['ZeroDivisionError: float division by zero', 'f'],
+        ];
+        const farbe = { k: C.muted, o: '#93c5fd', c: C.text, z: C.w, f: C.bad };
+        const SCHRITTE = [
+          null,
+          { von: 9, bis: 9, c: C.bad, info: '<b>Was ist passiert?</b> Die letzte Zeile nennt Fehlertyp und Meldung: <code>ZeroDivisionError</code>, es wurde durch null geteilt. Hier fängst du immer an.' },
+          { von: 6, bis: 7, c: '#93c5fd', info: '<b>Wo ist es passiert?</b> Die Stufe direkt darüber: Datei <code>roboter.py</code>, <b>Zeile 2</b>, in der Funktion <code>geschwindigkeit</code>. Darunter steht die Zeile selbst.' },
+          { von: 8, bis: 8, c: C.w, info: '<b>Welcher Teil der Zeile?</b> Die <code>^</code> zeigen auf den Operator <code>/</code>, die <code>~</code> auf das, was links und rechts davon steht. Also: <code>zeit</code> ist 0.' },
+          { von: 4, bis: 5, c: C.g, info: '<b>Wer hat gerufen?</b> Eine Stufe höher: <code>fahre</code> ruft <code>geschwindigkeit(strecke, 0)</code> auf. Hier steckt die eigentliche Ursache, die 0 wird mitgegeben. Oft musst du hier reparieren, nicht da, wo es knallt.' },
+          { von: 0, bis: 3, c: C.a, info: '<b>Wo ging es los?</b> Ganz oben steht der Start: <code>&lt;module&gt;</code> heißt „die Datei selbst“, Zeile 8 ruft <code>fahre(2.0)</code> auf. Bis hierher liest du nur, wenn die Ursache weiter oben liegt.' },
+        ];
+        const lh = 16, y0 = 22, x0 = 30;
+        const step = SCHRITTE[st.s];
+        let svgS = '';
+        if (step) svgS += rect(x0 - 6, y0 + step.von * lh - 11, 286, (step.bis - step.von + 1) * lh + 2, step.c, step.c, 0.16, 5);
+        Z.forEach(([t, k], i) => {
+          const aktiv = !step || (i >= step.von && i <= step.bis);
+          svgS += `<text x="${x0}" y="${y0 + i * lh}" fill="${farbe[k]}" fill-opacity="${aktiv ? 1 : 0.3}" font-size="9.4" font-family="ui-monospace,Menlo,Consolas,monospace" font-weight="${k === 'f' || k === 'z' ? 700 : 500}" xml:space="preserve">${esc(t)}</text>`;
+        });
+        // Lesereihenfolge: Nummern links, Pfeil rechts nach oben
+        const nr = [[9, 1], [6.5, 2], [8, 3], [4.5, 4], [1.5, 5]];
+        nr.forEach(([zeile, n]) => {
+          const on = st.s === n, y = y0 + zeile * lh - 3.5;
+          svgS += circ(13, y, 7, on ? SCHRITTE[n].c : C.dim) + txt(13, y + 3.5, String(n), on ? '#0b1220' : C.muted, 10);
+        });
+        svgS += arrow(328, y0 + 9 * lh, 328, y0 - 6, C.muted, 2) + `<text x="322" y="${y0 + 5 * lh}" fill="${C.muted}" font-size="10" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle" transform="rotate(-90 322 ${y0 + 5 * lh})">so herum lesen</text>`;
+        const info = step ? step.info : 'Ein Traceback ist der Weg des Programms bis zum Absturz. <b>Lies ihn von unten nach oben</b>: <span style="color:#f87171">Was</span> → <span style="color:#93c5fd">Wo</span> → <span style="color:#fbbf24">welcher Teil</span> → <span style="color:#4ade80">wer hat gerufen</span>. Schieb den Regler, um Schritt für Schritt zu lesen.';
+        return { svg: svg(340, y0 + 10 * lh, svgS), info };
+      }
     }
   };
 
