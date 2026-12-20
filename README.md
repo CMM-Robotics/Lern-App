@@ -45,6 +45,10 @@ Startseite → „🗓️ Wochenplan“ (`#/woche`, Engine `wochenplan.js`). Der
 
 Startwert ist `content/wochenplan.json` (Export des Wochenplaners, Format `version: 1`). Die Datei ist absichtlich leer: Das Repository ist öffentlich, der echte Plan mit Zeiten und Räumen gehört nicht hinein. Er lebt nur auf dem Gerät und kommt per Import oder Sicherung dorthin. Danach gilt die Fassung auf dem Gerät (`localStorage` `robolernen.wochenplan.v1`), sie kommt mit in die Sicherung unter „Fortschritt“. Import und Export unter „⚙️ Einstellungen“ im selben Format wie `Wochenplaner.html`.
 
+## Quest-Karte 🗺️ (Entwurf)
+
+Startseite → „🗺️ Quest-Karte“ (`#/quest`, Engine `quest.js`, Daten `content/quest.json`). Zeigt die Labor-Experimente als Weg auf einer Karte, zuerst für Kräfte Stufe 1. Ein im Labor aufgelöstes Experiment gilt als abgeschlossen und schaltet das nächste frei. Offene, noch nicht abgeschlossene Knoten sind die Lernfront (blau, pulsierend). Gesperrte Knoten öffnen ein Fenster mit „Zuerst: …“ und „Trotzdem öffnen“. Lage der Knoten und Voraussetzungen stehen in `quest.json` und lassen sich dort anpassen. Das Labor bleibt unverändert, die Karte liest nur dessen Fortschritt.
+
 ## Kommentare zur App
 
 Unten rechts ist immer 💬: Damit hält man an jeder Stelle eine Anregung, ein Lob, eine Kritik oder einen Fehler fest, auf Wunsch mit angetippter Stelle. Unter „Meine Kommentare zur App“ (Startseite, Mehr) lassen sie sich als Markdown oder JSON speichern, teilen oder kopieren und als erledigt abhaken. Die Datei kommt nach `S:\AI_Workspace\_eingang\` und ist Grundlage für die nächsten Verbesserungen.

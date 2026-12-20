@@ -689,3 +689,51 @@ body.wp-zieht { overscroll-behavior: none; }
 .gx-var-z { border-left: 3px solid #f87171; padding: 2px 0 2px 8px; }
 .gx-var-z code { white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; }
 #gx-panel pre.gx-tb { white-space: pre; overflow-x: auto; overflow-wrap: normal; font-size: .78rem; }
+
+/* ---------- Quest-Karte (Entwurf, quest.js) ---------- */
+.q-entwurf { display: inline-block; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--warn); border: 1px solid var(--warn); border-radius: 999px; padding: 0 7px; vertical-align: middle; }
+.q-kopfzeile { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+.q-icon { font-size: 1.8rem; }
+.q-geschafft { margin-top: 10px; color: var(--good); font-weight: 600; }
+.q-karte { background: radial-gradient(circle at 30% 10%, #13233b, #0b1220 70%); border-radius: var(--radius); padding: 6px 0; margin-bottom: 8px; }
+.q-svg { display: block; touch-action: manipulation; }
+.q-weg { fill: none; stroke-width: 6; stroke-linecap: round; }
+.q-weg-gegangen { stroke: var(--good); stroke-opacity: .7; }
+.q-weg-front { stroke: var(--accent); stroke-dasharray: 2 12; animation: q-laufen 1.2s linear infinite; }
+.q-weg-zu { stroke: #334155; stroke-dasharray: 2 12; }
+@keyframes q-laufen { to { stroke-dashoffset: -14; } }
+.q-knoten { cursor: pointer; outline: none; }
+.q-kreis { stroke-width: 3; }
+.q-done .q-kreis { fill: #0f2e1f; stroke: var(--good); }
+.q-front .q-kreis { fill: #0c3a55; stroke: var(--accent); }
+.q-zu .q-kreis { fill: #1e293b; stroke: #475569; }
+.q-knoten:focus-visible .q-kreis, .q-knoten:active .q-kreis { stroke-width: 5; }
+.q-zeichen { text-anchor: middle; font-size: 19px; font-weight: 800; fill: var(--text); font-family: system-ui, sans-serif; }
+.q-done .q-zeichen { fill: var(--good); }
+.q-zu .q-zeichen { font-size: 16px; opacity: .8; }
+.q-titel { text-anchor: middle; font-size: 12px; font-weight: 600; fill: var(--text); font-family: system-ui, sans-serif; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; }
+.q-zu .q-titel { fill: var(--muted); }
+.q-bonus { font-size: 13px; text-anchor: middle; }
+.q-puls { fill: none; stroke: var(--accent); stroke-width: 3; transform-origin: center; transform-box: fill-box; animation: q-puls 1.8s ease-out infinite; }
+@keyframes q-puls { from { transform: scale(1); opacity: .8; } to { transform: scale(1.7); opacity: 0; } }
+.q-neu .q-kreis, .q-neu .q-zeichen { transform-origin: center; transform-box: fill-box; animation: q-auf .7s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes q-auf { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.q-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 2px 4px 10px; }
+.q-l { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; border: 2px solid; }
+.q-l-done { border-color: var(--good); background: #0f2e1f; }
+.q-l-front { border-color: var(--accent); background: #0c3a55; }
+.q-l-zu { border-color: #475569; background: #1e293b; }
+.q-nebel { opacity: .75; }
+.q-nebel-liste { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.q-nebel-liste span { font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: var(--panel-2); color: var(--muted); }
+.q-nebel-liste span::before { content: "🔒 "; }
+.q-banner { background: #0f2e1f; color: var(--good); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 10px; font-size: .95rem; animation: q-auf .5s ease-out both; }
+.q-hinweis { background: #3b2f0b; color: var(--warn); border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
+.q-hinweis a { color: var(--warn); font-weight: 700; }
+.q-nav-hin { align-self: center; text-align: right; }
+.q-einstieg { margin-bottom: 10px; }
+.q-sheet { position: fixed; inset: 0; background: rgba(2, 6, 23, .7); display: flex; align-items: flex-end; justify-content: center; z-index: 60; }
+.q-sheet-box { background: var(--panel); width: 100%; max-width: 560px; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); animation: q-hoch .2s ease-out; }
+.q-sheet-box h3 { margin: 4px 0; }
+.q-sheet-box .link { display: block; margin: 12px auto 0; }
+@keyframes q-hoch { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
