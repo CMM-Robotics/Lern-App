@@ -1,0 +1,25 @@
+{
+  "stand": "2026-12-20",
+  "entwurf": true,
+  "hinweis": "Quest-Karte (quest.js), Entwurf. Eine Karte gehört zu einem Labor-Bereich und einer Stufe. knoten: exp = Experiment-ID aus labor.json, x/y = Lage auf der Karte (Breite 340, frei verschiebbar), voraus = Experimente, die vorher abgeschlossen sein sollten. Abgeschlossen heißt: im Labor aufgelöst. Gesperrte Knoten lassen sich mit „Trotzdem öffnen“ betreten. tor = Abschlussknoten der Stufe, ausblick = nächste Stufe aus labor.json als Nebel.",
+  "karten": [
+    {
+      "id": "kraefte-1",
+      "bereich": "kraefte",
+      "stufe": 1,
+      "titel": "Kräfte, Stufe 1",
+      "untertitel": "Kräfte sehen und zusammensetzen",
+      "icon": "🏗️",
+      "H": 640,
+      "knoten": [
+        { "exp": "k1", "x": 80, "y": 60, "voraus": [] },
+        { "exp": "k2", "x": 250, "y": 160, "voraus": ["k1"] },
+        { "exp": "k3", "x": 95, "y": 265, "voraus": ["k2"] },
+        { "exp": "k4", "x": 245, "y": 370, "voraus": ["k3"] },
+        { "exp": "k5", "x": 110, "y": 470, "voraus": ["k4"] }
+      ],
+      "tor": { "x": 235, "y": 575, "titel": "Stufe 1 geschafft", "text": "Alle fünf Experimente erforscht. Hier beginnt Stufe 2: Freischneiden und Momente." },
+      "ausblick": { "stufe": 2 }
+    }
+  ]
+}
