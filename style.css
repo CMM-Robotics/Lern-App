@@ -675,3 +675,17 @@ body.wp-zieht { overscroll-behavior: none; }
 .dgl-reiter .tab[hidden] { display: none; }
 .dgl-bild svg { display: block; width: 100%; height: auto; }
 .lab-neben.dgl-neben { display: block; background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 6px 8px; margin: 8px 0 2px; }
+/* Fehlermeldungen im Glossar: Traceback farbig, Suchschritte, weitere Meldungen */
+.gx-tb .tb-kopf, .tb-legende .tb-kopf { color: #64748b; }
+.gx-tb .tb-ort, .tb-legende .tb-ort { color: #93c5fd; }
+.gx-tb .tb-ort b { color: #bfdbfe; }
+.gx-tb .tb-zeiger, .tb-legende .tb-zeiger { color: #fbbf24; font-weight: 700; }
+.gx-tb .tb-fehler, .tb-legende .tb-fehler, .gx-var .tb-fehler { color: #fca5a5; }
+.gx-tb .tb-fehler b { color: #f87171; }
+.tb-legende { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: -4px 0 8px; }
+.gx-suchen { margin: 0; padding-left: 22px; }
+.gx-suchen li { margin: 6px 0; }
+.gx-var { display: grid; gap: 8px; }
+.gx-var-z { border-left: 3px solid #f87171; padding: 2px 0 2px 8px; }
+.gx-var-z code { white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; }
+#gx-panel pre.gx-tb { white-space: pre; overflow-x: auto; overflow-wrap: normal; font-size: .78rem; }

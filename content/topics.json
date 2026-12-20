@@ -206,6 +206,19 @@
    "kategorie": "software"
   },
   {
+   "id": "python-fehler",
+   "title": "Python-Fehler verstehen",
+   "icon": "🐞",
+   "group": "Software",
+   "prio": 8,
+   "levels": {
+    "beginner": "fertig",
+    "fortgeschritten": "geplant",
+    "experte": "geplant"
+   },
+   "kategorie": "software"
+  },
+  {
    "id": "venv",
    "title": "Virtual Environments",
    "icon": "📦",

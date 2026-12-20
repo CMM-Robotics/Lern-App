@@ -45,7 +45,7 @@ Die `id` jedes Eintrags bleibt stabil, sonst geht der Fortschritt verloren.
 "figur": { "typ": "matrix", "start": "drehung", "titel": "optional", "text": "Bildunterschrift" }
 ```
 
-Bildtypen der Engine „Anschauung“ (`anschauung.js`): `tensor`, `vektor`, `addition`, `skalar`, `kreuz`, `matrix` (Startknöpfe `einheit`, `drehung`, `strecken`, `scherung`, `spiegeln`, `platt`), `koordinaten`, `ableitung`, `integral`, `zeiger`, `wasser`, `ohm`, `kirchhoff`, `rc`, `motor`, `pwm`, `tiefpass`, `adc`. Startwerte der Regler lassen sich mit ihrem Namen setzen, z. B. `{ "typ": "vektor", "x": 1, "y": 3 }`. Ein neuer Bildtyp ist eine Änderung am Gerüst.
+Bildtypen der Engine „Anschauung“ (`anschauung.js`): `tensor`, `vektor`, `addition`, `skalar`, `kreuz`, `matrix` (Startknöpfe `einheit`, `drehung`, `strecken`, `scherung`, `spiegeln`, `platt`), `koordinaten`, `ableitung`, `integral`, `zeiger`, `wasser`, `ohm`, `kirchhoff`, `rc`, `motor`, `pwm`, `tiefpass`, `adc`, `traceback` (Traceback Schritt für Schritt von unten nach oben lesen, Regler `s` 0 bis 5). Startwerte der Regler lassen sich mit ihrem Namen setzen, z. B. `{ "typ": "vektor", "x": 1, "y": 3 }`. Ein neuer Bildtyp ist eine Änderung am Gerüst.
 
 ## Formel-Erklärungen (`content/formeln.json`)
 
@@ -77,11 +77,13 @@ Funktionen, Klassen, Module, Adressen, Protokolle, Befehle, Dateien und Fachbegr
   "verwandt": [ { "id": "asyncio-as-completed", "art": "geschwister" } ] }
 ```
 
-- `art` bestimmt die Farbe: `funktion` (Cyan), `klasse` (Grün), `modul` (Hellgrün), `syntax` (Violett), `adresse` (Orange), `protokoll` (Blau), `befehl` (Grau), `datei` (Pink), `begriff` (Gelb, unterstrichen).
+- `art` bestimmt die Farbe: `funktion` (Cyan), `klasse` (Grün), `modul` (Hellgrün), `syntax` (Violett), `adresse` (Orange), `protokoll` (Blau), `befehl` (Grau), `datei` (Pink), `begriff` (Gelb, unterstrichen), `fehler` (Rot, Fehlermeldungen wie `TypeError`).
+- Zusatzfelder für Fehlermeldungen (gehen auch bei anderen Arten): `ursache` (Markdown, Abschnitt „Typische Ursachen“), `korrektur` (`{ "code", "ausgabe", "text" }`, „So behebst du es“), `suchen` (Liste, „So findest du die Stelle“), `varianten` (`[{ "meldung", "text" }]`, weitere Meldungen derselben Art). Eine Ausgabe mit Traceback wird automatisch eingefärbt: Was (rot), Wo (blau), welcher Teil (gelb), Weg dorthin (grau).
+- Die Python-Fehler in `content/begriffe.json` erzeugt `werkzeuge/python_fehler.py`. Es führt jedes Beispiel wirklich aus, damit die Ausgabe stimmt. Neue Fehler dort eintragen und das Werkzeug neu laufen lassen, nicht die JSON-Datei von Hand ändern.
 - Erkannt wird Code in Backticks und **fetter** Text, wenn er zu `wort` oder `alias` passt. Ein Doppelpunkt am Ende, ein `await ` davor und Argumente in Klammern werden ignoriert (`asyncio.run(coro)` passt zu `asyncio.run()`). Ausdrücklicher Verweis: `{g:<id>}`.
 - An Karten, Quizfragen und Spicklisten-Einträgen: Feld `begriff` (id oder Liste). Fehlt es, sucht die Spickliste die Wörter im Befehl.
 - `verwandt.art`: `geschwister` (ähnlich, aber anders), `gegenteil`, `braucht`, `fuehrt-zu`, `teil-von`, `enthaelt`. Die Gegenrichtung ergänzt die App.
-- `feld`: Aufgabenfeld des Eintrags (id). Die Felder stehen im Paket: `begriffe.json` hat neben `begriffe` die Liste `felder: [{ "id": "nebenlaeufigkeit", "name": "Nebenläufigkeit", "icon": "🧵", "text": "ein Satz" }]`, `werkzeuge/modulpaket.py` übernimmt sie als `felder`. Reihenfolge der Liste = Reihenfolge in der Ansicht. Einträge ohne gültiges `feld` stehen unter „Sonstiges“.
+- `feld`: Aufgabenfeld des Eintrags (id). Die Felder stehen im Paket: `begriffe.json` hat neben `begriffe` die Liste `felder: [{ "id": "nebenlaeufigkeit", "name": "Nebenläufigkeit", "icon": "🧵", "text": "ein Satz" }]`, `werkzeuge/modulpaket.py` übernimmt sie als `felder`. Reihenfolge der Liste = Reihenfolge in der Ansicht. Einträge ohne gültiges `feld` stehen unter „Sonstiges“. `content/begriffe.json` kann ebenfalls eine Liste `felder` haben.
 - `herkunft`: `"caio"` bei Begriffen, die Caio selbst gesammelt oder gewünscht hat (Etikett „von dir“, Umschaltung „Von mir“). Beim Ausarbeiten aus Mein Lexikon immer setzen, auch bei schon vorhandenen Einträgen. Zusätzlich gilt jedes Wort, das im Lexikon auf dem Gerät steht, als „von dir“.
 - Einträge gelten in allen Modulen. Allgemeine Wörter (z. B. `id`) nicht als `wort` oder `alias` eintragen.
 - Einträge aus Vorlesungsunterlagen kommen ins Modulpaket: im Modulordner als `begriffe.json`, `werkzeuge/modulpaket.py` übernimmt sie.
